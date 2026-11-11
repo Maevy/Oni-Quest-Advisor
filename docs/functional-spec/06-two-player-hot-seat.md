@@ -3,10 +3,10 @@
 Two players share **one device**. Each has their own objectives, their own hidden Scheme, their
 own army and their own VP total; the app mediates who is looking at the screen.
 
-Hot-seat is `gameMode: 'two-player'`, chosen on the mode-select screen (**2 Player Tracking**,
-orange). It is a completely separate implementation from online play — different progress type,
-different store, different components, different `localStorage` prefix — and was deliberately left
-untouched by all the online-mode work.
+Hot-seat is `gameMode: 'two-player'`, chosen on the mode-select screen (**2 Player Hot Seat
+Tracker**, orange). It is a completely separate implementation from online play — different
+progress type, different store, different components, different `localStorage` prefix — and was
+deliberately left untouched by all the online-mode work.
 
 ## Entry and navigation
 

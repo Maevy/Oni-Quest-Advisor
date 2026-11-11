@@ -171,22 +171,60 @@ negative-value row does not render as a positive achievement.
 ring with a soft `drop-shadow`, sweeping once per `3.2s linear infinite` via the registered
 `--neon-angle` custom property, plus a resting `box-shadow` halo so the button still reads as lit
 between passes. It is `pointer-events: none` and **disabled under `prefers-reduced-motion:
-reduce`**. It marks the mode select's **Solo Quest Tracker** in the sky accent. The Online button
-carried it in emerald while online play was the new feature and lost it once it wasn't — the
-treatment announces what is new, not what is important. Reserve it for one entry point at a time;
-if everything glows, nothing does.
+reduce`**. **No menu button carries it any more**: the mode select's Solo button (then labelled
+_Solo Quest Tracker_) was the last one, and the beam was dropped when the menu became two levels
+in the November 2026 overhaul — a treatment that marks "this is new" had nothing left to announce.
+The Online button had carried it in emerald before that, and lost it once online play wasn't new
+either. Its remaining users are mechanics and the loader, not entry points: the hot-seat **Swap
+Player** button, the summon ring on a Battle Flower, and the [boot screen](#the-boot-screen) ring.
+Reserve it for one entry point at a time when something new arrives; if everything glows, nothing
+does.
 
 The beam's three colours are custom properties (`--neon-beam`, `--neon-beam-bright`,
 `--neon-glow`) plus a resting `box-shadow`, so a second accent is a four-line modifier declared
 _after_ `.neon-border`: `.neon-violet` re-colours the beam for the hot-seat **Swap Player**
-button, whose violet is the swap mechanic's hue and belongs to neither seat.
+button, whose violet is the swap mechanic's hue and belongs to neither seat. A modifier can change
+the geometry and tempo rather than the hue — `.neon-boot` thickens the ring and re-times the sweep
+— because at equal specificity the later declaration wins whichever properties it names.
+
+## The boot screen
+
+`BootScreen.svelte` covers the one gap code cannot close: the entry menu is server-rendered, so its
+markup is in the first HTML, but the ~880 KB key art behind it and the two hero portraits are not.
+On mobile data the player otherwise watches a bare dark backdrop and then the artwork snap in.
+
+It works because **SSR ships it**. `+layout.svelte` holds `booting = $state(true)`, so the overlay
+is in the server response and paints before a single client script runs — no hand-written markup in
+`app.html`, and SvelteKit inlines the stylesheet next to it, so the beam is styled at first paint
+too. Its backdrop is `bg-slate-950/95 backdrop-blur-sm` at `z-[100]`, above the privacy notice's
+`z-50`: that banner is a decision to make once the app has arrived, not while it is arriving.
+
+The gate, the minimum hold and the hard cap all live in `components/bootScreen.ts`:
+
+| Rule         | Value                                         | Why                                                                                                                                              |
+| ------------ | --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| waits for    | the three first-screen images + `window.load` | hydration is implied — `onMount` cannot run before it. Everything else in the app is fetched on demand behind its own screen                     |
+| minimum hold | `BOOT_MIN_MS` 700                             | on a warm cache the art is already there, and an overlay that appears and vanishes inside 200 ms reads as a glitch rather than a transition      |
+| hard cap     | `BOOT_CAP_MS` 6000                            | one stalled request must never leave a player staring at a spinner over a working app                                                            |
+| fade         | `BOOT_FADE_MS` 500                            | the darkening fades out, then the overlay unmounts — the duration is bound to the constant inline so the CSS and the JS timer cannot drift apart |
+
+Two details worth keeping. A **failed image resolves rather than rejects**
+(`image.decode().then(noop, noop)`) — the cap would release the overlay eventually, but only after
+six seconds of spinner over an asset the app can live without. And `waitForWindowLoad()` resolves
+at once when `document.readyState` is already `complete`, because hydration can finish after `load`
+has fired.
+
+Under `prefers-reduced-motion` the boot ring is the **one** animation in the app that does not
+simply stop: a loader that stops moving reads as a hung app. It swaps the sweep for a 1.8 s opacity
+breath (`.neon-boot::after`, declared after the blanket `animation: none` so it wins).
 
 ## The top bar
 
 `ScreenHeader.svelte` is the one bar **every screen with somewhere to go back to** shares: the
-season and mission selects, the mission briefing in both local modes, both local trackers, the
-army builder's two screens, all eight online screens and all five tournament ones. Only the mode
-select has no bar — it is the root, so it passes no `onBack` and there is nothing to return from.
+mode select, the season and mission selects, the mission briefing in both local modes, both local
+trackers, the army builder's two screens, all eight online screens and all five tournament ones.
+Only the **main menu** has no bar — it is the root, so it passes no `onBack` and there is nothing
+to return from.
 Chrome: `sticky top-0 z-30` over a
 `border-b border-slate-700/40 bg-slate-950/80 backdrop-blur` strip, its row centred in the same
 `max-w-xl px-4` column as the page body — unless the screen passes `wide`, which only the army
@@ -220,10 +258,11 @@ now lives in a banner or a panel title below the bar rather than in a second chr
 
 ## Overlays, stacking and the backdrop-filter trap
 
-| Layer                           | z-index |
-| ------------------------------- | ------- |
-| Dialogs and rule popups         | `z-50`  |
-| Sticky top bar (`ScreenHeader`) | `z-30`  |
+| Layer                           | z-index   |
+| ------------------------------- | --------- |
+| Boot screen                     | `z-[100]` |
+| Dialogs and rule popups         | `z-50`    |
+| Sticky top bar (`ScreenHeader`) | `z-30`    |
 
 Backdrop is `bg-slate-950/70 backdrop-blur-sm` for informational popups (rule callouts, the unit
 card, the upgrade picker and its detail view) and the heavier `bg-slate-950/90` for dialogs that

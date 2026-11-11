@@ -47,6 +47,41 @@ persisted online shape needs the same conversation.
 
 ## What's next
 
+**Unreleased: the visual overhaul has begun, and its first step is a two-level menu.** The entry
+screen is now `main-menu` — **Army Builder** (violet), an inert **Rulebook** (muted slate,
+`disabled` + `aria-disabled`, reserving the slot until there is content) and **Start a Game** (sky)
+— and the four ways to play moved one level down onto `game-mode`, renamed **1 Player Match
+Tracker** / **2 Player Hot Seat Tracker** / **Dynamic 2 Player Online Game** / **Organize
+Tournament**. The hero block (Chiohime · title · Rasetsu) stays on the main menu, which is now the
+only screen with no top bar; the mode select gained a `ScreenHeader` titled _Select Game Mode_.
+**The neon beam was dropped from the menus entirely** — `.neon-border` survives only on the hot-seat
+Swap Player button, a Battle Flower's summon ring and the boot screen's loader ring (below). The
+rule the back-stack now follows: a screen entered _from_ the mode select returns to it
+(`returnToGameMode()` — season select, `online-create`, the tournament wizard's step 1), while the
+army builder (a main-menu entry) and every terminal exit return to the front door
+(`returnToMainMenu()` — `leaveOnline`, `leaveArmyBuilder`, `leaveTournamentLobby`). The server-side
+notice banner moved to `MainMenu` with the terminal exits, since that is where a cancelled tournament
+now lands. Verified with a 30-assertion Edge harness (`~/.qwen/tmp/oni-verify/main-menu.mjs`);
+`npm run check` clean, 911 tests pass.
+
+**Unreleased: a boot screen covers the entry menu's artwork arriving.** `BootScreen.svelte` darkens
+the viewport (`bg-slate-950/95`, `z-[100]` — above the privacy banner's `z-50`) and centres Chiohime
+inside a sky beam ring, then fades out and unmounts. It works because **SSR ships it**: the layout's
+`booting` flag starts `true`, so the overlay is in the server response and paints before any client
+script runs, and SvelteKit inlines the stylesheet beside it — no hand-written markup in `app.html`.
+What it waits for is the first screen's art (`Background2.jpg` is **884 KB** on its own, plus the two
+hero portraits) and `window.load`; hydration is implied, since `onMount` cannot run before it. The
+timing rules live in `components/bootScreen.ts` — a **700 ms minimum hold** so a warm cache gets a
+transition instead of a flicker, a **6 s hard cap** so one stalled request can never trap a player
+behind a spinner, and a 500 ms fade bound inline to `BOOT_FADE_MS` so the CSS and the JS timer cannot
+drift apart. Two details that matter: a **failed image resolves rather than rejects**, and
+`waitForWindowLoad()` returns at once when `readyState` is already `complete`. The ring is
+`.neon-boot`, a modifier on `.neon-border` (thicker, 1.4 s sweep) — and under `prefers-reduced-motion`
+it is the app's **one** animation that does not simply stop, swapping the sweep for a 1.8 s opacity
+breath, because a loader that stops moving reads as a hung app. Verified with a 27-assertion Edge
+harness (`~/.qwen/tmp/oni-verify/boot-screen.mjs`) covering the SSR shell with JS disabled, beam
+timing, ring geometry, the cap window, stacking and reduced motion; 918 tests pass.
+
 v0.12.3 (2026-11-10) was a promotional swap: the fixed background is the new campaign's key art
 (`assets/Background2.jpg`) instead of the snowy-mountain `OniQuestAdvisorBackgroundv3.jpg`. The
 facts worth carrying forward are about the crop, not the code: a phone's `bg-cover bg-center` of a

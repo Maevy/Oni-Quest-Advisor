@@ -170,12 +170,13 @@ each `src/lib/` folder.
 ## Screen map
 
 ```
-game-mode ──┬── Solo ────────────────▶ season-select ▶ mission-select ▶ mission-briefing ▶ mission-detail
-            ├── 2 Player ────────────▶ season-select ▶ mission-select ▶ mission-briefing ▶ mission-detail
-            ├── Online 2 Player ─────▶ [intro notice] ▶ online-create ▶ online-join ▶ online-game
-            ├── Organize Tournament ─▶ tournament-setup (wizard) ▶ tournament-lobby ▶ tournament-round ▶ tournament-results
-            │                          (a round's tables open their matches in online-game; the report is the next iteration)
-            └── Army Builder ────────▶ army-faction-select ▶ army-builder
+main-menu ──┬── Army Builder ───────▶ army-faction-select ▶ army-builder
+            ├── Rulebook ───────────▶ (inert — the slot is reserved, no content yet)
+            └── Start a Game ───────▶ game-mode ─┬─ 1 Player Match Tracker ─────▶ season-select ▶ mission-select ▶ mission-briefing ▶ mission-detail
+                                                 ├─ 2 Player Hot Seat Tracker ──▶ season-select ▶ mission-select ▶ mission-briefing ▶ mission-detail
+                                                 ├─ Dynamic 2 Player Online Game ▶ [intro notice] ▶ online-create ▶ online-join ▶ online-game
+                                                 └─ Organize Tournament ────────▶ tournament-setup (wizard) ▶ tournament-lobby ▶ tournament-round ▶ tournament-results
+                                                                                   (a round's tables open their matches in online-game)
 ```
 
 `/join/[code]` is the online invite-link entry point and `/tournament-join/[code]` the tournament

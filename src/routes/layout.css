@@ -70,11 +70,33 @@
 		--neon-glow: rgb(216 180 254 / 0.75);
 		box-shadow: 0 0 20px rgb(192 132 252 / 0.3);
 	}
+
+	/* Boot ring: the same beam as a free-standing loader rather than a button's border — thicker
+	   and sweeping less than half as slow. On a button the 3.2s crawl reads as decoration; on a
+	   loader the motion *is* the message, so it has to be visible as movement. Declared after
+	   .neon-border so it wins inset, padding and duration at equal specificity. */
+	.neon-boot::after {
+		inset: -3px;
+		padding: 3px;
+		animation-duration: 1.4s;
+	}
 }
 
 @keyframes neon-sweep {
 	to {
 		--neon-angle: 360deg;
+	}
+}
+
+/* The boot ring's reduced-motion form: the beam holds its angle and breathes instead of
+   sweeping, so the loader still reads as "working" without vestibular-triggering motion. */
+@keyframes boot-breathe {
+	0%,
+	100% {
+		opacity: 0.35;
+	}
+	50% {
+		opacity: 1;
 	}
 }
 
@@ -88,5 +110,12 @@
 @media (prefers-reduced-motion: reduce) {
 	.neon-border::after {
 		animation: none;
+	}
+
+	/* The boot ring is the exception: a loader that stops moving reads as a hung app, so it
+	   keeps the opacity breath and only gives up the sweep. Declared after the rule above so it
+	   wins at equal specificity. */
+	.neon-boot::after {
+		animation: boot-breathe 1.8s ease-in-out infinite;
 	}
 }

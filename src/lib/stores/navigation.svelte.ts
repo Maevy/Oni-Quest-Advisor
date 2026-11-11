@@ -13,6 +13,7 @@ import { tournamentStore } from './tournament.svelte';
 import { twoPlayerProgressStore } from './twoPlayerProgress.svelte';
 
 export type Screen =
+	| 'main-menu'
 	| 'game-mode'
 	| 'army-faction-select'
 	| 'army-builder'
@@ -30,7 +31,7 @@ export type Screen =
 	| 'tournament-join';
 
 class NavigationStore {
-	screen = $state<Screen>('game-mode');
+	screen = $state<Screen>('main-menu');
 	selectedSeason = $state<string | null>(null);
 	selectedMissionId = $state<string | null>(null);
 	gameMode = $state<domain.GameMode>('solo');
@@ -47,6 +48,11 @@ class NavigationStore {
 	 * main menu, which is where the builder's own entry point leaves them.
 	 */
 	builderReturn = $state<Screen | null>(null);
+
+	/** The main menu's "Start a Game": the four ways to play a match. */
+	openGameModeSelect(): void {
+		this.screen = 'game-mode';
+	}
 
 	selectSoloMode(): void {
 		this.gameMode = 'solo';
@@ -97,11 +103,20 @@ class NavigationStore {
 
 	leaveOnline(): void {
 		this.onlineJoinCode = null;
-		this.screen = 'game-mode';
+		this.screen = 'main-menu';
 	}
 
+	/** One level up from a mode-select child: back to the four ways to play. */
 	returnToGameMode(): void {
 		this.screen = 'game-mode';
+		this.selectedSeason = null;
+		this.selectedMissionId = null;
+		this.gameMode = 'solo';
+	}
+
+	/** The hard reset to the front door, which is where the builder and every terminal exit land. */
+	returnToMainMenu(): void {
+		this.screen = 'main-menu';
 		this.selectedSeason = null;
 		this.selectedMissionId = null;
 		this.gameMode = 'solo';
@@ -136,7 +151,7 @@ class NavigationStore {
 		const target = this.builderReturn;
 		armyBuilderStore.leave();
 		this.builderReturn = null;
-		this.screen = target ?? 'game-mode';
+		this.screen = target ?? 'main-menu';
 	}
 
 	/** Opens the tournament configuration wizard on a clean draft. */
@@ -188,7 +203,7 @@ class NavigationStore {
 	/** Leaves the live tournament screens — the lobby, the round and the join screen alike. */
 	leaveTournamentLobby(): void {
 		this.tournamentJoinCode = null;
-		this.screen = 'game-mode';
+		this.screen = 'main-menu';
 	}
 
 	selectSeason(season: string): void {

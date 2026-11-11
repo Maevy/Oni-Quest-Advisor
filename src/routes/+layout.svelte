@@ -4,9 +4,14 @@
 	import favicon from '$lib/assets/favicon.svg';
 	import background from '$lib/assets/Background2.jpg';
 	import PrivacyNotice from '$lib/components/PrivacyNotice.svelte';
+	import BootScreen from '$lib/components/BootScreen.svelte';
 	import { navigationStore } from '$lib/stores';
 
 	let { children } = $props();
+
+	// True in the server-rendered HTML on purpose: that is what puts the overlay in the very
+	// first paint, before any client script runs. BootScreen fades itself and reports back.
+	let booting = $state(true);
 
 	// The trackers and the army builder own the whole viewport and scroll inside their panes.
 	// An in-flow footer would make the document a second scroller on top of them - one that
@@ -44,4 +49,8 @@
 
 {#if navigationStore.showPrivacyNotice}
 	<PrivacyNotice onDismiss={() => navigationStore.dismissPrivacyNotice()} />
+{/if}
+
+{#if booting}
+	<BootScreen onDone={() => (booting = false)} />
 {/if}

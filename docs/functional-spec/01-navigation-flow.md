@@ -11,7 +11,7 @@ the code to `navigationStore.prepareOnlineJoin()` and immediately
 `Screen` values (`lib/stores/navigation.svelte.ts`):
 
 ```
-game-mode | season-select | mission-select | mission-briefing | mission-detail
+main-menu | game-mode | season-select | mission-select | mission-briefing | mission-detail
 army-faction-select | army-builder
 online-create | online-join | online-game
 ```
@@ -20,11 +20,19 @@ online-create | online-join | online-game
 
 ```
                                    ┌──────────────────────┐
-                                   │      game-mode       │  ← entry screen
+                                   │      main-menu       │  ← entry screen
                                    └──────────────────────┘
+                    ┌──────────────────┼──────────────────┐
+                    │                  │                  │
+             "Army Builder"     "Rulebook" (inert)   "Start a Game"
+                    │                                     │
+                    ▼                                     ▼
+           army-faction-select                  ┌──────────────────┐
+                                                │    game-mode     │
+                                                └──────────────────┘
              ┌───────────────────────┼───────────────────────────┐
              │                       │                           │
-      "1 Player"              "2 Player"                "Online 2 Player Game"
+   "1 Player Match Tracker"  "2 Player Hot Seat Tracker"  "Dynamic 2 Player Online Game"
       (solo)                  (two-player)                       │
              │                       │              [one-time online intro modal]
              └───────────┬───────────┘                           │
@@ -48,19 +56,19 @@ online-create | online-join | online-game
 
   app start ──open game found──▶ "You have an open game: {mission}"
                                    ├── Resume Game ─▶ mission-detail (progress restored)
-                                   └── Abandon ─────▶ stays on game-mode (progress deleted)
+                                   └── Abandon ─────▶ stays on main-menu (progress deleted)
 
   app start ──tournament session found──▶ "You are participating in {name}"
                                           (organizer: "You are the organizer of {name}")
                                    ├── Return ──▶ the screen the event status says
                                    │            (lobby / round / results; refetched, live over SSE)
-                                   └── Abandon ─▶ stays on game-mode — participant: seat freed
-                                                                   organizer: event cancelled
+                                   └── Abandon ─▶ stays on main-menu — participant: seat freed
+                                                                  organizer: event cancelled
                                    (a concluded event: Abandon reads "Leave" and is local —
                                     there is no seat left to free)
 
 
-  game-mode ──"Army Builder"──▶ army-faction-select ──pick faction──▶ army-builder
+  main-menu ──"Army Builder"──▶ army-faction-select ──pick faction──▶ army-builder
                                         │  ▲                             │
                                 Import Army code ───────────────────────┘
                                         │                          "Main Menu"
@@ -82,39 +90,72 @@ online-create | online-join | online-game
 
   tournament-lobby ──"← Return"──▶ the same "You are participating in {name}" prompt
   tournament-round                 ├── Return ──▶ back onto the screen the status says
-                                   └── Abandon ─▶ game-mode (seat freed / event cancelled)
+                                   └── Abandon ─▶ main-menu (seat freed / event cancelled)
 
   tournament-round ──"Enter Game" (the two players a table holds)──▶ online-game
                      (the match is an ordinary online game the tournament created; its exits —
                       Return, the score screen's Return to Tournament — come back here)
   tournament-round ──"Next Round" / "Conclude Tournament" (organizer, round scored)──▶
                      tournament-round (the next mission) / tournament-results (every device)
-  tournament-results ──"Leave Tournament" (player) / "End Tournament" (organizer)──▶ game-mode
+  tournament-results ──"Leave Tournament" (player) / "End Tournament" (organizer)──▶ main-menu
                      (both local: a concluded event has no seat left to free)
 ```
 
-## Screen 1 — Game Mode (`game-mode`)
+## Screen 1 — Main Menu (`main-menu`)
 
 The entry screen, shown on every app start. `navigationStore.screen` initialises to
-`'game-mode'`. Four way-to-play buttons plus the army builder:
+`'main-menu'`. It is the only screen with no top bar — it is the root, so there is nothing to
+return from — and the only one carrying the hero title block (Chiohime, the app name, Rasetsu).
+Every cold load is covered by the **boot screen** while this screen's artwork arrives — the key art
+behind the menu is ~880 KB on its own — so the menu is never watched half-painted. It fades itself
+out and unmounts; see
+[the boot screen](../technical-spec/01-visual-theme.md#the-boot-screen). Three buttons, in this
+order:
 
-- **Solo** → `selectSoloMode()`: sets `gameMode = 'solo'`, goes to `season-select`. Carries the
-  rotating neon border — the treatment announces what is new, and solo's rebuilt flow is it.
-- **Two-player (hot seat)** → `selectTwoPlayerMode()`: sets `gameMode = 'two-player'`, goes to
-  `season-select`.
-- **Online 2 Player Game** → `selectOnlineMode()`. On the **first** press it shows the one-time
-  `OnlineIntroNotice` modal (an experimental-feature heads-up) instead of navigating: **Continue**
-  persists the acknowledgement and proceeds to `online-create`, **Back** returns here. Afterwards
-  it goes straight to `online-create`.
+- **Army Builder** → `selectArmyBuilder()`: goes to `army-faction-select`. The army builder is a
+  standalone feature — it does not set `gameMode` and never enters the mission flow. Violet, its
+  hue everywhere else in the app.
+- **Rulebook** → nothing yet. Rendered `disabled` with `aria-disabled`, in the muted slate recipe
+  rather than an accent, so it reads as "not available yet" instead of "broken". It reserves the
+  slot the rulebook will fill.
+- **Start a Game** → `openGameModeSelect()`: goes to `game-mode`, the four ways to play. Sky, the
+  app's primary accent.
+
+The dismissible server-side notice banner (a tournament cancelled while the app was shut) renders
+here, because every terminal exit lands on this screen — see
+[09-tournament.md](./09-tournament.md).
+
+Nothing on either menu carries the rotating neon border any more; the treatment is still available
+for whatever is new next (see
+[01-visual-theme.md](../technical-spec/01-visual-theme.md)).
+
+## Screen 1b — Game Mode (`game-mode`)
+
+Reached only through **Start a Game**, and the parent of every match flow. It opens under the
+shared top bar: a red **← Return** (→ `returnToMainMenu()`) and the title **Select Game Mode**;
+the hero block stays on the main menu. Four way-to-play buttons:
+
+- **1 Player Match Tracker** → `selectSoloMode()`: sets `gameMode = 'solo'`, goes to
+  `season-select`. Sky — Player 1's accent, and hot-seat's Player 1 seat colour.
+- **2 Player Hot Seat Tracker** → `selectTwoPlayerMode()`: sets `gameMode = 'two-player'`, goes to
+  `season-select`. Orange, Player 2's accent.
+- **Dynamic 2 Player Online Game** → `selectOnlineMode()`. On the **first** press it shows the
+  one-time `OnlineIntroNotice` modal (an experimental-feature heads-up) instead of navigating:
+  **Continue** persists the acknowledgement and proceeds to `online-create`, **Back** returns here.
+  Afterwards it goes straight to `online-create`. Emerald.
 - **Organize Tournament** → `selectTournament()`: resets the tournament draft and goes to
   `tournament-setup`. Red, like everything else about the feature's entry point; see
   [09-tournament.md](./09-tournament.md).
-- **Army Builder** → `selectArmyBuilder()`: goes to `army-faction-select`. The army builder is a
-  standalone feature — it does not set `gameMode` and never enters the mission flow.
 
 `gameMode` (`'solo' | 'two-player'`) is what later decides which mission screen a mission click
 opens. Online mode is deliberately **not** a `GameMode` — it has its own screens and its own
 server-authoritative state.
+
+**Two levels, two Returns.** A screen entered _from_ the mode select returns to it
+(`returnToGameMode()` — the season select and `online-create`); the army builder, entered from the
+main menu, and every terminal exit (leaving an online game, abandoning or concluding a tournament)
+return to the front door (`returnToMainMenu()`). Both clear `selectedSeason`,
+`selectedMissionId` and `gameMode`.
 
 ## Screen 2 — Season Select (`season-select`)
 
@@ -331,7 +372,7 @@ the main menu says why. See [09-tournament.md](./09-tournament.md).
   then `army-builder`). A successful code import → `openImportedArmy()`, which enters the builder
   with faction and list already loaded.
 - `army-builder` — **Main Menu** → `leaveArmyBuilder()`: calls `armyBuilderStore.leave()`
-  (discarding the in-memory list; the builder is not persisted) and returns to `game-mode`, **or to
+  (discarding the in-memory list; the builder is not persisted) and returns to `main-menu`, **or to
   `builderReturn` when another flow has borrowed the builder**.
 - **Borrowed builder** — `borrowArmyBuilder(returnScreen)` hands the same screen to another flow
   after that flow has loaded a list into the store. Both exits then go back to `returnScreen`
@@ -408,7 +449,7 @@ rather than by any click: the lobby, the **Army Reveal** (`status active`, `phas
 (`status finished`). Because the switch follows the state, a leader's Start Game / Continue /
 Proceed / Begin Round 1 moves **every** device without a reload.
 `enterOnlineGame()` moves into it; `leaveOnline()` clears `onlineJoinCode` and returns to
-`game-mode`.
+`main-menu`.
 
 Army Preparation **borrows the army builder** for a seat that registered a Roster — see the
 borrowed-builder note above — so the flow briefly leaves `online-game` for `army-builder` and
@@ -418,9 +459,11 @@ Full journey in [07-online-two-player.md](./07-online-two-player.md).
 
 ## Returning to the start
 
-`returnToGameMode()` is the hard reset back to `game-mode`: it clears `selectedSeason` and
-`selectedMissionId` and resets `gameMode` to `'solo'`. Used by the online flow's "Return to Main
-Menu".
+Two resets, one per menu level. `returnToMainMenu()` is the hard reset back to the front door
+(`main-menu`); `returnToGameMode()` is the same reset one level down, back to the four ways to
+play. Both clear `selectedSeason` and `selectedMissionId` and reset `gameMode` to `'solo'`. The
+mode select's own ← Return and the army builder's exits use the former; the season select's and
+`online-create`'s use the latter, because those screens were entered from the mode select.
 
 ## State on navigation
 
@@ -449,10 +492,10 @@ Menu".
 
 Both are per-device, stored under `oni-quest-advisor:notice:` (`lib/data/notices.ts`):
 
-| Notice                         | Key             | Trigger                                      | Dismissal                                                                                  |
-| ------------------------------ | --------------- | -------------------------------------------- | ------------------------------------------------------------------------------------------ |
-| Privacy notice (bottom banner) | `:privacy`      | first visit; `initNotices()` on layout mount | persists permanently                                                                       |
-| Online intro (modal)           | `:online-intro` | first press of "Online 2 Player Game"        | **Continue** persists and proceeds; **Back** returns to the mode select without persisting |
+| Notice                         | Key             | Trigger                                       | Dismissal                                                                                  |
+| ------------------------------ | --------------- | --------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| Privacy notice (bottom banner) | `:privacy`      | first visit; `initNotices()` on layout mount  | persists permanently                                                                       |
+| Online intro (modal)           | `:online-intro` | first press of "Dynamic 2 Player Online Game" | **Continue** persists and proceeds; **Back** returns to the mode select without persisting |
 
 Both treat unavailable `localStorage` as "already seen" when reading and fail silently when
 writing, so a blocked-storage browser simply shows the notice again next visit rather than

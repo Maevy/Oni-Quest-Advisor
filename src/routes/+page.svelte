@@ -64,6 +64,7 @@
 		twoPlayerProgressStore
 	} from '$lib/stores';
 	import GameModeSelect from '$lib/components/GameModeSelect.svelte';
+	import MainMenu from '$lib/components/MainMenu.svelte';
 	import ArmyBuilderView from '$lib/components/ArmyBuilderView.svelte';
 	import ArmyFactionSelect from '$lib/components/ArmyFactionSelect.svelte';
 	import ConfirmDialog from '$lib/components/ConfirmDialog.svelte';
@@ -1122,18 +1123,23 @@
 	/>
 {/if}
 
-{#if navigationStore.screen === 'game-mode'}
-	<GameModeSelect
+{#if navigationStore.screen === 'main-menu'}
+	<MainMenu
 		notice={tournamentEventStore.notice}
 		onDismissNotice={() => tournamentEventStore.dismissNotice()}
-		onSoloSelect={() => navigationStore.selectSoloMode()}
-		onTwoPlayerSelect={() => navigationStore.selectTwoPlayerMode()}
-		onOnlineSelect={() => navigationStore.selectOnlineMode()}
-		onTournamentSelect={() => navigationStore.selectTournament()}
+		onStartGameSelect={() => navigationStore.openGameModeSelect()}
 		onArmyBuilderSelect={() => {
 			void contentStore.loadArmy();
 			navigationStore.selectArmyBuilder();
 		}}
+	/>
+{:else if navigationStore.screen === 'game-mode'}
+	<GameModeSelect
+		onSoloSelect={() => navigationStore.selectSoloMode()}
+		onTwoPlayerSelect={() => navigationStore.selectTwoPlayerMode()}
+		onOnlineSelect={() => navigationStore.selectOnlineMode()}
+		onTournamentSelect={() => navigationStore.selectTournament()}
+		onReturn={() => navigationStore.returnToMainMenu()}
 	/>
 {:else if navigationStore.screen === 'army-faction-select'}
 	{#if contentStore.armyLoaded}
@@ -1149,7 +1155,7 @@
 				armyBuilderStore.refreshSavedArmies();
 				showLoadArmy = true;
 			}}
-			onReturn={() => navigationStore.returnToGameMode()}
+			onReturn={() => navigationStore.returnToMainMenu()}
 		/>
 	{:else}
 		<div class="flex justify-center p-8">

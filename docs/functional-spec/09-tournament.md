@@ -27,9 +27,10 @@ sides.
 
 ## Entry point
 
-The mode select gains a fifth button, **Organize Tournament**, in the red outlined recipe, placed
-with the play modes and above the Army Builder tool. It carries no neon treatment — the beam stays
-the Solo button's, one entry point at a time.
+The mode select (main menu → **Start a Game**) carries **Organize Tournament** as its fourth
+button, in the red outlined recipe, below the three ways to play a match. The Army Builder has its
+own button on the main menu instead. Nothing on either menu carries the neon treatment — see
+[01-navigation-flow.md](./01-navigation-flow.md).
 
 It opens `tournament-setup`, a wizard on the shared `ScreenHeader`.
 

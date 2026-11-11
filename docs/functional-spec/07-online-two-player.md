@@ -17,7 +17,7 @@ Two design consequences follow from the server owning the game, and they shape e
 
 ## Creating a game (Player 1 / leader)
 
-1. Mode select → **Online 2 Player Game** (the neon-bordered button). On the **first** press a
+1. Main menu → **Start a Game** → **Dynamic 2 Player Online Game**. On the **first** press a
    one-time intro modal warns that the feature is experimental: **Continue** proceeds and
    persists the acknowledgement, **Back** returns to the mode select.
 2. The **create screen** is a local draft — nothing is sent until its button is pressed. Three

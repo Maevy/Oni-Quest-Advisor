@@ -112,9 +112,10 @@ section.
 
   Specs: `docs/functional-spec/08-army-builder.md`, `docs/technical-spec/05-army-data-format.md`.
 
-- **GameMode** → `'solo' | 'two-player'`, tracked in `navigationStore.gameMode`. The third
-  **"Online 2 Player Game"** button opens the server-backed online flow — its own screens, not
-  part of `GameMode`.
+- **GameMode** → `'solo' | 'two-player'`, tracked in `navigationStore.gameMode`. The menu is two
+  levels: `main-menu` (**Army Builder**, an inert **Rulebook**, **Start a Game**) → `game-mode`
+  (the four ways to play). The third of those, **"Dynamic 2 Player Online Game"**, opens the
+  server-backed online flow — its own screens, not part of `GameMode`.
 - **MissionProgress** (solo) → checked objective counts, the chosen Scheme, a `schemeDraft`
   (faction/intelligence) that **survives deleting the chosen Scheme but not a mission
   `Reset`**, `currentRound` (manual, clamped to `MIN_ROUND`..`MAX_ROUND` = 1–5), `pickedArmy`
@@ -339,7 +340,7 @@ Rule of thumb: **routes → components/stores → domain/data**; for the online 
   keep that pattern when extending either progress type. `navigationStore` owns
   `builderReturn` — `borrowArmyBuilder(returnScreen)` hands
   the army builder to another flow (the online prep step cutting a roster) so both its exits
-  go back there instead of `game-mode`.
+  go back there instead of `main-menu`.
 - `routes` (`+page.svelte`) switches screens on `navigationStore.screen` and wires store
   state/methods to component props/callbacks. It holds no business logic, no direct
   `fetch`/`localStorage` and no new type definitions. Two things are easy to get wrong: the
@@ -353,7 +354,10 @@ Rule of thumb: **routes → components/stores → domain/data**; for the online 
   cap, rate limits, request logging) live in `src/hooks.server.ts`. `+layout.svelte` renders
   the fixed background, the site-wide footer (fan-project disclaimer, artwork credit for
   Freecompany d.o.o., and `__APP_VERSION__` — injected by `vite.config.ts` from
-  `package.json`; **bump the version there for releases**) and the one-time `PrivacyNotice`.
+  `package.json`; **bump the version there for releases**), the one-time `PrivacyNotice` and
+  the `BootScreen` — whose `booting` flag must start **true**, because that is what puts the
+  overlay in the server-rendered HTML and therefore in the first paint, before any client
+  script runs.
   The full screen map is `docs/functional-spec/01-navigation-flow.md`.
 - `components` are presentational: `$props()` in, callbacks up. Avoid importing stores
   directly — the page wires them. Domain _types_ are fine for prop typing, domain _logic_ is
@@ -397,9 +401,10 @@ read it before adding files there.
   `components/playerAccent.ts` (`SEAT_ACCENTS`, `PLAYER_SEATS`) and every component
   that shows a seat reads its recipe from there. The `.neon-border` utility in
   `layout.css` (reduced-motion aware, `prefers-reduced-motion` falls back to a static
-  glow) marks **one** entry point at a time — currently the Solo button on the mode
-  select, in sky; `.neon-violet` re-colours the beam for the hot-seat Swap Player
-  button, violet being the swap mechanic's hue.
+  glow) marks **one** entry point at a time — no menu button carries it since the
+  November 2026 menu restructure dropped the Solo beam; its live users are the hot-seat
+  Swap Player button (`.neon-violet`, violet being the swap mechanic's hue) and a Battle
+  Flower's summon ring.
 - Prefer pure functions in `domain` over logic in components/stores/routes. Game
   rules (draw counts, clamping, VP math, unique draws) belong there, covered by a
   colocated `*.spec.ts`.
