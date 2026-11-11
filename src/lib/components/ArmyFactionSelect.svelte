@@ -13,6 +13,16 @@
 
 	let { factions, onSelect, onImportCode, onLoadArmy, onReturn }: Props = $props();
 
+	let leaving = $state(false);
+
+	// The exit mirrors the entry: the beats fade out, the bar slides back up, and only then
+	// does the store swap - so the main menu's fade-in meets a screen that has already left.
+	function leave(): void {
+		if (leaving) return;
+		leaving = true;
+		setTimeout(onReturn, 300);
+	}
+
 	const ERROR_MESSAGES: Record<ArmyCodeDecodeError, string> = {
 		invalid: 'This is not a valid army code.',
 		'roster-mismatch': 'This code was created with a different roster version.'
@@ -32,11 +42,15 @@
 	}
 </script>
 
-<div class="flex min-h-dvh flex-col">
-	<ScreenHeader onBack={onReturn} />
+<div class="army-entry flex min-h-dvh flex-col {leaving ? 'army-leave' : ''}">
+	<ScreenHeader onBack={leave} />
 	<div class="flex flex-1 flex-col items-center justify-center gap-8 px-6 py-10 text-center">
 		<div class="mx-auto flex w-full max-w-xl flex-col items-center gap-6">
-			<div class="flex w-full flex-col items-center gap-2">
+			<!-- The panel's dark ground is what makes the title readable over the bright centre
+			     of the key art; enter-rise-1 makes it the first beat of the entry. -->
+			<div
+				class="enter-rise enter-rise-1 flex w-full flex-col items-center gap-2 rounded-2xl border border-slate-700/50 bg-slate-900/80 px-6 py-4 backdrop-blur"
+			>
 				<h1
 					class="text-3xl font-extrabold tracking-tight text-slate-100 drop-shadow-[0_0_16px_rgba(56,189,248,0.55)]"
 				>
@@ -45,21 +59,22 @@
 				<p class="text-slate-100">Choose your faction.</p>
 			</div>
 
-			<div class="grid w-full grid-cols-3 gap-3">
+			<div class="enter-rise enter-rise-2 grid w-full grid-cols-3 gap-3">
 				{#each factions as faction (faction.id)}
 					<button
 						type="button"
 						class="flex flex-col items-center gap-2 rounded-xl border-2 bg-slate-900/60 px-2 py-3 backdrop-blur transition hover:bg-slate-800/60 active:bg-slate-800/80"
-						style="border-color: {faction.color}; color: {faction.color}"
+						style="border-color: {faction.color}"
 						onclick={() => onSelect(faction.id)}
 					>
 						<img src={faction.logo} alt="{faction.name} logo" class="h-14 w-14 object-contain" />
-						<span class="text-xs leading-tight font-semibold">{faction.name}</span>
+						<!-- White on every faction: several hue-on-dark names were unreadable. -->
+						<span class="text-xs leading-tight font-semibold text-slate-100">{faction.name}</span>
 					</button>
 				{/each}
 			</div>
 
-			<div class="flex w-full flex-col items-center gap-3">
+			<div class="enter-rise enter-rise-3 flex w-full flex-col items-center gap-3">
 				<p class="text-xs font-semibold tracking-wide text-slate-100 uppercase">
 					Or import an army code
 				</p>

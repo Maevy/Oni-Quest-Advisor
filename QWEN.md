@@ -352,9 +352,11 @@ Rule of thumb: **routes → components/stores → domain/data**; for the online 
   `api/health/` is the unauthenticated ops probe; `join/[code]/` and
   `tournament-join/[code]/` are the invite-link entry points. Cross-cutting API concerns (body
   cap, rate limits, request logging) live in `src/hooks.server.ts`. `+layout.svelte` renders
-  the fixed background, the site-wide footer (fan-project disclaimer, artwork credit for
-  Freecompany d.o.o., and `__APP_VERSION__` — injected by `vite.config.ts` from
-  `package.json`; **bump the version there for releases**), the one-time `PrivacyNotice` and
+  the fixed background, the fixed site-info chrome (`SiteInfo`: a round **i** button on the main
+  menu opening the fan-project disclaimer and artwork credit as a popup, plus the
+  `__APP_VERSION__` pill beside it — both main-menu chrome that fade with the menu; the version
+  is injected by `vite.config.ts` from `package.json`; **bump the version there for releases**),
+  the one-time `PrivacyNotice` and
   the `BootScreen` — whose `booting` flag must start **true**, because that is what puts the
   overlay in the server-rendered HTML and therefore in the first paint, before any client
   script runs.

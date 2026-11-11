@@ -119,3 +119,196 @@
 		animation: boot-breathe 1.8s ease-in-out infinite;
 	}
 }
+
+/* The cave frame: four fixed vignettes, one per screen corner, that put the app inside a
+   candlelit cave. They ride above the UI (z-40, over the sticky bar's z-30) and below dialogs
+   (z-50) and the boot screen (z-100), and pointer-events: none means no tap ever lands on
+   rock. The width clamp is the whole responsive story: the corners shrink with the viewport
+   down to a 170px floor, and once the viewport cannot hold two floors plus a 20px breathing
+   gap — 360px wide, 527px tall at the art's 680:1014 aspect — the frame fades out rather than
+   let opposite corners collide, and fades back when the room returns. Opacity starts at 0 and
+   .cave-frame-arrived lifts it, so the four fade in together once the last has decoded
+   instead of popping in one by one. */
+.cave-corner {
+	position: fixed;
+	z-index: 40;
+	pointer-events: none;
+	width: clamp(170px, 24vw, 340px);
+	height: auto;
+	opacity: 0;
+	transition: opacity 400ms ease;
+}
+
+.cave-frame-arrived .cave-corner {
+	opacity: 1;
+}
+
+/* A candle's light: a soft radial blob pinned over one flame in the corner art, in percent of
+   the corner box so it tracks the clamp. `screen` blending makes it brighten the rock rather
+   than paint over it, and the flicker is opacity plus a touch of scale — cheap on the GPU and
+   readable as a living flame at arm's length. Every glow carries its own duration and a
+   negative delay, because candles that pulse in unison read as a fault, not as fire. */
+.cave-glow {
+	position: absolute;
+	left: var(--gx);
+	top: var(--gy);
+	width: var(--gr);
+	aspect-ratio: 1;
+	translate: -50% -50%;
+	border-radius: 9999px;
+	pointer-events: none;
+	background: radial-gradient(
+		closest-side,
+		rgb(255 196 110 / 0.5),
+		rgb(255 145 60 / 0.22) 45%,
+		transparent 72%
+	);
+	mix-blend-mode: screen;
+	animation: candle-flicker var(--flicker-duration, 2.4s) ease-in-out infinite;
+	animation-delay: var(--flicker-delay, 0s);
+}
+
+@keyframes candle-flicker {
+	0%,
+	100% {
+		opacity: 0.72;
+		scale: 1;
+	}
+	18% {
+		opacity: 0.95;
+		scale: 1.07;
+	}
+	34% {
+		opacity: 0.6;
+		scale: 0.96;
+	}
+	52% {
+		opacity: 1;
+		scale: 1.04;
+	}
+	68% {
+		opacity: 0.68;
+		scale: 0.98;
+	}
+	84% {
+		opacity: 0.9;
+		scale: 1.06;
+	}
+}
+
+/* The candle glows give up the flicker but keep a steady light: a flame that vanishes entirely
+   under reduced motion would read as the art losing its candles. Declared after the base
+   .cave-glow rule, because at equal specificity the later declaration wins and an earlier
+   override would silently lose the animation back to the flicker. */
+@media (prefers-reduced-motion: reduce) {
+	.cave-glow {
+		animation: none;
+		opacity: 0.85;
+	}
+}
+
+@media (max-width: 359px), (max-height: 526px) {
+	.cave-frame-arrived .cave-corner {
+		opacity: 0;
+	}
+}
+
+/* Entry choreography. The header drops in from above the viewport — scoped to the screen root
+   so the sticky <header> itself animates; a wrapper div would become its sticky parent and kill
+   the pin — then the content rises in order, top to bottom, one beat per block. `backwards`
+   fill holds each from-state through its delay and leaves no transform behind afterwards, so
+   nothing keeps a containing block it should not. */
+@keyframes enter-drop {
+	from {
+		transform: translateY(-100%);
+	}
+}
+
+@keyframes enter-rise {
+	from {
+		opacity: 0;
+		transform: translateY(10px);
+	}
+}
+
+.army-entry > header {
+	animation: enter-drop 320ms ease-out backwards;
+}
+
+.enter-rise {
+	animation: enter-rise 420ms ease-out backwards;
+}
+
+.enter-rise-1 {
+	animation-delay: 120ms;
+}
+
+.enter-rise-2 {
+	animation-delay: 260ms;
+}
+
+.enter-rise-3 {
+	animation-delay: 400ms;
+}
+
+/* The exit mirrors the entry: beats fade out together while the bar slides back up, forwards
+   fill holding the gone state until the store swaps the screen. Declared after the enter rules
+   so the leave wins over the finished enter at equal specificity. */
+@keyframes exit-drop {
+	to {
+		transform: translateY(-100%);
+	}
+}
+
+@keyframes exit-rise {
+	to {
+		opacity: 0;
+		transform: translateY(10px);
+	}
+}
+
+.army-leave > header {
+	animation: exit-drop 260ms ease-in forwards;
+}
+
+.army-leave .enter-rise {
+	animation: exit-rise 200ms ease-in forwards;
+}
+
+/* Dialogs fade as a whole: the backdrop darkens over one frame while the card rises in, and
+   leaving plays the same beat backwards, forwards fill holding the gone state until the parent
+   unmounts. LoadArmyDialog was the first to opt in. */
+@keyframes dialog-in {
+	from {
+		opacity: 0;
+		transform: translateY(10px) scale(0.97);
+	}
+}
+
+@keyframes dialog-out {
+	to {
+		opacity: 0;
+		transform: translateY(10px) scale(0.97);
+	}
+}
+
+.dialog-card {
+	animation: dialog-in 200ms ease-out backwards;
+}
+
+.dialog-closing .dialog-card {
+	animation: dialog-out 180ms ease-in forwards;
+}
+
+/* Declared after the base rules: at equal specificity the later declaration wins, so an earlier
+   override would silently hand the animations back. */
+@media (prefers-reduced-motion: reduce) {
+	.army-entry > header,
+	.enter-rise,
+	.army-leave > header,
+	.army-leave .enter-rise,
+	.dialog-card,
+	.dialog-closing .dialog-card {
+		animation: none;
+	}
+}

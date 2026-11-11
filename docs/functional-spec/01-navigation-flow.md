@@ -106,6 +106,11 @@ online-create | online-join | online-game
 The entry screen, shown on every app start. `navigationStore.screen` initialises to
 `'main-menu'`. It is the only screen with no top bar — it is the root, so there is nothing to
 return from — and the only one carrying the hero title block (Chiohime, the app name, Rasetsu).
+The two portraits and the title scale with the viewport — `clamp(70px, 16.5vw, 106px)`,
+`clamp(64px, 15vw, 96px)`, and `clamp(1.875rem, 5.625vw, 2.25rem)` with a matching
+`clamp(2.25rem, 6.25vw, 2.5rem)` line-height so wrapped lines glide too — rather than stepping at
+the `sm` breakpoint, so a shrinking window glides between the phone and desktop sizes instead of
+snapping once at 640 px.
 Every cold load is covered by the **boot screen** while this screen's artwork arrives — the key art
 behind the menu is ~880 KB on its own — so the menu is never watched half-painted. It fades itself
 out and unmounts; see

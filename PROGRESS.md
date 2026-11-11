@@ -47,6 +47,74 @@ persisted online shape needs the same conversation.
 
 ## What's next
 
+**Unreleased: the builder's copy controls moved onto the portrait.** The count is a small red orb
+at the icon's top-right corner (absent at zero, `aria-hidden` with an sr-only twin in the row);
+the stepper is a vertical stack of smaller `+` / `−` buttons that always both render — `+` greys
+out at the ceiling (copy limit or point-cap headroom), `−` at count 0 — instead of the old
+horizontal stepper that hid `−` and the count at zero. Verified with a 13-assertion Edge harness
+(`~/.qwen/tmp/oni-verify/builder-copies.mjs`) at phone width, picking a row whose Limit chip
+allows three copies because an expensive first unit greys its `+` after one; 918 tests pass.
+
+**Unreleased: the Load Army dialog got its polish pass.** The screen darkens smoothly and the
+card fades in on open; Cancel, a backdrop click, Escape and a successful pick all play the exit
+fade (`dialog-out`, 220 ms hand-off) before handing over — a failed import skips the fade and
+reports inline on a dialog that never left. The list is flat now: each row carries the faction
+logo inside the name panel and the faction name in its colour beneath the army name, the old
+group headers are gone, and a rail of round faction-logo buttons plus a red **✕** filters the
+visibility by faction. Verified with a 17-assertion Edge harness
+(`~/.qwen/tmp/oni-verify/load-army.mjs`) seeded with one real and one invalid save; 918 tests pass.
+
+**Unreleased: the army builder's entry is choreographed.** Leaving the main menu fades it as a
+whole — cave frame included — over 200 ms before the store call fires; on `army-faction-select`
+the top bar drops in from above the viewport (`.army-entry > header`, scoped so the sticky bar
+keeps its pin) and the content rises top to bottom in three beats — title panel, faction grid,
+import/load block — at 120/260/400 ms (`enter-rise-1/2/3`, `backwards` fill so no transform
+survives). Readability along the way: the title sits in a `bg-slate-900/80` panel because the key
+art's bright centre swallowed bare text, and every faction name is white with only the border
+keeping the RAL colour. The exit plays it backwards: Return fades the beats out, slides the bar
+back up (`army-leave`, 300 ms timer) and the main menu fades in again — info button and version
+pill included, because the leave orchestration moved into `navigationStore.leaveMainMenu()` behind
+a `menuLeaving` flag both the page and the layout read. Reduced motion stands the whole
+choreography down. Verified with a 20-assertion Edge harness
+(`~/.qwen/tmp/oni-verify/army-entry.mjs`) that samples the beats per frame and the chrome's fades
+in both directions; 918 tests pass.
+
+**Unreleased: the footer became fixed chrome.** The in-flow footer is scrapped; `SiteInfo.svelte`
+renders its replacement as **main-menu-only** chrome that fades with the menu in both directions:
+a round 40 px **i** button at `z-[70]` (above everything but the boot screen — the cave frame's
+bottom-right rock (`z-40`) swallowed it at `z-30` — and over its own popup's backdrop, so it
+toggles the popup) and the version as a `text-[10px]` pill fixed bottom-centre at `z-[45]`, above
+the cave frame but below dialogs, `pointer-events-none`, near-solid so it reads as a chip over the
+key art. The popup carries the fan-project disclaimer and the Freecompany artwork credit in a
+small card anchored above the button (the house dialog pattern: `<button>` backdrop,
+`escapeKey.ts`, a handler-less `role="dialog"` card). Verified with a 23-assertion Edge harness
+(`~/.qwen/tmp/oni-verify/info-badge.mjs`): no `<footer>` anywhere, pill and button geometry,
+z-order and tap-through, the popup's text and every close path including the toggle, and both
+absent off the main menu; 918 tests pass.
+
+**Unreleased: the cave frame puts the entry menu inside a candlelit cave.** `CaveFrame.svelte`
+fixes four transparent vignettes — stalactites with a lantern and a moon charm on top, candlelit
+ledges with a chalice and a skull below — to the screen corners, `pointer-events: none` at `z-40`:
+above the UI including the sticky bar, below dialogs and the boot screen. The whole recipe is
+layout.css's `.cave-corner`: a `clamp(170px, 24vw, 340px)` width shrinks the corners with the
+viewport, and below the size that can no longer hold two floors plus a 20px breathing gap — 360px
+wide, 527px tall — a media query fades the frame out rather than let opposite corners collide, and
+fades it back when the window grows. The same transition carries the arrival: opacity stays 0 until
+the last of the four has decoded (`.cave-frame-arrived`, with an `onMount` complete-check for warm
+caches), so the frame fades in as one; it is not part of the boot gate. Scope is **the main menu
+only** for now — extending it is moving the component up into the layout. The art ships as four
+680×1014 WebP at ~180 KB together against the producer's 2.9 MB of PNG; this machine has no WebP
+_encoder_ (the Store extension decodes only, WIC answers `0x88982F50`), so the re-encode runs in
+headless Edge through `canvas.toBlob`, in the throwaway
+`~/.qwen/tmp/oni-verify/make-cave-webp.mjs`, with the sources left in `data-import/newImages/`.
+Verified with a 50-assertion Edge harness (`~/.qwen/tmp/oni-verify/cave-frame.mjs`) covering
+geometry, stacking, tap-through, both fade thresholds in both directions, the glow recipe and the
+menu-only scope; 918 tests pass. **The flames flicker**: `.cave-glow` pins a `screen`-blended
+radial blob over each of the fourteen flames — the lantern plus eight and five candles — each with
+its own duration and a negative delay so no two dance in sync, and under `prefers-reduced-motion`
+the flicker settles to a steady glow. What waits on a phone's eyes now: extending the frame beyond
+the main menu, and any further light work on top of it.
+
 **Unreleased: the visual overhaul has begun, and its first step is a two-level menu.** The entry
 screen is now `main-menu` — **Army Builder** (violet), an inert **Rulebook** (muted slate,
 `disabled` + `aria-disabled`, reserving the slot until there is content) and **Start a Game** (sky)
@@ -62,7 +130,11 @@ army builder (a main-menu entry) and every terminal exit return to the front doo
 (`returnToMainMenu()` — `leaveOnline`, `leaveArmyBuilder`, `leaveTournamentLobby`). The server-side
 notice banner moved to `MainMenu` with the terminal exits, since that is where a cancelled tournament
 now lands. Verified with a 30-assertion Edge harness (`~/.qwen/tmp/oni-verify/main-menu.mjs`);
-`npm run check` clean, 911 tests pass.
+`npm run check` clean, 911 tests pass. The hero portraits and the title glide with the viewport
+(`clamp(70px, 16.5vw, 106px)` / `clamp(64px, 15vw, 96px)` / `clamp(1.875rem, 5.625vw, 2.25rem)`
+with a matching clamp line-height) instead of stepping at the `sm` breakpoint — the 18-assertion
+`~/.qwen/tmp/oni-verify/hero-scale.mjs` samples seventeen widths, dense across the old breakpoint,
+and asserts no size slope ever approaches the old 36 px jump.
 
 **Unreleased: a boot screen covers the entry menu's artwork arriving.** `BootScreen.svelte` darkens
 the viewport (`bg-slate-950/95`, `z-[100]` — above the privacy banner's `z-50`) and centres Chiohime
@@ -287,7 +359,7 @@ them, from 8 to 65 assertions. Five traps cost a run each and recur:
   request after a deploy is cold, which for a Discord interaction means it is dropped unseen.
   Restore a stopped machine by hand with `flyctl machine start <id> -a <app>`.
 - Bump the version in `package.json` for a release; `vite.config.ts` injects it as
-  `__APP_VERSION__` into the site-wide footer.
+  `__APP_VERSION__` into the fixed version pill (`SiteInfo.svelte`).
 - Don't stage local tooling state: `.idea/` and `.qwen/` are untracked and not gitignored.
 
 ### Known gotcha

@@ -9,7 +9,7 @@ declare global {
 		// interface Platform {}
 	}
 
-	/** Injected by Vite from package.json — the app version shown in the footer. */
+	/** Injected by Vite from package.json — the app version shown in the fixed version pill. */
 	const __APP_VERSION__: string;
 }
 

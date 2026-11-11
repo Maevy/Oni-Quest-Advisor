@@ -23,8 +23,18 @@ army-code import keep a synchronous contract.
 ## Faction select
 
 The shared top bar's red **← Return** returns to the main menu. Headed **Army Builder** /
-_"Choose your faction."_, then the **seven** factions in a three-column grid, each button bordered
-and labelled in that faction's RAL colour over its logo.
+_"Choose your faction."_ inside a dark panel (`bg-slate-900/80`) — the key art's bright centre
+made the bare title unreadable — then the **seven** factions in a three-column grid, each button
+bordered in that faction's RAL colour over its logo, the name set in white on every faction
+because several hue-on-dark names were unreadable.
+
+The entry is choreographed: the main menu fades out as a whole (cave frame included) before the
+screen swaps, the top bar drops in from above the viewport, and the content then rises top to
+bottom in three beats — title panel, faction grid, import/load block (`enter-rise-1/2/3` at
+120/260/400 ms). Return plays it backwards: the beats fade out, the top bar slides back up
+(`army-leave`), and the main menu — info button included — fades in again. Under
+`prefers-reduced-motion` the choreography stands down entirely; see
+[the entry choreography](../technical-spec/01-visual-theme.md#the-entry-choreography).
 
 Order and colours: Helian League, Coalition of Thenion, Sand Kingdoms, Empire of Soga, Oni
 Clans, Goblin Wartribes, Adventurers' Guild.
@@ -91,9 +101,11 @@ save loads.
 ### Available Units
 
 One row per recruitable unit: a 70 px portrait button (opening the unit card), the name, chips
-**"Limit {n}"** and **"{pts} pts"**, and a compact stepper. At count 0 the disabled `−` and the
-`0` are hidden so only `+` shows — that frees ~75 px of row width for the name on a phone. `+`
-disables at the unit's copy limit.
+**"Limit {n}"** and **"{pts} pts"**, and a compact stepper. The copy count rides the portrait's
+top-right corner as a small red orb, absent at zero; a screen-reader-only span carries the count
+for assistive tech. The stepper is a vertical stack of small `+` / `−` buttons that are **always
+both visible**: `+` greys out at the ceiling (the copy limit or what the point cap still affords,
+whichever is tighter) and `−` greys out at count 0.
 
 Order: the faction's exclusives (alphabetical), then the neutral pool. Mounts are never listed.
 
@@ -316,10 +328,18 @@ max 40 characters) and **Cancel** / **Save** (disabled while blank). Errors: **"
 name first."** and **"The army is empty."** A save stores only metadata plus the code — the code
 _is_ the list.
 
-**Load Army** lists the saves behind **Standard** / **Roster** filter tabs, grouped by faction in
-config order with the faction name as a coloured chip header, **newest first** within a group.
-Empty states read _"No saved Standard armies yet."_ / _"No saved Roster armies yet."_ Picking one
-replays its code exactly like a pasted import and opens the builder on the Your Army panel.
+**Load Army** lists the saves behind **Standard** / **Roster** filter tabs as a **flat list**,
+**newest first** within each faction: every row carries the faction logo at the left inside the
+name panel and the faction name beneath the army name, set in that faction's colour — the old
+per-faction group headers are gone. Above the list a rail of round faction-logo buttons (one per
+faction that actually has saves in this format) filters the visibility by faction, and a red **✕**
+button clears the filter. Empty states read _"No saved Standard armies yet."_ / _"No saved Roster
+armies yet."_. Picking one replays its code exactly like a pasted import and opens the builder on
+the Your Army panel — but only after the dialog's exit fade: the open darkens the screen and fades
+the card in (`dialog-in`), and Cancel, a backdrop click, Escape or a successful pick play
+`dialog-out` first and hand over afterwards (`onLoad` imports and reports the decode error,
+`onLoaded` fires once the fade has run). A failed import does not fade: the error lands on a
+dialog that never left.
 
 Each row has a **✕** which confirms _"Delete "{name}"?"_ (**Yes** / **No**). `Escape` unwinds a
 pending delete confirmation before it closes the dialog.

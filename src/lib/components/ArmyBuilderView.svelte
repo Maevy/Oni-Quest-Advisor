@@ -350,24 +350,39 @@
 									class="flex items-center justify-between gap-2 rounded-xl border border-slate-700/50 bg-slate-900/50 px-3 py-2.5"
 								>
 									{#if unit.icon}
-										<button
-											type="button"
-											aria-label={'Show unit details for ' + unit.name}
-											class="h-[70px] w-[70px] shrink-0 overflow-hidden rounded-lg border-2 bg-slate-900/60 transition hover:bg-slate-800/60 active:bg-slate-800/80"
-											style="border-color: {faction.color}"
-											onclick={() =>
-												(selectedCard = {
-													unit,
-													stats: unit.stats,
-													size: unit.size,
-													mounted: false
-												})}
-										>
-											<img src={unit.icon} alt="" class="h-full w-full object-contain" />
-										</button>
+										<div class="relative shrink-0">
+											<button
+												type="button"
+												aria-label={'Show unit details for ' + unit.name}
+												class="h-[70px] w-[70px] overflow-hidden rounded-lg border-2 bg-slate-900/60 transition hover:bg-slate-800/60 active:bg-slate-800/80"
+												style="border-color: {faction.color}"
+												onclick={() =>
+													(selectedCard = {
+														unit,
+														stats: unit.stats,
+														size: unit.size,
+														mounted: false
+													})}
+											>
+												<img src={unit.icon} alt="" class="h-full w-full object-contain" />
+											</button>
+											<!-- The copy count rides the icon's corner: space in the
+											     row is scarce, and a count of zero wears no orb. -->
+											{#if (counts[unit.id] ?? 0) > 0}
+												<span
+													class="pointer-events-none absolute -top-1.5 -right-1.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-red-500 px-1 text-[10px] font-bold text-white tabular-nums"
+													aria-hidden="true"
+												>
+													{counts[unit.id]}
+												</span>
+											{/if}
+										</div>
 									{/if}
 									<div>
 										<p class="font-medium text-slate-100">{unit.name}</p>
+										{#if (counts[unit.id] ?? 0) > 0}
+											<span class="sr-only">{counts[unit.id]} in the army</span>
+										{/if}
 										<div class="mt-1 flex items-center justify-center gap-1.5">
 											<span
 												class="rounded-md border border-emerald-500/50 bg-emerald-500/10 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-300"
@@ -381,30 +396,27 @@
 											</span>
 										</div>
 									</div>
-									<div class="flex shrink-0 items-center gap-1">
-										{#if (counts[unit.id] ?? 0) > 0}
-											<button
-												type="button"
-												aria-label={'Remove ' + unit.name}
-												class="flex h-9 w-9 items-center justify-center rounded-lg border-2 border-red-500/50 bg-slate-900/60 text-lg font-bold text-red-300 transition hover:bg-red-500/10 active:bg-red-500/20"
-												onclick={() => onRemoveUnit(unit.id)}
-											>
-												−
-											</button>
-											<span
-												class="min-w-4 text-center text-sm font-semibold text-slate-100 tabular-nums"
-											>
-												{counts[unit.id] ?? 0}
-											</span>
-										{/if}
+									<!-- Stacked and small: the row's width buys the list another
+									     column of name. Both buttons always render; each greys out
+									     at its own bound instead of vanishing. -->
+									<div class="flex shrink-0 flex-col gap-1">
 										<button
 											type="button"
 											disabled={(counts[unit.id] ?? 0) >= unitCeiling(unit)}
 											aria-label={'Add ' + unit.name}
-											class="flex h-9 w-9 items-center justify-center rounded-lg border-2 border-sky-500/50 bg-slate-900/60 text-lg font-bold text-sky-100 transition hover:bg-sky-500/10 active:bg-sky-500/20 disabled:cursor-not-allowed disabled:opacity-40"
+											class="flex h-7 w-9 items-center justify-center rounded-md border-2 border-sky-500/50 bg-slate-900/60 text-base font-bold text-sky-100 transition hover:bg-sky-500/10 active:bg-sky-500/20 disabled:cursor-not-allowed disabled:border-slate-600/40 disabled:text-slate-500 disabled:hover:bg-slate-900/60"
 											onclick={() => onAddUnit(unit.id)}
 										>
 											+
+										</button>
+										<button
+											type="button"
+											disabled={(counts[unit.id] ?? 0) === 0}
+											aria-label={'Remove ' + unit.name}
+											class="flex h-7 w-9 items-center justify-center rounded-md border-2 border-red-500/50 bg-slate-900/60 text-base font-bold text-red-300 transition hover:bg-red-500/10 active:bg-red-500/20 disabled:cursor-not-allowed disabled:border-slate-600/40 disabled:text-slate-500 disabled:hover:bg-slate-900/60"
+											onclick={() => onRemoveUnit(unit.id)}
+										>
+											−
 										</button>
 									</div>
 								</div>

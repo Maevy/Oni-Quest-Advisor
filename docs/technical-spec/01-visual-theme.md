@@ -218,6 +218,44 @@ Under `prefers-reduced-motion` the boot ring is the **one** animation in the app
 simply stop: a loader that stops moving reads as a hung app. It swaps the sweep for a 1.8 s opacity
 breath (`.neon-boot::after`, declared after the blanket `animation: none` so it wins).
 
+## The cave frame
+
+`CaveFrame.svelte` puts the app inside a candlelit cave: four transparent-background vignettes —
+stalactites with a hanging lantern and a moon charm on top, candlelit rock ledges with a chalice
+and a skull below — fixed to the four screen corners. It is decoration and takes no input:
+`pointer-events: none`, `aria-hidden`, at `z-40`, above the UI (including the sticky bar's `z-30`)
+and below dialogs (`z-50`) and the boot screen (`z-[100]`). It renders from `MainMenu` — the first
+screen to carry the frame; extending it to the rest of the app is moving the component up into the
+layout, nothing else changes.
+
+The responsive story is one width clamp in layout.css's `.cave-corner`: `clamp(170px, 24vw, 340px)`.
+The corners shrink with the viewport down to a 170 px floor, and once the viewport cannot hold two
+floors plus a 20 px breathing gap — 360 px wide, or 527 px tall at the art's 680:1014 aspect — a
+media query fades the whole frame out rather than let opposite corners collide, and fades it back
+when the room returns. The same 400 ms opacity transition carries the arrival: the images start at
+opacity 0 and `.cave-frame-arrived` lifts them together once the last of the four has decoded (an
+`onMount` complete-check covers caches warm enough to finish before hydration), so the frame fades
+in as one gesture instead of popping in piece by piece. It is deliberately **not** in the boot
+gate: the boot screen covers the menu's own art, and the frame arriving a beat later is exactly
+what its fade is for.
+
+The art ships as four 680×1014 WebP, ~180 KB together, against the producer's 848×1264 PNGs at
+2.9 MB. This machine has no WebP _encoder_ — the Store's WebP extension decodes only, WIC answers
+`WINCODEC_ERR_COMPONENTNOTFOUND` (`0x88982F50`) on encode — so the re-encode runs in headless Edge:
+canvas downscale plus `canvas.toBlob('image/webp')`, in the throwaway
+`~/.qwen/tmp/oni-verify/make-cave-webp.mjs`. The sources stay in `data-import/newImages/`.
+
+The flames carry their own light. `.cave-glow` pins a soft radial blob over every flame in the art
+— the lantern, the eight candles on the chalice ledge and the five on the skull ledge; the moon
+charm carries none — positioned in percent of the corner box so it tracks the clamp, and
+`mix-blend-mode: screen` so it brightens the rock rather than paint over it. The flicker
+(`@keyframes candle-flicker`) is opacity plus a touch of `scale`, and each glow carries its own
+duration and a negative delay from the component's corner data, because candles that pulse in
+unison read as a fault, not as fire. Under `prefers-reduced-motion` the glow gives up the flicker
+but keeps a steady 0.85 light — a flame that vanished entirely would read as the art losing its
+candles — and that override is declared **after** the base `.cave-glow` rule, since at equal
+specificity the later declaration wins and an earlier one silently loses the animation back.
+
 ## The top bar
 
 `ScreenHeader.svelte` is the one bar **every screen with somewhere to go back to** shares: the
@@ -261,8 +299,11 @@ now lives in a banner or a panel title below the bar rather than in a second chr
 | Layer                           | z-index   |
 | ------------------------------- | --------- |
 | Boot screen                     | `z-[100]` |
+| Version pill (`SiteInfo`)       | `z-[45]`  |
 | Dialogs and rule popups         | `z-50`    |
+| Cave frame                      | `z-40`    |
 | Sticky top bar (`ScreenHeader`) | `z-30`    |
+| Site info button (`SiteInfo`)   | `z-[70]`  |
 
 Backdrop is `bg-slate-950/70 backdrop-blur-sm` for informational popups (rule callouts, the unit
 card, the upgrade picker and its detail view) and the heavier `bg-slate-950/90` for dialogs that
@@ -332,22 +373,65 @@ list, the panels' `min-h-0 flex-1 overflow-y-auto` lists never receive a height 
 within, and the **document** becomes the single scroller shared by both panels — which strands
 the player far below a short panel after scrolling a long one. The layout enforces the contract
 from the outside: on these three screens `+layout.svelte` locks its column to `h-dvh
-overflow-hidden` and omits the footer, so the document is exactly the viewport, the pinned
-header can never scroll away, and the active panel is the one and only scroller.
+overflow-hidden`, so the document is exactly the viewport, the pinned header can never scroll
+away, and the active panel is the one and only scroller.
 `overscroll-contain` on the panels still stops gestures chaining into anything else. Requires
 Safari 16+.
 
-**Every other screen scrolls the document normally**, footer included. Internal scrolling
-elsewhere uses a definite height (e.g. `max-h-[85dvh]` on the unit-card and upgrade popups).
+**Every other screen scrolls the document normally**; a `pb-8` on the layout's content wrapper
+gives a scrolled page ending the breathing room the in-flow footer used to provide, so a page
+ends with air at the viewport edge. Internal scrolling elsewhere uses a definite height (e.g.
+`max-h-[85dvh]` on the unit-card and upgrade popups).
 
-## Footer
+## The site info
 
-Site-wide, in `+layout.svelte`: the fan-project disclaimer (no affiliation with FreeCompany
-d.o.o.), the artwork-credit line for Freecompany d.o.o. under a free license, and the app
-version. `text-[10px]`, centered. The version is `__APP_VERSION__`, injected by
-`vite.config.ts` from `package.json` — bump it there for a release. It is omitted on the three
-full-height screens, where an in-flow footer would put a second scroller above their pinned
-headers; every other screen still ends in it.
+The in-flow footer is gone; `SiteInfo.svelte` renders the fixed chrome that replaced it, and all
+of it is main-menu chrome (a `showChrome` prop the layout wires from `navigationStore.screen`)
+that fades out with the menu and back in one frame after the menu returns (`fading` prop plus a
+one-frame-late fade-in): the round 40 px **i** button hugs the bottom-right corner at `z-[70]`,
+above everything but the boot screen — the cave frame's bottom-right rock (`z-40`) swallowed it
+at `z-30` — which also lets it sit over its own popup's backdrop and toggle the popup shut, and
+the app version (`__APP_VERSION__`, injected by `vite.config.ts` from `package.json` — bump it
+there for a release) is a `text-[10px]` pill fixed bottom-centre at `z-[45]`: above the cave
+frame so narrow screens' rock never swallows it, below dialogs so a modal dims it like
+everything else, and `pointer-events-none`. The pill's ground is near-solid (`bg-slate-950/90`
+behind a hairline border) so it reads as a chip over the key art rather than text floating in it.
+The popup carries the fan-project disclaimer and the Freecompany artwork credit as a small card
+anchored above the button — the house dialog pattern: a full-bleed `<button>` backdrop that closes
+on click, a `pointer-events-none` wrapper, and a `role="dialog"` card carrying no handler of its
+own, so Escape (through `escapeKey.ts`) and outside click close it like every other overlay.
+
+## The entry choreography
+
+Leaving the main menu fades it as a whole — `MainMenu` holds a `leaving` flag, its root carries a
+200 ms opacity transition, and the store call fires only once the fade has run, so the swap reads
+as one gesture; the cave frame sits inside the fading root and leaves with it. The destination
+then plays its entry: `layout.css` offers two keyframes, `enter-drop` (from `translateY(-100%)`,
+for the top bar) and `enter-rise` (opacity 0 and 10 px down, for content blocks), both with
+`backwards` fill so each from-state holds through its delay and **no transform survives the
+animation** — a leftover transform on an ancestor is the containing-block trap that has bitten
+fixed overlays here twice. The header is animated through a scoped `.army-entry > header`
+selector rather than a wrapper div, because a wrapper would become the sticky bar's parent and
+kill its pin. The army builder's faction select is the first screen to opt in: the header drop,
+then `.enter-rise-1/2/3` at 120/260/400 ms for title panel, faction grid and import/load block.
+Under `prefers-reduced-motion` both keyframes stand down — declared after the base rules, since
+at equal specificity the later declaration wins.
+
+The exit mirrors the entry, and its orchestration lives in `navigationStore.leaveMainMenu()`: a
+`menuLeaving` flag that both the page (menu root) and the layout (info button) read, so the
+button fades with the menu instead of popping out at the swap, and the wrapped store call fires
+only once the 200 ms fade has run. On Return the faction select adds `army-leave`, which swaps
+the beats to `exit-rise` (200 ms) and the header to `exit-drop` (260 ms, `forwards` holding the
+gone state) before its own 300 ms timer swaps; the menu, the button and the pill then fade back
+in on mount, each one frame late so the transition has a from-state to leave from.
+
+Dialogs joined the same language with `dialog-in` / `dialog-out` in layout.css: the backdrop
+darkens over one frame while the card rises in, and leaving plays the beat backwards with
+`forwards` fill holding the gone state until the parent unmounts. `LoadArmyDialog` is the first
+adopter, and its contract is split so the fade can finish first: `onLoad` imports and returns the
+decode error (a failed import keeps the dialog, no fade), `onLoaded` fires after the exit fade and
+only then does the parent close and navigate. Under `prefers-reduced-motion` the card's animation
+stands down and the fades become cuts.
 
 ## Accessibility
 

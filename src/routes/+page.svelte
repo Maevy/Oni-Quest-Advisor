@@ -1126,12 +1126,15 @@
 {#if navigationStore.screen === 'main-menu'}
 	<MainMenu
 		notice={tournamentEventStore.notice}
+		leaving={navigationStore.menuLeaving}
 		onDismissNotice={() => tournamentEventStore.dismissNotice()}
-		onStartGameSelect={() => navigationStore.openGameModeSelect()}
-		onArmyBuilderSelect={() => {
-			void contentStore.loadArmy();
-			navigationStore.selectArmyBuilder();
-		}}
+		onStartGameSelect={() =>
+			navigationStore.leaveMainMenu(() => navigationStore.openGameModeSelect())}
+		onArmyBuilderSelect={() =>
+			navigationStore.leaveMainMenu(() => {
+				void contentStore.loadArmy();
+				navigationStore.selectArmyBuilder();
+			})}
 	/>
 {:else if navigationStore.screen === 'game-mode'}
 	<GameModeSelect
@@ -1721,13 +1724,10 @@
 		factions={contentStore.armyFactions}
 		filter={loadFilter}
 		onSetFilter={(format) => (loadFilter = format)}
-		onLoad={(army) => {
-			const error = armyBuilderStore.importArmy(army.code);
-			if (error === null) {
-				showLoadArmy = false;
-				navigationStore.openImportedArmy();
-			}
-			return error;
+		onLoad={(army) => armyBuilderStore.importArmy(army.code)}
+		onLoaded={() => {
+			showLoadArmy = false;
+			navigationStore.openImportedArmy();
 		}}
 		onDelete={(army) => armyBuilderStore.deleteSavedArmy(army.id)}
 		onCancel={() => (showLoadArmy = false)}

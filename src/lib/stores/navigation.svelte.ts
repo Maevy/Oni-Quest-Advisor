@@ -122,6 +122,22 @@ class NavigationStore {
 		this.gameMode = 'solo';
 	}
 
+	/**
+	 * The main menu's exit is a 200 ms fade the whole chrome joins — menu root and info button
+	 * both read `menuLeaving` — and the swap fires only once it has run, so leaving the front
+	 * door reads as one gesture. The guard swallows a second tap during the fade.
+	 */
+	menuLeaving = $state(false);
+
+	leaveMainMenu(select: () => void): void {
+		if (this.menuLeaving) return;
+		this.menuLeaving = true;
+		setTimeout(() => {
+			select();
+			this.menuLeaving = false;
+		}, 200);
+	}
+
 	selectArmyBuilder(): void {
 		this.builderReturn = null;
 		this.screen = 'army-faction-select';
