@@ -433,6 +433,16 @@ decode error (a failed import keeps the dialog, no fade), `onLoaded` fires after
 only then does the parent close and navigate. Under `prefers-reduced-motion` the card's animation
 stands down and the fades become cuts.
 
+The builder is the second screen to opt in, and its rows carry a wave: `.builder-row` reads its
+delay from a `--rise-delay` custom property (120 ms plus 40 ms per row, capped at 600 ms) because
+an inline `animation-delay` would survive into the exit — `.army-leave .builder-row` resets the
+delay to zero so the list leaves as one breath instead of in the order it arrived, half of it after
+the screen has already swapped. The bar itself persists across the faction-select ↔ builder swap:
+`navigationStore` stamps `previousScreen` before every swap in the flow, the faction select drops
+its header in only when that origin had no bar (`dropHeaderIn`), and the exit slide is gated behind
+a second `header-leave` class so `.army-leave` alone fades content while the bar stays put — it
+slides out only at the main-menu boundary.
+
 ## Accessibility
 
 No formal target (e.g. WCAG AA) — legibility is judged by eye, against the phone-in-daylight

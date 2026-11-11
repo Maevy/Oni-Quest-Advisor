@@ -32,6 +32,11 @@ export type Screen =
 
 class NavigationStore {
 	screen = $state<Screen>('main-menu');
+	/**
+	 * The screen being left, stamped before every swap inside the builder flow so a mounting
+	 * screen knows whether the top bar persists (headered origin) or drops in (main menu).
+	 */
+	previousScreen = $state<Screen | null>(null);
 	selectedSeason = $state<string | null>(null);
 	selectedMissionId = $state<string | null>(null);
 	gameMode = $state<domain.GameMode>('solo');
@@ -139,35 +144,41 @@ class NavigationStore {
 	}
 
 	selectArmyBuilder(): void {
+		this.previousScreen = this.screen;
 		this.builderReturn = null;
 		this.screen = 'army-faction-select';
 	}
 
 	selectArmyFaction(factionId: domain.ArmyFactionId): void {
+		this.previousScreen = this.screen;
 		armyBuilderStore.selectFaction(factionId);
 		this.screen = 'army-builder';
 	}
 
 	/** Enters the builder after an army code import (faction and list already loaded). */
 	openImportedArmy(): void {
+		this.previousScreen = this.screen;
 		this.screen = 'army-builder';
 	}
 
 	/**
 	 * Hands the builder to another flow — an online match cutting a roster down to a match list.
 	 * It opens on the builder itself (the caller has already loaded the list into the store), and
-	 * both exits go back to `returnScreen` instead of the main menu.
+	 * both exits go back to `returnScreen` instead of the faction select.
 	 */
 	borrowArmyBuilder(returnScreen: Screen): void {
+		this.previousScreen = this.screen;
 		this.builderReturn = returnScreen;
 		this.screen = 'army-builder';
 	}
 
+	/** The builder's way out: back to whoever borrowed it, else to the faction select. */
 	leaveArmyBuilder(): void {
 		const target = this.builderReturn;
+		this.previousScreen = this.screen;
 		armyBuilderStore.leave();
 		this.builderReturn = null;
-		this.screen = target ?? 'main-menu';
+		this.screen = target ?? 'army-faction-select';
 	}
 
 	/** Opens the tournament configuration wizard on a clean draft. */

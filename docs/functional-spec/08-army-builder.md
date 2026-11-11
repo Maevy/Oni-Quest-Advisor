@@ -96,7 +96,24 @@ exactly like the button doing nothing.)
 
 **Panels** — **Available Units** (left) and **Your Army** (right), moved between by the fixed edge
 tabs (`‹` / `›`), by swipe (a mostly-horizontal drag of ≥ 50 px), or implicitly when a code or
-save loads.
+save loads. A swipe may start anywhere in the strip — portrait, stepper, list — because the
+gesture is tracked on the window from the strip's pointerdown and flips at the threshold; a tap
+below the threshold still clicks through, and a click fired by a mouse drag that crossed it is
+swallowed for a beat. Both panel lists carry `touch-pan-y` so horizontal gestures stay with the
+app instead of the browser. The `›` tab warms from sky to orange (`transition-colors`, 300 ms)
+while the army holds at least one model, and cools back when the last one leaves.
+
+The builder plays its own entry: both panel frames rise at once, then the Available rows follow in
+a wave — each row's `enter-rise` delayed by 120 ms plus 40 ms per row, capped at 600 ms
+(`--rise-delay`), equipment rows continuing the count after the units — while the Your Army panel
+and whatever it holds arrive with the frames. The top bar is **persistent** across the faction
+select ↔ builder swap: it drops in only when the flow enters from the main menu (the faction
+select reads `dropHeaderIn` from `navigationStore.previousScreen`) and slides out only when Return
+lands back on the main menu (`army-leave header-leave`); between the two headered screens only the
+bar's content changes. **← Return** from either panel fades both panels out (rows exit without
+their entry delays) before the 300 ms timer swaps. Under `prefers-reduced-motion` the whole
+choreography stands down; see
+[the entry choreography](../technical-spec/01-visual-theme.md#the-entry-choreography).
 
 ### Available Units
 
@@ -110,7 +127,10 @@ whichever is tighter) and `−` greys out at count 0.
 Order: the faction's exclusives (alphabetical), then the neutral pool. Mounts are never listed.
 
 In **Roster** format this panel gains an **Equipment** section listing every upgrade the faction
-can access, with cost and per-army limit chips and its own stepper.
+can access, each row mirroring the unit rows: round icon, wrapping name, then the centred chips
+with the per-army **Limit** chip leading the cost chip. The picked count rides the icon as the same
+red orb, and the stepper is the same vertical, always-visible pair — `+` greys out at the
+upgrade's per-army limit, `−` at zero.
 
 ### Your Army
 
@@ -294,7 +314,7 @@ it shows the total in red — and **Accept refuses** instead, naming what is wro
 one model from your roster."_ or _"Over the 85-point cap — remove {n} more."_
 
 Leaving through **← Return** abandons the cut and resets the builder; both exits return to whichever
-screen borrowed it rather than the main menu.
+screen borrowed it rather than the faction select the un-borrowed builder returns to.
 
 ## Army codes
 

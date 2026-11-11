@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { onMount } from 'svelte';
 	import {
 		spellcraftLevelCap,
 		upgradeCostInArmy,
@@ -205,13 +206,74 @@
 		});
 	}
 
-	// Swipe detection: a mostly-horizontal pointer gesture flips the panels.
+	// Swipe detection: a mostly-horizontal pointer gesture flips the panels. The gesture is
+	// tracked on the window once a pointer goes down inside the strip, so a swipe may start on
+	// any child — portrait, stepper, list — while a tap below the threshold still clicks
+	// through; flipping at the threshold (not on release) keeps the slide under the finger.
 	const SWIPE_MIN_PX = 50;
 	let swipeStartX = 0;
 	let swipeStartY = 0;
+	let swiping = false;
+	let lastSwipeAt = 0;
+	let stripEl: HTMLDivElement | undefined = $state(undefined);
+
+	function onSwipeDown(e: PointerEvent): void {
+		swipeStartX = e.clientX;
+		swipeStartY = e.clientY;
+		swiping = true;
+	}
+
+	function onSwipeMove(e: PointerEvent): void {
+		if (!swiping) return;
+		const dx = e.clientX - swipeStartX;
+		const dy = e.clientY - swipeStartY;
+		if (Math.abs(dx) > SWIPE_MIN_PX && Math.abs(dx) > Math.abs(dy)) {
+			swiping = false;
+			lastSwipeAt = performance.now();
+			showArmy = dx < 0;
+		}
+	}
+
+	function onSwipeEnd(): void {
+		swiping = false;
+	}
+
+	// A mouse drag past the threshold still fires click on whatever sat under the cursor;
+	// swallow it for a beat after a flip so a swipe never doubles as a tap.
+	function swallowPostSwipeClick(e: MouseEvent): void {
+		if (performance.now() - lastSwipeAt < 400) {
+			e.preventDefault();
+			e.stopPropagation();
+		}
+	}
+
+	onMount(() => {
+		const strip = stripEl;
+		if (!strip) return;
+		strip.addEventListener('click', swallowPostSwipeClick, true);
+		return () => strip.removeEventListener('click', swallowPostSwipeClick, true);
+	});
 
 	function formatTabClasses(target: ArmyFormat): string {
 		return format === target ? 'bg-sky-500/20 text-sky-100' : 'text-slate-400';
+	}
+
+	let leaving = $state(false);
+
+	// Return plays the exit like the faction select does: both panels fade out, the bar slides
+	// up, and only then does the store swap - from whichever panel the player was looking at.
+	function leave(): void {
+		if (leaving) return;
+		leaving = true;
+		setTimeout(onReturn, 300);
+	}
+
+	// The arrow into Your Army warms to orange while the army holds models, so the player sees
+	// from the other panel that there is something worth looking at; empty, it stays blue.
+	function edgeTabClasses(): string {
+		return armyRows.length > 0
+			? 'bg-orange-300 hover:bg-orange-200 active:bg-orange-200'
+			: 'bg-sky-300 hover:bg-sky-200 active:bg-sky-200';
 	}
 
 	async function copyArmyCode(): Promise<void> {
@@ -219,8 +281,10 @@
 	}
 </script>
 
-<div class="flex h-dvh flex-col overflow-hidden">
-	<ScreenHeader wide onBack={onReturn}>
+<svelte:window onpointermove={onSwipeMove} onpointerup={onSwipeEnd} onpointercancel={onSwipeEnd} />
+
+<div class="flex h-dvh flex-col overflow-hidden {leaving ? 'army-leave' : ''}">
+	<ScreenHeader wide onBack={leave}>
 		{#snippet actions()}
 			{#if constrained}
 				<span
@@ -315,22 +379,8 @@
 			class="relative min-h-0 flex-1 touch-pan-y overflow-hidden"
 			role="group"
 			aria-label="Army list panels"
-			onpointerdown={(e) => {
-				swipeStartX = e.clientX;
-				swipeStartY = e.clientY;
-			}}
-			onpointerup={(e) => {
-				const dx = e.clientX - swipeStartX;
-				const dy = e.clientY - swipeStartY;
-				if (Math.abs(dx) > SWIPE_MIN_PX && Math.abs(dx) > Math.abs(dy)) {
-					showArmy = dx < 0;
-				}
-			}}
-			onpointercancel={() => {
-				// The browser took the gesture over for scrolling - no swipe.
-				swipeStartX = 0;
-				swipeStartY = 0;
-			}}
+			bind:this={stripEl}
+			onpointerdown={onSwipeDown}
 		>
 			<div
 				class={'flex h-full w-[200%] transition-transform duration-300 ease-in-out' +
@@ -338,16 +388,19 @@
 			>
 				<section class="flex w-1/2 flex-col pr-2">
 					<div
-						class="flex min-h-0 flex-1 flex-col rounded-2xl border bg-slate-800/40 p-4 backdrop-blur"
+						class="enter-rise flex min-h-0 flex-1 flex-col rounded-2xl border bg-slate-800/40 p-4 backdrop-blur"
 						style="border-color: {faction.color}"
 					>
 						<h2 class="mb-3 text-sm font-semibold tracking-wide text-sky-300 uppercase">
 							Available Units
 						</h2>
-						<div class="min-h-0 flex-1 space-y-2 overflow-y-auto overscroll-contain pr-1">
-							{#each units as unit (unit.id)}
+						<div
+							class="min-h-0 flex-1 touch-pan-y space-y-2 overflow-y-auto overscroll-contain pr-1"
+						>
+							{#each units as unit, index (unit.id)}
 								<div
-									class="flex items-center justify-between gap-2 rounded-xl border border-slate-700/50 bg-slate-900/50 px-3 py-2.5"
+									class="builder-row flex items-center justify-between gap-2 rounded-xl border border-slate-700/50 bg-slate-900/50 px-3 py-2.5"
+									style="--rise-delay: {120 + Math.min(index * 40, 480)}ms"
 								>
 									{#if unit.icon}
 										<div class="relative shrink-0">
@@ -425,71 +478,81 @@
 								<h3 class="pt-2 pb-1 text-xs font-semibold tracking-wide text-sky-300 uppercase">
 									Equipment
 								</h3>
-								{#each upgrades as upgrade (upgrade.id)}
+								{#each upgrades as upgrade, index (upgrade.id)}
 									<div
-										class="flex items-center justify-between gap-2 rounded-xl border border-slate-700/50 bg-slate-900/50 px-3 py-2.5"
+										class="builder-row flex items-center justify-between gap-2 rounded-xl border border-slate-700/50 bg-slate-900/50 px-3 py-2.5"
+										style="--rise-delay: {120 + Math.min((units.length + index) * 40, 480)}ms"
 									>
-										<div class="flex min-w-0 items-center gap-1.5">
-											{#if upgrade.icon}
+										{#if upgrade.icon}
+											<div class="relative shrink-0">
 												<button
 													type="button"
 													aria-label={'Show details for ' + upgrade.name}
-													class="h-14 w-14 shrink-0 overflow-hidden rounded-full border border-slate-950/30 transition hover:opacity-80 active:opacity-80"
+													class="h-14 w-14 overflow-hidden rounded-full border border-slate-950/30 transition hover:opacity-80 active:opacity-80"
 													onclick={() => (detailUpgrade = upgrade)}
 												>
 													<img src={upgrade.icon} alt="" class="h-full w-full object-cover" />
 												</button>
-											{/if}
-											<div class="min-w-0">
-												<button
-													type="button"
-													aria-label={'Show details for ' + upgrade.name}
-													class="block max-w-full truncate font-medium text-slate-100 transition hover:text-sky-200 active:text-sky-200"
-													onclick={() => (detailUpgrade = upgrade)}
-												>
-													{upgrade.name}
-												</button>
-												<div class="mt-1 flex items-center gap-1.5">
+												<!-- The picked count rides the icon's corner exactly
+												     like the copy orb on the unit rows. -->
+												{#if pickQty(upgrade.id) > 0}
 													<span
-														class="rounded-md border border-emerald-500/50 bg-emerald-500/10 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-300 tabular-nums"
+														class="pointer-events-none absolute -top-1.5 -right-1.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-red-500 px-1 text-[10px] font-bold text-white tabular-nums"
+														aria-hidden="true"
 													>
-														{upgrade.cost} pts
+														{pickQty(upgrade.id)}
 													</span>
-													{#if upgrade.limit}
-														<span
-															class="rounded-md border border-emerald-500/50 bg-emerald-500/10 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-300"
-														>
-															Limit {upgrade.limit}
-														</span>
-													{/if}
-												</div>
+												{/if}
+											</div>
+										{/if}
+										<!-- The same column shape as the unit rows: a wrapping name,
+										     then the centred chips with the limit leading the points. -->
+										<div class="min-w-0">
+											<button
+												type="button"
+												aria-label={'Show details for ' + upgrade.name}
+												class="font-medium text-slate-100 transition hover:text-sky-200 active:text-sky-200"
+												onclick={() => (detailUpgrade = upgrade)}
+											>
+												{upgrade.name}
+											</button>
+											{#if pickQty(upgrade.id) > 0}
+												<span class="sr-only">{pickQty(upgrade.id)} in the roster</span>
+											{/if}
+											<div class="mt-1 flex items-center justify-center gap-1.5">
+												{#if upgrade.limit}
+													<span
+														class="rounded-md border border-emerald-500/50 bg-emerald-500/10 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-300"
+													>
+														Limit {upgrade.limit}
+													</span>
+												{/if}
+												<span
+													class="rounded-md border border-emerald-500/50 bg-emerald-500/10 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-300 tabular-nums"
+												>
+													{upgrade.cost} pts
+												</span>
 											</div>
 										</div>
-										<div class="flex shrink-0 items-center gap-1">
-											{#if pickQty(upgrade.id) > 0}
-												<button
-													type="button"
-													aria-label={'Remove ' + upgrade.name + ' from the roster'}
-													class="flex h-9 w-9 items-center justify-center rounded-lg border-2 border-red-500/50 bg-slate-900/60 text-lg font-bold text-red-300 transition hover:bg-red-500/10 active:bg-red-500/20"
-													onclick={() => onRemovePick(upgrade.id)}
-												>
-													−
-												</button>
-												<span
-													class="min-w-4 text-center text-sm font-semibold text-slate-100 tabular-nums"
-												>
-													{pickQty(upgrade.id)}
-												</span>
-											{/if}
+										<div class="flex shrink-0 flex-col gap-1">
 											<button
 												type="button"
 												disabled={upgrade.limit !== undefined &&
 													pickQty(upgrade.id) >= upgrade.limit}
 												aria-label={'Add ' + upgrade.name + ' to the roster'}
-												class="flex h-9 w-9 items-center justify-center rounded-lg border-2 border-sky-500/50 bg-slate-900/60 text-lg font-bold text-sky-100 transition hover:bg-sky-500/10 active:bg-sky-500/20 disabled:cursor-not-allowed disabled:opacity-40"
+												class="flex h-7 w-9 items-center justify-center rounded-md border-2 border-sky-500/50 bg-slate-900/60 text-base font-bold text-sky-100 transition hover:bg-sky-500/10 active:bg-sky-500/20 disabled:cursor-not-allowed disabled:border-slate-600/40 disabled:text-slate-500 disabled:hover:bg-slate-900/60"
 												onclick={() => onAddPick(upgrade.id)}
 											>
 												+
+											</button>
+											<button
+												type="button"
+												disabled={pickQty(upgrade.id) === 0}
+												aria-label={'Remove ' + upgrade.name + ' from the roster'}
+												class="flex h-7 w-9 items-center justify-center rounded-md border-2 border-red-500/50 bg-slate-900/60 text-base font-bold text-red-300 transition hover:bg-red-500/10 active:bg-red-500/20 disabled:cursor-not-allowed disabled:border-slate-600/40 disabled:text-slate-500 disabled:hover:bg-slate-900/60"
+												onclick={() => onRemovePick(upgrade.id)}
+											>
+												−
 											</button>
 										</div>
 									</div>
@@ -501,7 +564,7 @@
 
 				<section class="flex w-1/2 flex-col pl-2">
 					<div
-						class="flex min-h-0 flex-1 flex-col rounded-2xl border bg-slate-800/40 p-4 backdrop-blur"
+						class="enter-rise flex min-h-0 flex-1 flex-col rounded-2xl border bg-slate-800/40 p-4 backdrop-blur"
 						style="border-color: {faction.color}"
 					>
 						<h2 class="mb-3 text-sm font-semibold tracking-wide text-sky-300 uppercase">
@@ -512,7 +575,7 @@
 						{:else}
 							<div
 								bind:this={armyList}
-								class="min-h-0 flex-1 space-y-2 overflow-y-auto overscroll-contain pr-1"
+								class="min-h-0 flex-1 touch-pan-y space-y-2 overflow-y-auto overscroll-contain pr-1"
 							>
 								{#each armyRows as row (row.entryId)}
 									<div class="rounded-xl border border-slate-700/50 bg-slate-900/50 px-3 py-2.5">
@@ -734,7 +797,8 @@
 			<button
 				type="button"
 				aria-label="Show your army"
-				class="fixed top-1/2 right-0 -translate-y-1/2 rounded-l-xl bg-sky-300 px-2 py-8 text-xl font-bold text-slate-950 transition hover:bg-sky-200 active:bg-sky-200"
+				class={'fixed top-1/2 right-0 -translate-y-1/2 rounded-l-xl px-2 py-8 text-xl font-bold text-slate-950 transition-colors duration-300 ' +
+					edgeTabClasses()}
 				onclick={() => (showArmy = true)}
 			>
 				›

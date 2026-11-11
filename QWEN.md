@@ -340,7 +340,7 @@ Rule of thumb: **routes → components/stores → domain/data**; for the online 
   keep that pattern when extending either progress type. `navigationStore` owns
   `builderReturn` — `borrowArmyBuilder(returnScreen)` hands
   the army builder to another flow (the online prep step cutting a roster) so both its exits
-  go back there instead of `main-menu`.
+  go back there instead of the faction select, which is the builder's usual way back.
 - `routes` (`+page.svelte`) switches screens on `navigationStore.screen` and wires store
   state/methods to component props/callbacks. It holds no business logic, no direct
   `fetch`/`localStorage` and no new type definitions. Two things are easy to get wrong: the

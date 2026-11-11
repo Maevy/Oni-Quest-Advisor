@@ -267,7 +267,7 @@
 	}
 }
 
-.army-leave > header {
+.army-leave.header-leave > header {
 	animation: exit-drop 260ms ease-in forwards;
 }
 
@@ -297,7 +297,20 @@
 }
 
 .dialog-closing .dialog-card {
-	animation: dialog-out 180ms ease-in forwards;
+	animation: exit-drop 180ms ease-in forwards;
+}
+
+/* The builder's rows ride the same rise as everything else, but each carries its own delay in a
+   custom property so the list fades in as a wave; the leave rule resets the delay to zero or the
+   rows would exit in the order they arrived, half of them after the screen has already swapped. */
+.builder-row {
+	animation: enter-rise 300ms ease-out backwards;
+	animation-delay: var(--rise-delay, 0ms);
+}
+
+.army-leave .builder-row {
+	animation: exit-rise 200ms ease-in forwards;
+	animation-delay: 0ms;
 }
 
 /* Declared after the base rules: at equal specificity the later declaration wins, so an earlier
@@ -305,8 +318,10 @@
 @media (prefers-reduced-motion: reduce) {
 	.army-entry > header,
 	.enter-rise,
-	.army-leave > header,
+	.army-leave.header-leave > header,
 	.army-leave .enter-rise,
+	.builder-row,
+	.army-leave .builder-row,
 	.dialog-card,
 	.dialog-closing .dialog-card {
 		animation: none;

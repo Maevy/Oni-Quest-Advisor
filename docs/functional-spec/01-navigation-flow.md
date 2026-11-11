@@ -376,15 +376,15 @@ the main menu says why. See [09-tournament.md](./09-tournament.md).
   list. Selecting a faction → `selectArmyFaction(id)` (calls `armyBuilderStore.selectFaction`,
   then `army-builder`). A successful code import → `openImportedArmy()`, which enters the builder
   with faction and list already loaded.
-- `army-builder` — **Main Menu** → `leaveArmyBuilder()`: calls `armyBuilderStore.leave()`
-  (discarding the in-memory list; the builder is not persisted) and returns to `main-menu`, **or to
-  `builderReturn` when another flow has borrowed the builder**.
+- `army-builder` — **← Return** → `leaveArmyBuilder()`: calls `armyBuilderStore.leave()`
+  (discarding the in-memory list; the builder is not persisted) and returns to
+  `army-faction-select`, **or to `builderReturn` when another flow has borrowed the builder**.
 - **Borrowed builder** — `borrowArmyBuilder(returnScreen)` hands the same screen to another flow
   after that flow has loaded a list into the store. Both exits then go back to `returnScreen`
-  instead of the main menu, and `selectArmyBuilder()` clears any stale target so the normal entry
-  point is unaffected. The online army-preparation step uses this to cut a Roster down to a match
-  list; `ArmyBuilderView` renders its borrowed shape (← Back, no format tabs, **Accept** in place of
-  Copy/Save) from the `constrained` prop.
+  instead of the faction select, and `selectArmyBuilder()` clears any stale target so the normal
+  entry point is unaffected. The online army-preparation step uses this to cut a Roster down to a
+  match list; `ArmyBuilderView` renders its borrowed shape (← Back, no format tabs, **Accept** in
+  place of Copy/Save) from the `constrained` prop.
 
 The builder is in-memory only, so leaving it always loses the unsaved list — saves and army
 codes are the persistence mechanism. A borrowed builder is the one exception worth noting: its

@@ -47,11 +47,43 @@ persisted online shape needs the same conversation.
 
 ## What's next
 
+**Unreleased: the top bar persists through the builder flow.** The faction select drops the bar in
+only when arriving from the main menu (`dropHeaderIn`, from a new `navigationStore.previousScreen`
+stamp) and the builder no longer drops or slides it at all — between the two screens only the bar's
+content changes; the slide-out lives behind a `header-leave` class that Return adds only when the
+destination is the main menu. Verified with the 13-assertion `builder-fade.mjs` (bar computes no
+animation in either direction across the swap) and the still-green 20-assertion `army-entry.mjs`
+(bar drops from the menu, slides back on Return to it); 918 tests pass.
+
+**Unreleased: the builder fades in and out as a whole.** Entering it drops the top bar and rises
+both panel frames at once, then the Available rows follow in a capped 40 ms-per-row wave (equipment
+rows continue the count in Roster); Return from either panel fades both panels out — rows leaving
+without their entry delays — and slides the bar up before the 300 ms swap to the faction select.
+Verified with a 13-assertion Edge harness (`~/.qwen/tmp/oni-verify/builder-fade.mjs`) sampling the
+wave per frame and exiting from both panels; 918 tests pass.
+
+**Unreleased: the builder's Return lands on the faction select.** `leaveArmyBuilder()`'s fallback
+changed from `main-menu` to `army-faction-select`, so the normal way into the builder is also the
+way back out; borrowed flows (the online roster cut) still return to whoever borrowed them via
+`builderReturn`, and its **Accept** still reads the finished code before the leave wipes the list.
+
+**Unreleased: the builder's swipe and edge tab got their polish.** A swipe now starts anywhere in
+the panel strip — portrait, stepper, list — (pointer tracked on the window, flip at the 50 px
+threshold) while taps still click through and a mouse drag that crosses the threshold is swallowed
+instead of doubling as a tap; both panel lists carry `touch-pan-y` so horizontal gestures stay with
+the app. The `›` edge tab warms to orange while the army holds models and cools back to sky when it
+empties, over a 300 ms colour transition. Verified with an 11-assertion Edge harness
+(`~/.qwen/tmp/oni-verify/builder-swipe.mjs`) driving synthetic touch swipes and a real mouse drag;
+918 tests pass.
+
 **Unreleased: the builder's copy controls moved onto the portrait.** The count is a small red orb
 at the icon's top-right corner (absent at zero, `aria-hidden` with an sr-only twin in the row);
 the stepper is a vertical stack of smaller `+` / `−` buttons that always both render — `+` greys
 out at the ceiling (copy limit or point-cap headroom), `−` at count 0 — instead of the old
-horizontal stepper that hid `−` and the count at zero. Verified with a 13-assertion Edge harness
+horizontal stepper that hid `−` and the count at zero. The Roster equipment rows got the same
+treatment twice over: the column shape of the units (limit chip first, chips centred under a
+wrapping name) and then the orb plus vertical grey-at-bounds stepper, so a picked upgrade wears its
+count on the icon like a copied model. Verified with a 20-assertion Edge harness
 (`~/.qwen/tmp/oni-verify/builder-copies.mjs`) at phone width, picking a row whose Limit chip
 allows three copies because an expensive first unit greys its `+` after one; 918 tests pass.
 

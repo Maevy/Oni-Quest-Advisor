@@ -1148,6 +1148,7 @@
 	{#if contentStore.armyLoaded}
 		<ArmyFactionSelect
 			factions={contentStore.armyFactions}
+			dropHeaderIn={navigationStore.previousScreen === 'main-menu'}
 			onSelect={(factionId) => navigationStore.selectArmyFaction(factionId)}
 			onImportCode={(code) => {
 				const error = armyBuilderStore.importArmy(code);

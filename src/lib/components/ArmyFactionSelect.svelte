@@ -4,6 +4,8 @@
 
 	type Props = {
 		factions: ArmyFactionConfig[];
+		/** True when the previous screen had no top bar, so this one drops in instead of persisting. */
+		dropHeaderIn: boolean;
 		onSelect: (factionId: ArmyFactionId) => void;
 		/** Imports a pasted army code; null on success, the error otherwise. */
 		onImportCode: (code: string) => ArmyCodeDecodeError | null;
@@ -11,7 +13,7 @@
 		onReturn: () => void;
 	};
 
-	let { factions, onSelect, onImportCode, onLoadArmy, onReturn }: Props = $props();
+	let { factions, dropHeaderIn, onSelect, onImportCode, onLoadArmy, onReturn }: Props = $props();
 
 	let leaving = $state(false);
 
@@ -42,7 +44,11 @@
 	}
 </script>
 
-<div class="army-entry flex min-h-dvh flex-col {leaving ? 'army-leave' : ''}">
+<div
+	class="{dropHeaderIn ? 'army-entry' : ''} flex min-h-dvh flex-col {leaving
+		? 'army-leave header-leave'
+		: ''}"
+>
 	<ScreenHeader onBack={leave} />
 	<div class="flex flex-1 flex-col items-center justify-center gap-8 px-6 py-10 text-center">
 		<div class="mx-auto flex w-full max-w-xl flex-col items-center gap-6">
