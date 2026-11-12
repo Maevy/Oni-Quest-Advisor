@@ -70,6 +70,18 @@
 	const decoded = [false, false, false, false];
 	let images: Array<HTMLImageElement | undefined> = [];
 
+	type Props = {
+		/**
+		 * True on screens wall-to-wall with panels: the rock drops below the in-flow content
+		 * instead of riding over it, so no corner ever covers a row. Still above the key art.
+		 */
+		behind?: boolean;
+		/** True while the screen that owns the frame fades out towards a screen with no cave. */
+		leaving?: boolean;
+	};
+
+	let { behind = false, leaving = false }: Props = $props();
+
 	function markDecoded(index: number): void {
 		if (decoded[index]) return;
 		decoded[index] = true;
@@ -86,13 +98,19 @@
 </script>
 
 <!--
-	Decorative: the cave the app sits in. Fixed corners above the UI (z-40) and below dialogs
-	(z-50) and the boot screen (z-100); pointer-events none, so no tap ever lands on rock. The
-	wrapper renders nothing of its own — it only carries the arrived flag the fade-in reads.
+	Decorative: the cave the app sits in. Four fixed corners, pointer-events none, so no tap ever
+	lands on rock. On the main menu they ride above the UI (z-40, over the sticky bar's z-30) and
+	below dialogs (z-50) and the boot screen (z-100); on the army builder's two screens they drop
+	behind the panels (z-index -1, still over the -z-10 key art), because that body is one
+	full-bleed frosted panel and rock over it would cover the list. The wrapper renders nothing of
+	its own — it only carries the arrived and leaving flags the fades read.
 -->
-<div class={arrived ? 'cave-frame-arrived' : ''} aria-hidden="true">
+<div
+	class="{arrived ? 'cave-frame-arrived' : ''} {leaving ? 'cave-frame-leaving' : ''}"
+	aria-hidden="true"
+>
 	{#each CORNERS as corner, index (corner.id)}
-		<div class="cave-corner {corner.placement}">
+		<div class="cave-corner {behind ? 'cave-behind' : ''} {corner.placement}">
 			<img
 				src={corner.src}
 				alt=""

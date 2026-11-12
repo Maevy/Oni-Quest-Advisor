@@ -152,6 +152,16 @@ the hero block stays on the main menu. Four way-to-play buttons:
   `tournament-setup`. Red, like everything else about the feature's entry point; see
   [09-tournament.md](./09-tournament.md).
 
+The screen carries the same choreography as the builder flow: the bar drops in only when the flow
+enters from the main menu (`dropHeaderIn`, from `navigationStore.previousScreen`), the title lives
+in a dark panel above the buttons — the same shape as the faction select's title panel, so the top
+bar carries only **← Return** — and that panel plus the four way-to-play buttons rise as beats at
+120/260/400/540/680 ms (`enter-rise-1`…`enter-rise-5`); every exit fades the content out over
+300 ms before the store swaps. **← Return** adds `header-leave`, so the bar slides out only at the
+main-menu boundary; picking a mode keeps the bar for the headered child (`season-select`,
+`online-create`, `tournament-setup`), and returning from those children keeps it again — only the
+bar's content changes across those swaps.
+
 `gameMode` (`'solo' | 'two-player'`) is what later decides which mission screen a mission click
 opens. Online mode is deliberately **not** a `GameMode` — it has its own screens and its own
 server-authoritative state.

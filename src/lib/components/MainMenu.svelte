@@ -1,7 +1,6 @@
 <script lang="ts">
 	import chiohime from '$lib/assets/Chiohime.png';
 	import rasetsu from '$lib/assets/Rasetsu.png';
-	import CaveFrame from './CaveFrame.svelte';
 
 	type Props = {
 		/** A one-line heads-up about something that ended server-side, dismissible. */
@@ -36,7 +35,6 @@
 		? 'opacity-0'
 		: 'opacity-100'}"
 >
-	<CaveFrame />
 	<div class="mx-auto flex w-full max-w-xl flex-col items-center gap-8">
 		<!-- The portraits and the title glide with the viewport between their phone and desktop
 		     sizes instead of stepping at the sm breakpoint, so shrinking the window never snaps

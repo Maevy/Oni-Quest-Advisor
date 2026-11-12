@@ -223,10 +223,29 @@ breath (`.neon-boot::after`, declared after the blanket `animation: none` so it 
 `CaveFrame.svelte` puts the app inside a candlelit cave: four transparent-background vignettes —
 stalactites with a hanging lantern and a moon charm on top, candlelit rock ledges with a chalice
 and a skull below — fixed to the four screen corners. It is decoration and takes no input:
-`pointer-events: none`, `aria-hidden`, at `z-40`, above the UI (including the sticky bar's `z-30`)
-and below dialogs (`z-50`) and the boot screen (`z-[100]`). It renders from `MainMenu` — the first
-screen to carry the frame; extending it to the rest of the app is moving the component up into the
-layout, nothing else changes.
+`pointer-events: none`, `aria-hidden`, above the UI (including the sticky bar's `z-30`) and below
+dialogs (`z-50`) and the boot screen (`z-[100]`). **The frame mounts once, from `+layout.svelte`**,
+gated to the three screens that live in the cave — `main-menu`, `army-faction-select` and
+`army-builder` — because a per-screen frame would re-run its arrival fade on every swap and skip
+it entirely on a warm cache, where the images are already complete and the `onMount` check fires
+before the first paint. One mount also means the rock stays lit while the menu hands over to the
+builder: it is the same room, so the camera walks in rather than the cave being rebuilt.
+
+**The frame has two depths.** On the main menu it rides at `z-40`, over the content — the menu is a
+centred column the corners never reach, so the rock frames it. The army builder's two screens are
+wall-to-wall frosted panels, so there a `behind` prop drops the corners to `z-index: -1`: below
+every in-flow panel and below the sticky bar, still above the `-z-10` key art, and the panels' own
+`backdrop-blur` picks the frame up, so the cave reads as candlelit texture behind the glass instead
+of vanishing. That only holds while no ancestor of the corners creates a stacking context — the
+layout renders the frame as a direct child for exactly that reason, and the builder harness walks
+the ancestor chain asserting none of them does. The swap between the two depths lands on the screen
+change itself, at the one moment when neither the outgoing nor the incoming content is on screen.
+
+**One exit fades the frame out.** `navigationStore.leaveMainMenu(destination, select)` stamps the
+screen the menu's 200 ms fade is heading for, so the layout can keep the frame lit on the walk into
+the builder and fade it with the menu on the one exit that leaves the cave — Start a Game. The fade
+is `.cave-frame-leaving .cave-corner` at 200 ms rather than the 400 ms arrival, so the rock is gone
+by the time the swap unmounts it instead of being cut off half-faded.
 
 The responsive story is one width clamp in layout.css's `.cave-corner`: `clamp(170px, 24vw, 340px)`.
 The corners shrink with the viewport down to a 170 px floor, and once the viewport cannot hold two
@@ -301,7 +320,8 @@ now lives in a banner or a panel title below the bar rather than in a second chr
 | Boot screen                     | `z-[100]` |
 | Version pill (`SiteInfo`)       | `z-[45]`  |
 | Dialogs and rule popups         | `z-50`    |
-| Cave frame                      | `z-40`    |
+| Cave frame, main menu           | `z-40`    |
+| Cave frame, army builder        | `z-[-1]`  |
 | Sticky top bar (`ScreenHeader`) | `z-30`    |
 | Site info button (`SiteInfo`)   | `z-[70]`  |
 
@@ -405,7 +425,9 @@ own, so Escape (through `escapeKey.ts`) and outside click close it like every ot
 
 Leaving the main menu fades it as a whole — `MainMenu` holds a `leaving` flag, its root carries a
 200 ms opacity transition, and the store call fires only once the fade has run, so the swap reads
-as one gesture; the cave frame sits inside the fading root and leaves with it. The destination
+as one gesture. The cave frame no longer rides inside the fading root: it mounts from the layout
+and stays lit through the fade when the destination is inside the cave — the army builder — fading
+out with the menu only on the exit that leaves it (see the cave frame section). The destination
 then plays its entry: `layout.css` offers two keyframes, `enter-drop` (from `translateY(-100%)`,
 for the top bar) and `enter-rise` (opacity 0 and 10 px down, for content blocks), both with
 `backwards` fill so each from-state holds through its delay and **no transform survives the
@@ -418,9 +440,10 @@ Under `prefers-reduced-motion` both keyframes stand down — declared after the 
 at equal specificity the later declaration wins.
 
 The exit mirrors the entry, and its orchestration lives in `navigationStore.leaveMainMenu()`: a
-`menuLeaving` flag that both the page (menu root) and the layout (info button) read, so the
-button fades with the menu instead of popping out at the swap, and the wrapped store call fires
-only once the 200 ms fade has run. On Return the faction select adds `army-leave`, which swaps
+`menuLeaving` flag, and the `menuDestination` screen it now stamps, that the page (menu root) and
+the layout (info button, and the cave frame's own fade-out) read, so the button and the rock fade
+with the menu instead of popping out at the swap, and the wrapped store call fires only once the
+200 ms fade has run. On Return the faction select adds `army-leave`, which swaps
 the beats to `exit-rise` (200 ms) and the header to `exit-drop` (260 ms, `forwards` holding the
 gone state) before its own 300 ms timer swaps; the menu, the button and the pill then fade back
 in on mount, each one frame late so the transition has a from-state to leave from.
@@ -441,7 +464,10 @@ the screen has already swapped. The bar itself persists across the faction-selec
 `navigationStore` stamps `previousScreen` before every swap in the flow, the faction select drops
 its header in only when that origin had no bar (`dropHeaderIn`), and the exit slide is gated behind
 a second `header-leave` class so `.army-leave` alone fades content while the bar stays put — it
-slides out only at the main-menu boundary.
+slides out only at the main-menu boundary. The game-mode screen is the third adopter, under
+neutral `screen-entry` / `screen-leave` classes that share the same rules in layout.css; its title
+left the top bar for a dark panel above the buttons (the faction select's shape), and panel plus
+the four way-to-play buttons ride beats `enter-rise-1`…`enter-rise-5` (120…680 ms).
 
 ## Accessibility
 

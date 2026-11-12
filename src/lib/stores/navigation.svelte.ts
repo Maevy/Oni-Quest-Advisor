@@ -56,15 +56,18 @@ class NavigationStore {
 
 	/** The main menu's "Start a Game": the four ways to play a match. */
 	openGameModeSelect(): void {
+		this.previousScreen = this.screen;
 		this.screen = 'game-mode';
 	}
 
 	selectSoloMode(): void {
+		this.previousScreen = this.screen;
 		this.gameMode = 'solo';
 		this.screen = 'season-select';
 	}
 
 	selectTwoPlayerMode(): void {
+		this.previousScreen = this.screen;
 		this.gameMode = 'two-player';
 		this.screen = 'season-select';
 	}
@@ -80,6 +83,7 @@ class NavigationStore {
 	}
 
 	selectOnlineMode(): void {
+		this.previousScreen = this.screen;
 		if (!isOnlineIntroSeen()) {
 			this.showOnlineIntro = true;
 			return;
@@ -113,6 +117,7 @@ class NavigationStore {
 
 	/** One level up from a mode-select child: back to the four ways to play. */
 	returnToGameMode(): void {
+		this.previousScreen = this.screen;
 		this.screen = 'game-mode';
 		this.selectedSeason = null;
 		this.selectedMissionId = null;
@@ -134,12 +139,21 @@ class NavigationStore {
 	 */
 	menuLeaving = $state(false);
 
-	leaveMainMenu(select: () => void): void {
+	/**
+	 * The screen that fade is heading for, known before the swap because the cave frame has to
+	 * decide now whether it stays lit (the builder is inside the same cave) or fades out with the
+	 * menu (Start a Game leaves it). Null whenever the menu is not leaving.
+	 */
+	menuDestination = $state<Screen | null>(null);
+
+	leaveMainMenu(destination: Screen, select: () => void): void {
 		if (this.menuLeaving) return;
 		this.menuLeaving = true;
+		this.menuDestination = destination;
 		setTimeout(() => {
 			select();
 			this.menuLeaving = false;
+			this.menuDestination = null;
 		}, 200);
 	}
 

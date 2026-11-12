@@ -28,12 +28,14 @@ made the bare title unreadable — then the **seven** factions in a three-column
 bordered in that faction's RAL colour over its logo, the name set in white on every faction
 because several hue-on-dark names were unreadable.
 
-The entry is choreographed: the main menu fades out as a whole (cave frame included) before the
-screen swaps, the top bar drops in from above the viewport, and the content then rises top to
-bottom in three beats — title panel, faction grid, import/load block (`enter-rise-1/2/3` at
-120/260/400 ms). Return plays it backwards: the beats fade out, the top bar slides back up
-(`army-leave`), and the main menu — info button included — fades in again. Under
-`prefers-reduced-motion` the choreography stands down entirely; see
+The entry is choreographed: the main menu fades out as a whole while the cave frame stays lit —
+the builder lives in the same cave, so the rock hands over rather than leaves, and on both of its
+screens it drops behind the panels (`z-index: -1`), where no corner can cover a row and the frosted
+glass picks it up as candlelit texture — then the top bar drops in from above the viewport and the
+content rises top to bottom in three beats: title panel, faction grid, import/load block
+(`enter-rise-1/2/3` at 120/260/400 ms). Return plays it backwards: the beats fade out, the top bar
+slides back up (`army-leave`), and the main menu — info button included, the cave back over the
+content — fades in again. Under `prefers-reduced-motion` the choreography stands down entirely; see
 [the entry choreography](../technical-spec/01-visual-theme.md#the-entry-choreography).
 
 Order and colours: Helian League, Coalition of Thenion, Sand Kingdoms, Empire of Soga, Oni

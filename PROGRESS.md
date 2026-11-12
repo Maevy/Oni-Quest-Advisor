@@ -47,6 +47,35 @@ persisted online shape needs the same conversation.
 
 ## What's next
 
+**Unreleased: the cave frame moved into the army builder, behind its panels.** `CaveFrame` mounts
+once from `+layout.svelte`, gated to `main-menu` / `army-faction-select` / `army-builder` — one
+mount, because a per-screen frame would re-run its arrival fade on every swap and skip it entirely
+on a warm cache, where the images are already complete — and a `behind` prop drops the corners from
+`z-40` to `z-index: -1` on the two builder screens: below every panel and the sticky bar, above the
+`-z-10` key art, so the frosted glass picks the rock up as candlelit texture and no corner ever
+covers a row. The rock now stays lit while the menu hands over to the builder (same cave, the
+camera walks in) and fades out with the menu only on the exit that leaves it, which is why
+`leaveMainMenu` gained a `destination` argument and the store a `menuDestination` stamp;
+`.cave-frame-leaving` fades the corners over the menu's own 200 ms instead of the 400 ms arrival.
+Verified with a 43-assertion Edge harness (`~/.qwen/tmp/oni-verify/cave-builder.mjs`) whose
+paint-order proof makes the rock hit-testable for one `elementsFromPoint` call and asserts the
+panel and the bar list before it, plus an ancestor walk proving no stacking context traps the
+frame, and an A/B screenshot pair showing the unit rows pixel-identical with and without the rock;
+the shipped 50-assertion `cave-frame.mjs` still passes untouched; 918 tests pass.
+
+**Unreleased: the mode-select title moved into a beat panel.** The top bar on `game-mode` now
+carries only **← Return**; "Select Game Mode" sits in the same dark panel shape as the faction
+select's title, as the first beat of the entry, with the four way-to-play buttons following at
+260…680 ms (`enter-rise-2`…`enter-rise-5`, a new fifth delay). Verified with the game-mode harness
+grown to 14 assertions (title panel beat, bar without the title, shifted delays); 918 tests pass.
+
+**Unreleased: the game-mode screen joined the fade language.** The bar drops in only from the
+main menu and slides out only back to it (`screen-entry` / `screen-leave header-leave`, gated by
+`navigationStore.previousScreen`); the four way-to-play buttons rise as beats at 120/260/400/540 ms
+and fade out over 300 ms on every exit, while picking a mode keeps the bar for the headered child
+and returning from those children keeps it again. Verified with a 12-assertion Edge harness
+(`~/.qwen/tmp/oni-verify/game-mode-fade.mjs`); 918 tests pass.
+
 **Unreleased: the top bar persists through the builder flow.** The faction select drops the bar in
 only when arriving from the main menu (`dropHeaderIn`, from a new `navigationStore.previousScreen`
 stamp) and the builder no longer drops or slides it at all — between the two screens only the bar's
@@ -144,8 +173,10 @@ geometry, stacking, tap-through, both fade thresholds in both directions, the gl
 menu-only scope; 918 tests pass. **The flames flicker**: `.cave-glow` pins a `screen`-blended
 radial blob over each of the fourteen flames — the lantern plus eight and five candles — each with
 its own duration and a negative delay so no two dance in sync, and under `prefers-reduced-motion`
-the flicker settles to a steady glow. What waits on a phone's eyes now: extending the frame beyond
-the main menu, and any further light work on top of it.
+the flicker settles to a steady glow. The extension beyond the main menu shipped in the same
+fortnight (the bullet above): on the builder's two screens the frame drops behind the panels. What
+waits on a phone's eyes now is whether that behind-the-glass depth reads well enough in daylight,
+and any further light work on top of it.
 
 **Unreleased: the visual overhaul has begun, and its first step is a two-level menu.** The entry
 screen is now `main-menu` — **Army Builder** (violet), an inert **Rulebook** (muted slate,

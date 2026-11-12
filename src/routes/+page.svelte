@@ -1129,15 +1129,16 @@
 		leaving={navigationStore.menuLeaving}
 		onDismissNotice={() => tournamentEventStore.dismissNotice()}
 		onStartGameSelect={() =>
-			navigationStore.leaveMainMenu(() => navigationStore.openGameModeSelect())}
+			navigationStore.leaveMainMenu('game-mode', () => navigationStore.openGameModeSelect())}
 		onArmyBuilderSelect={() =>
-			navigationStore.leaveMainMenu(() => {
+			navigationStore.leaveMainMenu('army-faction-select', () => {
 				void contentStore.loadArmy();
 				navigationStore.selectArmyBuilder();
 			})}
 	/>
 {:else if navigationStore.screen === 'game-mode'}
 	<GameModeSelect
+		dropHeaderIn={navigationStore.previousScreen === 'main-menu'}
 		onSoloSelect={() => navigationStore.selectSoloMode()}
 		onTwoPlayerSelect={() => navigationStore.selectTwoPlayerMode()}
 		onOnlineSelect={() => navigationStore.selectOnlineMode()}

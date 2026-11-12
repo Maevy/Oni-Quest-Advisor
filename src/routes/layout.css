@@ -143,6 +143,25 @@
 	opacity: 1;
 }
 
+/* Behind the panels: the army builder's two screens are wall-to-wall frosted glass, so there the
+   rock drops below the in-flow content instead of riding over it — a corner at z-40 would cover
+   the unit rows and the sticky bar. -1 still paints above the fixed key art (-z-10), and the
+   panels' own backdrop-blur picks the frame up, so the cave reads as texture behind the glass
+   rather than vanishing. Two classes rather than a descendant selector so the specificity is
+   above the single-class base rule with no ordering dependency. */
+.cave-corner.cave-behind {
+	z-index: -1;
+}
+
+/* The one exit the cave does not survive: leaving the menu for a screen with no frame fades it
+   out over the menu's own 200 ms rather than the 400 ms arrival, so it is already gone when the
+   swap unmounts it instead of being cut off half-faded. Declared after .cave-frame-arrived,
+   whose opacity it overrides at equal specificity. */
+.cave-frame-leaving .cave-corner {
+	opacity: 0;
+	transition-duration: 200ms;
+}
+
 /* A candle's light: a soft radial blob pinned over one flame in the corner art, in percent of
    the corner box so it tracks the clamp. `screen` blending makes it brighten the rock rather
    than paint over it, and the flicker is opacity plus a touch of scale — cheap on the GPU and
@@ -231,7 +250,8 @@
 	}
 }
 
-.army-entry > header {
+.army-entry > header,
+.screen-entry > header {
 	animation: enter-drop 320ms ease-out backwards;
 }
 
@@ -251,6 +271,14 @@
 	animation-delay: 400ms;
 }
 
+.enter-rise-4 {
+	animation-delay: 540ms;
+}
+
+.enter-rise-5 {
+	animation-delay: 680ms;
+}
+
 /* The exit mirrors the entry: beats fade out together while the bar slides back up, forwards
    fill holding the gone state until the store swaps the screen. Declared after the enter rules
    so the leave wins over the finished enter at equal specificity. */
@@ -267,11 +295,13 @@
 	}
 }
 
-.army-leave.header-leave > header {
+.army-leave.header-leave > header,
+.screen-leave.header-leave > header {
 	animation: exit-drop 260ms ease-in forwards;
 }
 
-.army-leave .enter-rise {
+.army-leave .enter-rise,
+.screen-leave .enter-rise {
 	animation: exit-rise 200ms ease-in forwards;
 }
 
@@ -317,9 +347,12 @@
    override would silently hand the animations back. */
 @media (prefers-reduced-motion: reduce) {
 	.army-entry > header,
+	.screen-entry > header,
 	.enter-rise,
 	.army-leave.header-leave > header,
+	.screen-leave.header-leave > header,
 	.army-leave .enter-rise,
+	.screen-leave .enter-rise,
 	.builder-row,
 	.army-leave .builder-row,
 	.dialog-card,
