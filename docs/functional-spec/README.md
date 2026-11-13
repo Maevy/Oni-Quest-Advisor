@@ -171,7 +171,7 @@ each `src/lib/` folder.
 
 ```
 main-menu ──┬── Army Builder ───────▶ army-faction-select ▶ army-builder
-            ├── Rulebook ───────────▶ (inert — the slot is reserved, no content yet)
+            ├── Rulebook ───────────▶ rulebook (index and reader, generated from the v1.6 PDF)
             └── Start a Game ───────▶ game-mode ─┬─ 1 Player Match Tracker ─────▶ season-select ▶ mission-select ▶ mission-briefing ▶ mission-detail
                                                  ├─ 2 Player Hot Seat Tracker ──▶ season-select ▶ mission-select ▶ mission-briefing ▶ mission-detail
                                                  ├─ Dynamic 2 Player Online Game ▶ [intro notice] ▶ online-create ▶ online-join ▶ online-game

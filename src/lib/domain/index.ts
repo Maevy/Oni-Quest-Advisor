@@ -5,6 +5,7 @@ export * from './results';
 export * from './season';
 export * from './faction';
 export * from './scheme';
+export * from './rulebook';
 export * from './progress';
 export * from './openGame';
 export * from './gameMode';

@@ -343,6 +343,20 @@
 	animation-delay: 0ms;
 }
 
+/* The rulebook's vertical Index tab belongs to the article pane, so it arrives from the screen
+   edge with it. The tab is centred with inset-y-0 + margin auto rather than a translate, which
+   leaves the transform property to this keyframe alone. */
+@keyframes tab-in-left {
+	from {
+		opacity: 0;
+		transform: translateX(-100%);
+	}
+}
+
+.index-tab {
+	animation: tab-in-left 300ms ease-out backwards;
+}
+
 /* Declared after the base rules: at equal specificity the later declaration wins, so an earlier
    override would silently hand the animations back. */
 @media (prefers-reduced-motion: reduce) {
@@ -355,6 +369,7 @@
 	.screen-leave .enter-rise,
 	.builder-row,
 	.army-leave .builder-row,
+	.index-tab,
 	.dialog-card,
 	.dialog-closing .dialog-card {
 		animation: none;

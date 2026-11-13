@@ -65,6 +65,7 @@
 	} from '$lib/stores';
 	import GameModeSelect from '$lib/components/GameModeSelect.svelte';
 	import MainMenu from '$lib/components/MainMenu.svelte';
+	import RulebookView from '$lib/components/RulebookView.svelte';
 	import ArmyBuilderView from '$lib/components/ArmyBuilderView.svelte';
 	import ArmyFactionSelect from '$lib/components/ArmyFactionSelect.svelte';
 	import ConfirmDialog from '$lib/components/ConfirmDialog.svelte';
@@ -1135,6 +1136,11 @@
 				void contentStore.loadArmy();
 				navigationStore.selectArmyBuilder();
 			})}
+		onRulebookSelect={() =>
+			navigationStore.leaveMainMenu('rulebook', () => {
+				void contentStore.loadRulebook();
+				navigationStore.openRulebook();
+			})}
 	/>
 {:else if navigationStore.screen === 'game-mode'}
 	<GameModeSelect
@@ -1145,6 +1151,18 @@
 		onTournamentSelect={() => navigationStore.selectTournament()}
 		onReturn={() => navigationStore.returnToMainMenu()}
 	/>
+{:else if navigationStore.screen === 'rulebook'}
+	{#if contentStore.rulebook}
+		<RulebookView
+			sections={contentStore.rulebook.sections}
+			dropHeaderIn={navigationStore.previousScreen === 'main-menu'}
+			onReturn={() => navigationStore.returnToMainMenu()}
+		/>
+	{:else}
+		<div class="flex justify-center p-8">
+			<p class="text-sm text-slate-200">Loading the rulebook…</p>
+		</div>
+	{/if}
 {:else if navigationStore.screen === 'army-faction-select'}
 	{#if contentStore.armyLoaded}
 		<ArmyFactionSelect

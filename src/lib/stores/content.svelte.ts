@@ -12,6 +12,7 @@ import {
 	loadArmyUpgrades,
 	loadFactions,
 	loadMissions,
+	loadRulebook,
 	loadSchemes
 } from '$lib/data';
 import {
@@ -35,6 +36,7 @@ import {
 	type Faction,
 	type Mission,
 	type PickedArmy,
+	type Rulebook,
 	type SchemeCard,
 	type SummonedModel,
 	type SummonedRow,
@@ -63,7 +65,9 @@ class ContentStore {
 	schemes = $state<SchemeCard[]>([]);
 	loaded = $state(false);
 	armyLoaded = $state(false);
+	rulebook = $state<Rulebook | null>(null);
 	private armyLoading: Promise<void> | null = null;
+	private rulebookLoading: Promise<void> | null = null;
 
 	/** Core content needed immediately: missions, scheme decks, factions. */
 	load(): void {
@@ -118,6 +122,15 @@ class ContentStore {
 			this.armyLoaded = true;
 		})();
 		return this.armyLoading;
+	}
+
+	/** The rulebook text, fetched on demand when the rulebook screen is first entered. */
+	loadRulebook(): Promise<void> {
+		if (this.rulebook) return Promise.resolve();
+		this.rulebookLoading ??= (async () => {
+			this.rulebook = await loadRulebook();
+		})();
+		return this.rulebookLoading;
 	}
 
 	/**

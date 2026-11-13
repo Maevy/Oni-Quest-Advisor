@@ -47,6 +47,39 @@ persisted online shape needs the same conversation.
 
 ## What's next
 
+**Unreleased: the rulebook is populated.** The screen now carries the book itself:
+`scripts/dumpRulebookLines.mjs` dumps every visual line of `data-import/rulebook.pdf` (text, x, y,
+font size, width) via pdf.js in headless Edge into the untracked producer dump
+`data-import/rulebook-lines.json`, and `scripts/importRulebook.mjs` cuts it into
+`src/lib/data/content/rulebook/rulebook.json` — 19 chapters and 55 subtopics of Core Rules v1.6,
+with the six chapters named on 2026-11-12 left out (Foreword, Introduction, Sample Quests, Useful
+Tips, Major Factions & Play-styles, What Next?) — behind the book's own table of contents,
+transcribed into the importer because the contents pages' typography defeats parsing. The importer
+repairs three text-layer faults (column-top headings glued onto one baseline, headings wrapped over
+two lines, and the top-band/columns reading order) and re-flows prose by the PDF's leading;
+`domain/rulebook.ts` holds the shape, `data/rulebook.ts` lazy-loads the chunk on first entry through
+`contentStore.loadRulebook()`. Known and documented in the new
+`docs/technical-spec/07-rulebook-content.md`: tables arrive as run-on rows, and the list chapters
+(STATES, CLASSES, SKILLS, TRAITS, GLOSSARY) glue each entry's name to its first description line
+because name and text share a baseline — nothing is lost, the names are just not yet promoted to
+headings. Verified with the screen harness grown to 41 assertions, including a spot-check that an
+article's opening sentence equals the transcript's; 918 tests pass.
+
+**Unreleased groundwork: the rulebook is now a verbatim Markdown transcript.** `data-import/rulebook/`
+holds 26 md files — one per top-level section of the book's own table of contents, plus the cover
+and contents — transcribed from `data-import/rulebook.pdf` (112 pages, Core Rules v1.6) by
+`~/.qwen/tmp/oni-verify/rulebook-to-md.mjs` (pdf.js in headless Edge, the only working route on this
+machine). The transcript is **verbatim by construction**: items are concatenated exactly as the text
+layer yields them (real spaces arrive as their own items, so a space-join inserts spaces the book
+never had — "your fi rst quest"), lines break on the layer's `hasEOL` plus a y-jump past subscript
+noise, paragraph breaks come from the PDF's own leading, and page provenance rides in HTML comments
+so any rule traces back to its page. The script ends by re-reading every md it wrote and asserting
+the concatenation equals the text layer — 197,205 characters both ways, PASSED. No images. The known
+artifacts are documented in the folder's README rather than repaired, because repairing them would
+mean editing the text: small-caps casing in display headings (`StA (StAMinA)`), stream-order
+interleaving on the few two-column pages (7, 8, 12), and bare diagram callout numbers. This is the
+surface the rulebook transition will operate on; nothing in the app reads it yet.
+
 **Unreleased: the cave frame moved into the army builder, behind its panels.** `CaveFrame` mounts
 once from `+layout.svelte`, gated to `main-menu` / `army-faction-select` / `army-builder` — one
 mount, because a per-screen frame would re-run its arrival fade on every swap and skip it entirely

@@ -9,6 +9,7 @@
 		leaving: boolean;
 		onDismissNotice?: () => void;
 		onArmyBuilderSelect: () => void;
+		onRulebookSelect: () => void;
 		onStartGameSelect: () => void;
 	};
 
@@ -17,6 +18,7 @@
 		leaving,
 		onDismissNotice,
 		onArmyBuilderSelect,
+		onRulebookSelect,
 		onStartGameSelect
 	}: Props = $props();
 
@@ -80,12 +82,10 @@
 			>
 				Army Builder
 			</button>
-			<!-- Shipped inert on purpose: the rulebook has no content yet, so it is visible but dead. -->
 			<button
 				type="button"
-				disabled
-				aria-disabled="true"
-				class="cursor-not-allowed rounded-xl border-2 border-slate-600/40 bg-slate-900/40 px-8 py-4 text-lg font-medium text-slate-500 backdrop-blur"
+				class="rounded-xl border-2 border-teal-500/50 bg-slate-900/60 px-8 py-4 text-lg font-medium text-teal-100 backdrop-blur transition hover:bg-teal-500/10 active:bg-teal-500/20"
+				onclick={onRulebookSelect}
 			>
 				Rulebook
 			</button>

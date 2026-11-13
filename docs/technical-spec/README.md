@@ -36,6 +36,9 @@ to the code and reviewed on every change.
 6. [06-online-architecture.md](./06-online-architecture.md) — the server-authoritative online
    mode: state model and transitions, the API surface, SSE, SQLite persistence, the mutation
    queue, auth and visibility filtering, hardening, and game lifecycle/cleanup.
+7. [07-rulebook-content.md](./07-rulebook-content.md) — the rulebook pipeline: the pdf.js line
+   dump, the importer's table-of-contents-driven cuts, the generated JSON's shape and lazy
+   loading, and the text-layer faults it repairs and deliberately does not.
 
 ## Two facts that cause the most damage when forgotten
 

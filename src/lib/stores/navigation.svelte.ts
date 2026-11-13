@@ -15,6 +15,7 @@ import { twoPlayerProgressStore } from './twoPlayerProgress.svelte';
 export type Screen =
 	| 'main-menu'
 	| 'game-mode'
+	| 'rulebook'
 	| 'army-faction-select'
 	| 'army-builder'
 	| 'season-select'
@@ -161,6 +162,15 @@ class NavigationStore {
 		this.previousScreen = this.screen;
 		this.builderReturn = null;
 		this.screen = 'army-faction-select';
+	}
+
+	/**
+	 * The main menu's Rulebook: a full-screen index and reader. Its only way in is the front door
+	 * and its only way out is Return, so the exit is plain `returnToMainMenu()`.
+	 */
+	openRulebook(): void {
+		this.previousScreen = this.screen;
+		this.screen = 'rulebook';
 	}
 
 	selectArmyFaction(factionId: domain.ArmyFactionId): void {

@@ -1,0 +1,112 @@
+# 07 — Rulebook content format
+
+The app carries the Eldfall Chronicles core rules as generated content: an index of the book's
+own chapters and subtopics, each with its text in blocks. This spec describes the pipeline that
+produces it, the shape it lands in, and the text-layer faults the pipeline repairs — and the ones
+it deliberately does not.
+
+## The pipeline
+
+```
+data-import/rulebook.pdf            the producer's book (Core Rules v1.6, 112 pages)
+        │  scripts/dumpRulebookLines.mjs   pdf.js 3.11.174 in headless Edge, the only working
+        ▼                                  PDF route on this machine (see PROGRESS.md)
+data-import/rulebook-lines.json     producer dump: per visual line { t, x, y, h, w } per page
+        │  scripts/importRulebook.mjs      pure node, no browser
+        ▼
+src/lib/data/content/rulebook/rulebook.json   generated content, committed like the unit catalogs
+```
+
+`read_file` cannot read the PDF here (no poppler), so the dump step drives pdf.js inside the
+Playwright-launched system Edge over a same-origin `node:http` server, with the worker loaded from
+a blob URL. The dump is untracked producer material, exactly like `data-import/units.json`; the
+generated JSON is committed, exactly like `content/units/*.json`. Re-run both scripts, then
+`npx prettier --write` on the JSON, whenever a new rulebook PDF arrives.
+
+A second, human-facing artifact lives beside the dump: `data-import/rulebook/` holds the book as
+verbatim Markdown, one file per chapter, produced by `~/.qwen/tmp/oni-verify/rulebook-to-md.mjs`
+with a built-in fidelity check (the md text equals the text layer, character for character). The
+app does not read it; it exists so rules questions can be settled against prose rather than
+re-extracted, and so the pipeline's output can be diffed against something known-faithful.
+
+## Shape
+
+`domain/rulebook.ts` is the single source of truth:
+
+- `RulebookBlock` — `{ kind: 'p' | 'h', text }`: a paragraph of rule text, or a heading that sits
+  inside its parent entry's body (the book's third TOC level).
+- `RulebookEntry` — `id`, `number`, `title`, `blocks`, optional `children`. Sections carry their
+  subtopics; subtopics carry none and the JSON omits the key.
+- `RulebookSection` — an entry whose `children` are present.
+- `Rulebook` — `version` (the book edition) and `sections`.
+
+Numbering is the app's, not the book's: the book's contents pages carry no numbers, so kept
+chapters are numbered 1..n in the book's order and subtopics n.m; the numbers double as ids
+(`rb-3`, `rb-3.6`). Entries are keyed internally by their TOC position, never by title — the book
+lists UPGRADES twice (a subtopic of Playing the Game and a chapter of its own), and a title-keyed
+map lets the second silently overwrite the first.
+
+Loading follows the army catalogs: `data/rulebook.ts` exposes `loadRulebook()`, a dynamic import
+that keeps the ~200 KB in its own chunk, and `contentStore.loadRulebook()` is fired by the main
+menu's Rulebook button before the screen swap, with a "Loading the rulebook…" placeholder in the
+page until it resolves — the same shape as `loadArmy()` and `armyLoaded`.
+
+## Where the structure comes from
+
+The importer carries the book's table of contents as a transcribed table (`TOC` in
+`scripts/importRulebook.mjs`): level, title, page, for all three levels. It is transcribed rather
+than parsed because the contents pages' typography defeats parsing — entries wrap with the page
+number on either half or on both halves, one chapter (RULES IN GENERAL) carries no page number at
+all, and the font sizes that mark the three levels swap between the two contents pages. The table
+is the reviewed ground truth; a new edition means re-transcribing it from the new contents pages.
+
+Chapters the app does not carry are listed in `EXCLUDED`: Foreword, Introduction, Sample Quests,
+Useful Tips, Major Factions & Play-styles, What Next?. They still act as cut points, so no text
+leaks from an excluded chapter into a kept one.
+
+Each entry's body runs from its heading line on its contents-page number to the next entry's
+heading. Heading lines are located by normalised text (lower-case, alphanumerics only — the book's
+display type is small-caps, so casing is not information) at 10pt or larger, the smallest heading
+size in the book; body prose is 9.7-9.8pt and notes 8pt.
+
+## What the pipeline repairs, and what it does not
+
+Reading order per page is a **top band** (chapter titles, centred headings and full-width intro
+lines, which sit above the columns), then the left column, then the right, each top to bottom. A
+line belongs to the band when it starts in the left margin and reaches past x≈205 into the right
+column's range, or sits centred over both; left-column lines are ~150pt wide and stop short. Three
+text-layer faults are repaired on the way:
+
+- **Glued column-top headings.** Two headings that share a baseline across the column gap arrive
+  as one line (`RULES IN GENERAL EFFECT`, `MODIFIERSDISTANCE &`). The importer splits them when
+  the line's normalised text is one entry title followed by the prefix of another on the same
+  page, and gives the halves column geometry so each heads its own column.
+- **Wrapped headings.** `DETERMINE THE GAME` / `SIZE` is one heading in two lines; the importer
+  consumes the span and keeps it out of the body.
+- **Wrapped prose.** Body lines are re-flowed into paragraphs using the PDF's own leading: a new
+  paragraph starts on a leading jump within one column, while a column change continues the
+  paragraph.
+
+Dropped as chrome, not content: page numbers (digits-only lines), running heads (the chapter name
+in 7-8pt at a page edge), and the back-cover copyright and advertisement block. Kept: figure
+captions and `Note:` lines — they are text, and the captions' figures are simply not carried.
+
+Known limitations, present on purpose because repairing them would mean inventing structure the
+text layer does not contain:
+
+- **Tables arrive as run-on rows.** The turn/role matrix on page 38 and the stat tables read as
+  single lines of glued cells (`TURN 2 Reactive ActiveActive Reactive`). Reconstructing them needs
+  per-cell x geometry, which the dump has but the importer does not yet use.
+- **List chapters glue names to descriptions.** STATES, CLASSES, SKILLS, TRAITS and the GLOSSARY
+  set each entry's name and its first description line on one baseline, so a name can appear at
+  the end of the previous entry's last line (`cannot regain HP. BLEEDING`). Nothing is lost; the
+  names are not yet promoted to headings.
+- **Small-caps casing is preserved verbatim** (`StA (StAMinA)`), matching the verbatim transcript.
+- **The INDEX chapter's numbers are the book's page numbers**, not the app's.
+
+## Open questions
+
+- Promote the glued list-chapter names to `h` blocks (an all-caps run at a line's start or end),
+  once a pass over STATES and the GLOSSARY shows the guards do not split prose.
+- Reconstruct the book's tables from per-cell x geometry in the dump.
+- Full-text search across blocks; the screen's search currently matches entry and section titles.

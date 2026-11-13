@@ -15,31 +15,32 @@
 	// first paint, before any client script runs. BootScreen fades itself and reports back.
 	let booting = $state(true);
 
-	// The cave is the room the front door and the army builder share, so one frame stays mounted
-	// across all three: a per-screen frame would re-run its arrival fade on every swap, and skip
-	// it entirely on a warm cache where the images are already complete. No other screen has one.
-	const CAVE_SCREENS: Screen[] = ['main-menu', 'army-faction-select', 'army-builder'];
+	// The cave is the room the front door, the rulebook and the army builder share, so one frame
+	// stays mounted across all of them: a per-screen frame would re-run its arrival fade on every
+	// swap, and skip it entirely on a warm cache where the images are already complete. No other
+	// screen has one.
+	const CAVE_SCREENS: Screen[] = ['main-menu', 'rulebook', 'army-faction-select', 'army-builder'];
 
 	let caveScreen = $derived(CAVE_SCREENS.includes(navigationStore.screen));
-	// The builder's two screens are wall-to-wall panels, so there the rock goes behind them; the
-	// menu is a centred column the corners never reach, so it keeps the frame over the content.
+	// The full-screen panel screens are wall-to-wall glass, so there the rock goes behind them;
+	// the menu is a centred column the corners never reach, so it keeps the frame over the content.
 	let caveBehind = $derived(navigationStore.screen !== 'main-menu');
 	// The frame fades out with the menu only on the exit that leaves the cave: walking into the
-	// builder is a walk deeper into the same room, so there it stays lit through the swap.
+	// rulebook or the builder is a walk deeper into the same room, so there it stays lit.
 	let caveLeaving = $derived(
 		navigationStore.menuLeaving &&
 			(navigationStore.menuDestination === null ||
 				!CAVE_SCREENS.includes(navigationStore.menuDestination))
 	);
 
-	// The trackers and the army builder own the whole viewport and scroll inside their panes;
-	// the document must not become a second scroller on top of them - one that drags their
-	// pinned headers away. Both local trackers qualify: solo and hot-seat are the same
+	// The trackers, the army builder and the rulebook own the whole viewport and scroll inside
+	// their panes; the document must not become a second scroller on top of them - one that drags
+	// their pinned headers away. Both local trackers qualify: solo and hot-seat are the same
 	// four-pane sliding-strip layout. The site info (version pill and info button) is fixed
 	// chrome, so unlike the footer it once replaced it needs no screen to step aside on.
-	let fullHeight = $derived(
-		navigationStore.screen === 'army-builder' || navigationStore.screen === 'mission-detail'
-	);
+	const FULL_HEIGHT_SCREENS: Screen[] = ['rulebook', 'army-builder', 'mission-detail'];
+
+	let fullHeight = $derived(FULL_HEIGHT_SCREENS.includes(navigationStore.screen));
 
 	onMount(() => {
 		navigationStore.initNotices();

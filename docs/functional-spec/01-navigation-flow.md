@@ -24,12 +24,12 @@ online-create | online-join | online-game
                                    └──────────────────────┘
                     ┌──────────────────┼──────────────────┐
                     │                  │                  │
-             "Army Builder"     "Rulebook" (inert)   "Start a Game"
-                    │                                     │
-                    ▼                                     ▼
-           army-faction-select                  ┌──────────────────┐
-                                                │    game-mode     │
-                                                └──────────────────┘
+             "Army Builder"        "Rulebook"         "Start a Game"
+                    │                  │                     │
+                    ▼                  ▼                     ▼
+           army-faction-select      rulebook        ┌──────────────────┐
+                                                    │    game-mode     │
+                                                    └──────────────────┘
              ┌───────────────────────┼───────────────────────────┐
              │                       │                           │
    "1 Player Match Tracker"  "2 Player Hot Seat Tracker"  "Dynamic 2 Player Online Game"
@@ -120,9 +120,9 @@ order:
 - **Army Builder** → `selectArmyBuilder()`: goes to `army-faction-select`. The army builder is a
   standalone feature — it does not set `gameMode` and never enters the mission flow. Violet, its
   hue everywhere else in the app.
-- **Rulebook** → nothing yet. Rendered `disabled` with `aria-disabled`, in the muted slate recipe
-  rather than an accent, so it reads as "not available yet" instead of "broken". It reserves the
-  slot the rulebook will fill.
+- **Rulebook** → `openRulebook()`: goes to `rulebook`, the index and reader of
+  [Screen 1c](#screen-1c--rulebook-rulebook). Teal — its own hue, since violet, sky and emerald
+  are the builder's, the game's and the tournament's.
 - **Start a Game** → `openGameModeSelect()`: goes to `game-mode`, the four ways to play. Sky, the
   app's primary accent.
 
@@ -171,6 +171,28 @@ server-authoritative state.
 main menu, and every terminal exit (leaving an online game, abandoning or concluding a tournament)
 return to the front door (`returnToMainMenu()`). Both clear `selectedSeason`,
 `selectedMissionId` and `gameMode`.
+
+## Screen 1c — Rulebook (`rulebook`)
+
+Reached only through the main menu's **Rulebook** and left only through **← Return**
+(`returnToMainMenu()`), so it sits outside every match flow and holds no game state. Its content is
+generated from the rulebook PDF — 19 chapters and 55 subtopics of Core Rules v1.6, loaded lazily on
+first entry (`contentStore.loadRulebook()`, with a "Loading the rulebook…" placeholder until it
+resolves); the pipeline, the text-layer faults it repairs and the ones it deliberately leaves are
+[07-rulebook-content.md](../technical-spec/07-rulebook-content.md).
+
+The bar carries **← Return** and a **search field** and nothing else. Below it one full-height
+panel holds the index: one button per section with its number and title, and every subtopic as a
+narrower button indented under its section. Tapping an entry slides the index pane out to the left
+and the text pane in from the right — the army builder's 200% strip, one pane width of travel — and
+a vertical **^ Index ^** tab appears on the left edge (the builder's edge tab, its label turned
+−90°) which reverses the slide. The text pane shows the entry's number and title with its section's
+name above it, then its body; a section's body ends with its subtopics as buttons, so the reader
+can walk down without returning to the index. The search filters the index to matching sections and
+subtopics, each match naming the section it lives in; clearing it restores the full index.
+
+Like the builder, the screen is a full-height one (`h-dvh`, its panes scroll inside themselves) and
+the cave frame rides behind its panels.
 
 ## Screen 2 — Season Select (`season-select`)
 
