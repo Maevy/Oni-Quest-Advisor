@@ -117,6 +117,35 @@ describe('rules links in the army content', () => {
 		}
 	});
 
+	it('carries the rulebook wording for Armor-Piercing, not the producer’s stale one', () => {
+		// The book (Core Rules v1.6, List of Traits, p. 68) reworded the Trait; the producer
+		// catalog - and Freecompany's own builder - still print the old sentence, so the
+		// importer overrides it, keyed to the stale text so a fixed dump fails loudly.
+		const popup = rulesLinkPopup(indexes, { type: 'trait', id: 'armor-piercing' });
+		expect(popup?.title).toBe('Armor-Piercing');
+		expect(text(popup?.sections[0].text ?? [])).toBe(
+			'When making a DMG roll for a Hit with this Trait, subtract only half the target’s ARM value.'
+		);
+	});
+
+	it('keeps the producer’s stale Armor-Piercing sentence out of every text', () => {
+		const stale = runs
+			.filter((run) => text(run.segments).includes('halved ARM value'))
+			.map((run) => run.where);
+		expect(stale).toEqual([]);
+	});
+
+	it('keeps a folded line break out of every linked word', () => {
+		// normalize() turns the dump's mid-word line breaks into spaces, which inside a link's
+		// display text prints as "Armor- Piercing" on the card (Heavy Bludgeon carried one).
+		// SOURCE_LINK_FIXES repairs it; this keeps the next one from shipping unseen.
+		const folded = runs
+			.flatMap((run) => run.segments)
+			.filter((segment) => segment.link && /-\s|\s-/.test(segment.text))
+			.map((segment) => segment.text);
+		expect(folded).toEqual([]);
+	});
+
 	it('resolves every link the popup stack addresses', () => {
 		// A link with no entry behind it is invisible everywhere but the card: segmentsView
 		// falls back to plain text, so the word simply stops being clickable. Three producer

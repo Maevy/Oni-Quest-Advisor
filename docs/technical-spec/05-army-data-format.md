@@ -141,10 +141,14 @@ suffixes are kept as a level on the link. `SOURCE_LINK_FIXES` repairs known-brok
 markup before parsing (a stray paren in Piercing Stream, a `trait.POISON` typo in one item, the
 bare-prose `Continuous.` opening of the two Necromancy spells, and three trait codes that are not
 the catalog's — `ELEMENTAL_ESSENCE` and `KNOCKBACK_X` missing their `__X` / `__ELEMENT` suffix,
-`UNDEAD_1` carrying its level inside the code). Every link target in the imported texts resolves
-against the catalogs — zero dangling — and `lib/data/ruleLinks.spec.ts` walks every rich-text run
-in the content to keep it that way: a link with no entry behind it is invisible everywhere but the
-card, where `segmentsView` silently falls back to plain text.
+`UNDEAD_1` carrying its level inside the code). Where the _prose_ itself is stale rather than the
+markup, `RULE_TEXT_OVERRIDES` replaces a trait's level text with the book's sentence — Armor-Piercing
+reads as Core Rules v1.6 p. 68 words it, while the producer catalog and Freecompany's own builder
+still print the pre-v1.6 phrasing. The override is keyed to the stale sentence it replaces, so a
+dump that fixes the source fails the import instead of being silently masked. Every link target in
+the imported texts resolves against the catalogs — zero dangling — and `lib/data/ruleLinks.spec.ts`
+walks every rich-text run in the content to keep it that way: a link with no entry behind it is
+invisible everywhere but the card, where `segmentsView` silently falls back to plain text.
 
 Spells carry parsed stat columns: **PW** and **STK** as either a fixed value or a stat reference
 with an optional modifier (`Int -3` → `{ stat: 'INT', modifier: -3 }`), plus a derived `type`

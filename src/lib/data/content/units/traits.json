@@ -36,7 +36,7 @@
 		"levels": {
 			"1": [
 				{
-					"text": "When making a Damage Roll for a Hit with this Trait you only add halved ARM value."
+					"text": "When making a DMG roll for a Hit with this Trait, subtract only half the target’s ARM value."
 				}
 			]
 		}

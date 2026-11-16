@@ -22,7 +22,8 @@
  *   { id, level } plus their dynamic value/elements, which fill the
  *   placeholders at display time. CONTINUOUS has no producer row, so a
  *   synthetic entry carries the rulebook's definition for the two spells
- *   whose markup SOURCE_LINK_FIXES repairs.
+ *   whose markup SOURCE_LINK_FIXES repairs; RULE_TEXT_OVERRIDES replaces
+ *   prose the book has reworded since the dump (Armor-Piercing).
  * - combatArts <- combatArtGroupList, written to combat-arts.json; units keep
  *   { id, level }, the level being the highest one the unit has access to.
  * - spellcrafts <- spellGroupList, written to spellcrafts.json (group id +
@@ -352,6 +353,10 @@ function normalize(text) {
 /** Broken or missing rich-link markup in the producer dump, repaired before parsing. */
 const SOURCE_LINK_FIXES = [
 	['(Armor-Piercing([trait.ARMOR_PIERCING]', '(Armor-Piercing)[trait.ARMOR_PIERCING]'],
+	// Heavy Bludgeon's markup breaks the display text across a line break, which normalize()
+	// folds to a space *inside* the linked word, so the card prints "Armor- Piercing". The
+	// suffix is part of the match: the dump spells this link with a level.
+	['(Armor- Piercing)[trait.ARMOR_PIERCING.1]', '(Armor-Piercing)[trait.ARMOR_PIERCING.1]'],
 	['[trait.POSION.', '[trait.POISON.'],
 	// Slayer's Blade is the one effect in the dump written as plain text, so its granted traits
 	// were the only weapon traits in the catalog that rendered without a popup.
@@ -696,6 +701,36 @@ const skills = buildCatalogEntries(pageProps.skillGroupList.data, 'skills');
 writeFileSync(join(outDir, 'skills.json'), JSON.stringify(skills, null, '\t') + '\n');
 console.log('skills: ' + skills.length + ' skills');
 const traits = buildCatalogEntries(pageProps.traitGroupList.data, 'traits');
+// Rules prose the producer catalog still carries in a wording the rulebook has since replaced,
+// keyed by our trait id and catalog level. The value is the book's own sentence (Core Rules v1.6,
+// List of Traits, p. 68); Freecompany's own builder still prints the stale one, which is why the
+// dump never fixes itself. The importer throws when the producer's text no longer reads as the
+// sentence being replaced, so a dump that does fix the source drops the override loudly instead
+// of the override silently masking a new wording.
+const RULE_TEXT_OVERRIDES = {
+	'armor-piercing': {
+		stale: 'When making a Damage Roll for a Hit with this Trait you only add halved ARM value.',
+		levels: {
+			1: 'When making a DMG roll for a Hit with this Trait, subtract only half the target’s ARM value.'
+		}
+	}
+};
+for (const [id, override] of Object.entries(RULE_TEXT_OVERRIDES)) {
+	const entry = traits.find((candidate) => candidate.id === id);
+	if (!entry) {
+		throw new Error(`RULE_TEXT_OVERRIDES names '${id}', which the dump no longer carries.`);
+	}
+	for (const [level, text] of Object.entries(override.levels)) {
+		const currentText = ((entry.levels ?? {})[level] ?? []).map((segment) => segment.text).join('');
+		if (currentText !== override.stale) {
+			throw new Error(
+				`Trait '${id}' level ${level} reads "${currentText}", not the stale sentence ` +
+					`RULE_TEXT_OVERRIDES replaces; drop or retarget the override.`
+			);
+		}
+		entry.levels[level] = richText(text);
+	}
+}
 // CONTINUOUS is one of the rulebook's List of Traits (Core Rules v1.6, p. 68) but has no row in
 // the producer's traitGroupList, so nothing in the dump can link to it and the two spells that
 // open with the word rendered it as prose. Definition transcribed from the book verbatim - the
