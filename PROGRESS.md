@@ -108,6 +108,19 @@ figure exists: `static/rulebook/*.webp`, referenced by plain path from `rulebook
 `loading="lazy"` only inside the open article — never in `src/lib/assets/`, never inlined, so a
 figure costs a request only when its rule is read.
 
+**Unreleased: `/lab` — the rotatable 3D rule-demo prototype.** `RuleDemo3D.svelte` draws a CSS-3D
+table (perspective + `preserve-3d`, one square = one inch) and walks a coin from A to B on a
+rAF-driven progress value, so **Play / Pause / Rewind are exact operations on one number** rather
+than fights with animation playback; one finger orbits the camera (azimuth free, elevation clamped
+15–75°), the table is scaled 0.85 into the stage because a spun square projects 1.41× wider than
+itself, and reduced motion hops the coin square by square instead of gliding. It lives on a route
+of its own so the experiment adds nothing to the app's entry bundle — its node is 5.6 kB, fetched
+only on `/lab` — and needs no dependencies, which matters because `npm install` stays blocked.
+`lab-demo.mjs` pins it with 14 assertions (transport disabled-states, pause holding the coin
+pixel-exact, resume, rewind, the drag changing the plane's matrix, reduced-motion stepping). This
+is the feasibility answer for illustrated rules: the demos can later ride rulebook articles as
+data — token lists plus keyframed moves — lazy-loaded in their own chunk like the figures.
+
 **Unreleased: the rulebook is populated.** The screen now carries the book itself:
 `scripts/dumpRulebookLines.mjs` dumps every visual line of `data-import/rulebook.pdf` (text, x, y,
 font size, width) via pdf.js in headless Edge into the untracked producer dump
