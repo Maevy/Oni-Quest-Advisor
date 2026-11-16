@@ -22,18 +22,14 @@
 		onStartGameSelect
 	}: Props = $props();
 
-	// One frame late so the fade-in has a from-state to transition from; the menu greets every
-	// arrival — first paint included, hidden under the boot screen — the same way it leaves.
-	let arrived = $state(false);
-	$effect(() => {
-		const frame = requestAnimationFrame(() => (arrived = true));
-		return () => cancelAnimationFrame(frame);
-	});
+	// The arrival is the same beat language every other screen speaks - the hero panel first,
+	// then the three buttons in stagger - because a single flat fade over the whole menu read as
+	// a pop on a phone (2026-11-16, judged on staging). The root's own opacity transition is the
+	// exit only: `leaving` fades the finished beats out as one before the store swaps the screen.
 </script>
 
 <div
-	class="flex min-h-dvh flex-col items-center justify-center gap-8 px-6 text-center transition-opacity duration-200 {leaving ||
-	!arrived
+	class="flex min-h-dvh flex-col items-center justify-center gap-8 px-6 text-center transition-opacity duration-200 {leaving
 		? 'opacity-0'
 		: 'opacity-100'}"
 >
@@ -42,7 +38,7 @@
 		     sizes instead of stepping at the sm breakpoint, so shrinking the window never snaps
 		     them; the title's line-height rides its own clamp so wrapped lines glide too. -->
 		<div
-			class="flex w-full items-center justify-center gap-2 rounded-2xl border border-slate-700/50 bg-slate-800/40 px-3 py-5 backdrop-blur"
+			class="enter-rise enter-rise-1 flex w-full items-center justify-center gap-2 rounded-2xl border border-slate-700/50 bg-slate-800/40 px-3 py-5 backdrop-blur"
 		>
 			<img
 				src={chiohime}
@@ -59,7 +55,7 @@
 
 		{#if notice}
 			<div
-				class="flex w-full items-center gap-3 rounded-xl border border-red-500/40 bg-slate-800/40 px-3 py-2.5 text-left backdrop-blur"
+				class="enter-rise enter-rise-1 flex w-full items-center gap-3 rounded-xl border border-red-500/40 bg-slate-800/40 px-3 py-2.5 text-left backdrop-blur"
 				role="status"
 			>
 				<p class="min-w-0 flex-1 text-sm text-red-300">{notice}</p>
@@ -77,21 +73,21 @@
 		<div class="flex w-full flex-col gap-3">
 			<button
 				type="button"
-				class="rounded-xl border-2 border-violet-500/50 bg-slate-900/60 px-8 py-4 text-lg font-medium text-violet-100 backdrop-blur transition hover:bg-violet-500/10 active:bg-violet-500/20"
+				class="enter-rise enter-rise-2 rounded-xl border-2 border-violet-500/50 bg-slate-900/60 px-8 py-4 text-lg font-medium text-violet-100 backdrop-blur transition hover:bg-violet-500/10 active:bg-violet-500/20"
 				onclick={onArmyBuilderSelect}
 			>
 				Army Builder
 			</button>
 			<button
 				type="button"
-				class="rounded-xl border-2 border-teal-500/50 bg-slate-900/60 px-8 py-4 text-lg font-medium text-teal-100 backdrop-blur transition hover:bg-teal-500/10 active:bg-teal-500/20"
+				class="enter-rise enter-rise-3 rounded-xl border-2 border-teal-500/50 bg-slate-900/60 px-8 py-4 text-lg font-medium text-teal-100 backdrop-blur transition hover:bg-teal-500/10 active:bg-teal-500/20"
 				onclick={onRulebookSelect}
 			>
 				Rulebook
 			</button>
 			<button
 				type="button"
-				class="rounded-xl border-2 border-sky-500/50 bg-slate-900/60 px-8 py-4 text-lg font-medium text-sky-100 backdrop-blur transition hover:bg-sky-500/10 active:bg-sky-500/20"
+				class="enter-rise enter-rise-4 rounded-xl border-2 border-sky-500/50 bg-slate-900/60 px-8 py-4 text-lg font-medium text-sky-100 backdrop-blur transition hover:bg-sky-500/10 active:bg-sky-500/20"
 				onclick={onStartGameSelect}
 			>
 				Start a Game
