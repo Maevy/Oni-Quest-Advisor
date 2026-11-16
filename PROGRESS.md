@@ -95,6 +95,19 @@ dragged out of staleness: its button count predated the site-info chrome, its Ru
 predated the populated book, and its `header h1` title checks predated the title's move into the
 beat panel.
 
+**Unreleased: the rulebook loads in three lazy layers, ready for the illustrated edition.** The
+~200 KB of text was already its own chunk behind `loadRulebook()`; the screen _component_ was not —
+`+page.svelte` imported it statically like every other screen, so it rode the 347 kB page node on
+every first paint. It is now a dynamic import of its own (`loadRulebookView()`, named in the page
+only through an erased `typeof import(...)`), fired together with the content fetch by the menu's
+Rulebook button, with an effect as a safety net for future entry points; the page node dropped to
+335.7 kB (gzip 84.8 → 81.7). A dev-server probe shows the initial load fetching zero rulebook
+modules and the entry fetching exactly two (component + content), and `rulebook-draft.mjs` still
+passes 41/41 through the async component. The image convention is decided in spec 07 before any
+figure exists: `static/rulebook/*.webp`, referenced by plain path from `rulebook.json`, rendered
+`loading="lazy"` only inside the open article — never in `src/lib/assets/`, never inlined, so a
+figure costs a request only when its rule is read.
+
 **Unreleased: the rulebook is populated.** The screen now carries the book itself:
 `scripts/dumpRulebookLines.mjs` dumps every visual line of `data-import/rulebook.pdf` (text, x, y,
 font size, width) via pdf.js in headless Edge into the untracked producer dump

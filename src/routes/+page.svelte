@@ -65,7 +65,6 @@
 	} from '$lib/stores';
 	import GameModeSelect from '$lib/components/GameModeSelect.svelte';
 	import MainMenu from '$lib/components/MainMenu.svelte';
-	import RulebookView from '$lib/components/RulebookView.svelte';
 	import ArmyBuilderView from '$lib/components/ArmyBuilderView.svelte';
 	import ArmyFactionSelect from '$lib/components/ArmyFactionSelect.svelte';
 	import ConfirmDialog from '$lib/components/ConfirmDialog.svelte';
@@ -1115,6 +1114,25 @@
 			return { code, copied: false };
 		}
 	}
+
+	// The rulebook is the app's largest feature by content, so neither its component nor its
+	// text rides the initial bundle: the menu's select kicks both off together, and the screen
+	// renders its placeholder until the last of the two lands. The type-only import is erased
+	// at build time, so naming the component here does not pull it into the entry graph.
+	type RulebookViewComponent = typeof import('$lib/components/RulebookView.svelte').default;
+	let RulebookView = $state<RulebookViewComponent | null>(null);
+	let rulebookViewLoading: Promise<void> | null = null;
+	function loadRulebookView(): Promise<void> {
+		rulebookViewLoading ??= import('$lib/components/RulebookView.svelte').then((module) => {
+			RulebookView = module.default;
+		});
+		return rulebookViewLoading;
+	}
+	$effect(() => {
+		// The menu select is the only way in today; this keeps a future entry point (or a
+		// resumed session) from stranding the screen on its placeholder.
+		if (navigationStore.screen === 'rulebook') void loadRulebookView();
+	});
 </script>
 
 {#if navigationStore.showOnlineIntro}
@@ -1139,6 +1157,7 @@
 		onRulebookSelect={() =>
 			navigationStore.leaveMainMenu('rulebook', () => {
 				void contentStore.loadRulebook();
+				void loadRulebookView();
 				navigationStore.openRulebook();
 			})}
 	/>
@@ -1152,7 +1171,7 @@
 		onReturn={() => navigationStore.returnToMainMenu()}
 	/>
 {:else if navigationStore.screen === 'rulebook'}
-	{#if contentStore.rulebook}
+	{#if contentStore.rulebook && RulebookView}
 		<RulebookView
 			sections={contentStore.rulebook.sections}
 			dropHeaderIn={navigationStore.previousScreen === 'main-menu'}

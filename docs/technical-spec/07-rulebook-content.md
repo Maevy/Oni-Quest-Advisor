@@ -46,10 +46,22 @@ chapters are numbered 1..n in the book's order and subtopics n.m; the numbers do
 lists UPGRADES twice (a subtopic of Playing the Game and a chapter of its own), and a title-keyed
 map lets the second silently overwrite the first.
 
-Loading follows the army catalogs: `data/rulebook.ts` exposes `loadRulebook()`, a dynamic import
-that keeps the ~200 KB in its own chunk, and `contentStore.loadRulebook()` is fired by the main
-menu's Rulebook button before the screen swap, with a "Loading the rulebook…" placeholder in the
-page until it resolves — the same shape as `loadArmy()` and `armyLoaded`.
+Loading is lazy in **three** layers, because the rulebook is the app's largest feature and must
+not tax the first paint (2026-11-16, ahead of the illustrated edition): `data/rulebook.ts`
+exposes `loadRulebook()`, a dynamic import that keeps the ~200 KB of text in its own chunk; the
+**screen component** is a dynamic import of its own (`loadRulebookView()` in `+page.svelte`, type
+referenced only through an erased `typeof import(...)`, so the entry graph never sees it — the
+page node dropped ~12 kB raw / ~3 kB gzip when it moved out); and `+page.svelte` fires both from
+the main menu's Rulebook button before the screen swap, rendering the "Loading the rulebook…"
+placeholder until the last of the two lands. An effect re-fires the component import whenever the
+screen is `rulebook`, so a future entry point cannot strand the placeholder.
+
+**Images, when the illustrated edition lands, live in `static/rulebook/` and nowhere else.** Not
+in `src/lib/assets/` (an imported asset joins a bundle graph and an eager glob would ship every
+figure's URL to every player), not inlined into the JSON. `rulebook.json` references them by plain
+path (`/rulebook/<name>.webp`), the article renderer emits `<img loading="lazy">` only for the
+open article, and the importer copies the figures out of the PDF extract into that folder — so a
+figure costs a request only when a player actually reads the rule that carries it.
 
 ## Where the structure comes from
 
