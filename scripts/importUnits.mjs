@@ -20,7 +20,9 @@
  * - traits  <- traitGroupList, written to traits.json (template texts with
  *   (X)/(Element) placeholders for the parameterized groups); units keep
  *   { id, level } plus their dynamic value/elements, which fill the
- *   placeholders at display time.
+ *   placeholders at display time. CONTINUOUS has no producer row, so a
+ *   synthetic entry carries the rulebook's definition for the two spells
+ *   whose markup SOURCE_LINK_FIXES repairs.
  * - combatArts <- combatArtGroupList, written to combat-arts.json; units keep
  *   { id, level }, the level being the highest one the unit has access to.
  * - spellcrafts <- spellGroupList, written to spellcrafts.json (group id +
@@ -356,7 +358,22 @@ const SOURCE_LINK_FIXES = [
 	[
 		'Sweep I, Cleave. If the user has neither a Shield',
 		'(Sweep I)[trait.SWEEP.1], (Cleave)[trait.CLEAVE]. If the user has neither a Shield'
-	]
+	],
+	// The two Necromancy spells that open with the Trait (Command the Undead, Curse of Decay)
+	// spell it as bare prose, so it was the only rules word in their effect with no popup. The
+	// trait itself has no producer row either - see the synthetic `continuous` entry below.
+	// Idempotent: once linked, the word is followed by ')' rather than '. '.
+	['Continuous. ', '(Continuous)[trait.CONTINUOUS]. '],
+	// Three spell effects link a Trait by a code that is not the catalog's: the parameterized
+	// groups lose their `__X` / `__ELEMENT` suffix (elsewhere in the dump the same Traits are
+	// linked correctly, so both spellings occur), and Undead is written `UNDEAD_1` where the
+	// level belongs after the code. Unrepaired they resolve to no entry, and UnitCard's
+	// segmentsView falls back to plain text - a link that silently is not one.
+	['[trait.ELEMENTAL_ESSENCE]', '[trait.ELEMENTAL_ESSENCE__ELEMENT]'],
+	['[trait.KNOCKBACK_X]', '[trait.KNOCKBACK__X]'],
+	// The leveled spelling first: the blanket one below would strip its level.
+	['(Undead I)[trait.UNDEAD_1]', '(Undead I)[trait.UNDEAD.1]'],
+	['[trait.UNDEAD_1]', '[trait.UNDEAD]']
 ];
 
 const ROMAN_DIGITS = { I: 1, V: 5, X: 10 };
@@ -679,6 +696,21 @@ const skills = buildCatalogEntries(pageProps.skillGroupList.data, 'skills');
 writeFileSync(join(outDir, 'skills.json'), JSON.stringify(skills, null, '\t') + '\n');
 console.log('skills: ' + skills.length + ' skills');
 const traits = buildCatalogEntries(pageProps.traitGroupList.data, 'traits');
+// CONTINUOUS is one of the rulebook's List of Traits (Core Rules v1.6, p. 68) but has no row in
+// the producer's traitGroupList, so nothing in the dump can link to it and the two spells that
+// open with the word rendered it as prose. Definition transcribed from the book verbatim - the
+// glossary's "PASSive eFFeCt: a continuous effect" is a cross-reference to this entry, not a
+// second definition. Same shape as the level-less producer traits (`acute-senses`): no levels,
+// so the popup shows one section under the bare name. No producerId, and none is needed - no
+// upgrade grants it, so the Guildhall export never resolves it.
+traits.push({
+	id: 'continuous',
+	name: 'Continuous',
+	description: richText(
+		'An effect with this Trait remains in play until the end of the Quest or until removed with a certain other effect, regardless of other imposed time durations (Sorcery, Enchantment, etc.).'
+	)
+});
+traits.sort((a, b) => a.name.localeCompare(b.name));
 writeFileSync(join(outDir, 'traits.json'), JSON.stringify(traits, null, '\t') + '\n');
 console.log('traits: ' + traits.length + ' traits');
 const combatArts = buildCatalogEntries(pageProps.combatArtGroupList.data, 'combat_arts');

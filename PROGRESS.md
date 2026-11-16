@@ -47,6 +47,27 @@ persisted online shape needs the same conversation.
 
 ## What's next
 
+**Unreleased: Continuous is a linked rule, and the card's silent plain-text fallback has a guard.**
+The two Necromancy spells that open with the word — Command the Undead and Curse of Decay — spelled
+it as bare prose, so it was the one rules word in their effect with no popup while every neighbour
+had one. CONTINUOUS is in the rulebook's List of Traits (Core Rules v1.6, p. 68) but has **no row in
+the producer's `traitGroupList`**, so the importer now adds the entry itself (level-less like
+`acute-senses`, definition transcribed verbatim) and `SOURCE_LINK_FIXES` supplies the markup; the
+same array repairs three trait codes that were linked but to ids the catalog does not carry —
+`ELEMENTAL_ESSENCE` and `KNOCKBACK_X` missing their `__X` / `__ELEMENT` suffix, `UNDEAD_1` carrying
+its level inside the code — which rendered as plain text through `segmentsView`'s `{:else}`
+fallback, a link that silently is not one. `lib/data/ruleLinks.spec.ts` walks every rich-text run in
+the army content and asserts every link the popup stack addresses resolves, that no unlinked segment
+spells Continuous, and that the two link types with no index (`item`, `spell` — 16 words that still
+render as plain text, a gap to close by giving `rulesLinkPopup` those indexes) stay exactly those
+two. Verified with a 24-assertion Edge harness (`~/.qwen/tmp/oni-verify/continuous-link.mjs`) that
+opens Chiyohime's Necromancy V popup and the Aeroturge's Art of Enchanting III, clicks Continuous /
+Elemental Essence / Undead I / Knockback 3 through the popup stack and asserts the book's sentence;
+923 tests pass. **The workflow trap this cost:** the committed content JSON is Prettier-collapsed
+while the importer writes `JSON.stringify(..., null, '\t')`, so a regeneration is ~550 lines of
+formatting noise until `npx prettier --write "src/lib/data/content/units/*.json"` runs — review the
+diff only after it.
+
 **Unreleased: the rulebook is populated.** The screen now carries the book itself:
 `scripts/dumpRulebookLines.mjs` dumps every visual line of `data-import/rulebook.pdf` (text, x, y,
 font size, width) via pdf.js in headless Edge into the untracked producer dump

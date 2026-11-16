@@ -30,7 +30,7 @@ what the producer altered.
 | `summons.json`              | `characterList` (`SUMMON_CODES`)             | 6       |
 | `classes.json`              | `classList`                                  | 23      |
 | `skills.json`               | `skillGroupList`                             | 24      |
-| `traits.json`               | `traitGroupList`                             | 68      |
+| `traits.json`               | `traitGroupList` (+1 synthetic)              | 69      |
 | `combat-arts.json`          | `combatArtGroupList`                         | 5       |
 | `spellcrafts.json`          | `spellGroupList` (groups)                    | 18      |
 | `spells.json`               | `spellGroupList` (their spells)              | 100     |
@@ -48,6 +48,14 @@ same accessory the Sand Kingdoms 2-point one grants (confirmed against two of th
 the Guildhall export resolves a granted item through `producerId` — an entry without one made every
 army carrying that upgrade refuse with `unknown-item`. The importer looks the row up by code and
 **throws** if any `UPGRADE_EFFECTS` grant has no producer row behind it.
+
+`traits.json` carries one synthetic entry of its own (`continuous`): CONTINUOUS is in the rulebook's
+List of Traits (Core Rules v1.6, p. 68) but has no row in the producer's `traitGroupList`, so nothing
+in the dump can link to it and the two Necromancy spells that open with the word — Command the Undead
+and Curse of Decay — rendered it as bare prose. The importer adds the entry with the book's
+definition verbatim, level-less like `acute-senses`, and `SOURCE_LINK_FIXES` supplies the markup in
+the two spell texts. It needs no `producerId`: no upgrade grants it, so the Guildhall export never
+resolves it, and traits are outside the army-code fingerprint either way.
 
 ### Bucketing rules
 
@@ -130,8 +138,13 @@ single section.
 Rich text is stored as **segments**, with the producer's `(Text)[type.CODE]` cross-references
 parsed into link segments. Roman (`[trait.POISON.II]`) and numeric (`[trait.KNOCKDOWN.1]`) level
 suffixes are kept as a level on the link. `SOURCE_LINK_FIXES` repairs known-broken producer
-markup before parsing (a stray paren in Piercing Stream, a `trait.POISON` typo in one item).
-Every link target in the imported texts resolves against the catalogs — zero dangling.
+markup before parsing (a stray paren in Piercing Stream, a `trait.POISON` typo in one item, the
+bare-prose `Continuous.` opening of the two Necromancy spells, and three trait codes that are not
+the catalog's — `ELEMENTAL_ESSENCE` and `KNOCKBACK_X` missing their `__X` / `__ELEMENT` suffix,
+`UNDEAD_1` carrying its level inside the code). Every link target in the imported texts resolves
+against the catalogs — zero dangling — and `lib/data/ruleLinks.spec.ts` walks every rich-text run
+in the content to keep it that way: a link with no entry behind it is invisible everywhere but the
+card, where `segmentsView` silently falls back to plain text.
 
 Spells carry parsed stat columns: **PW** and **STK** as either a fixed value or a stat reference
 with an optional modifier (`Int -3` → `{ stat: 'INT', modifier: -3 }`), plus a derived `type`

@@ -201,6 +201,15 @@
 		}
 	},
 	{
+		"id": "continuous",
+		"name": "Continuous",
+		"description": [
+			{
+				"text": "An effect with this Trait remains in play until the end of the Quest or until removed with a certain other effect, regardless of other imposed time durations (Sorcery, Enchantment, etc.)."
+			}
+		]
+	},
+	{
 		"id": "crippled",
 		"name": "Crippled",
 		"levels": {

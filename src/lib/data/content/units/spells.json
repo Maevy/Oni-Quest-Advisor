@@ -326,13 +326,20 @@
 		"level": 1,
 		"effect": [
 			{
-				"text": "Continuous. This Spell cannot be negated by "
+				"text": "Continuous",
+				"link": {
+					"type": "trait",
+					"id": "continuous"
+				}
+			},
+			{
+				"text": ". This Spell cannot be negated by "
 			},
 			{
 				"text": "Elemental Essence",
 				"link": {
 					"type": "trait",
-					"id": "elemental-essence"
+					"id": "elemental-essence--element"
 				}
 			},
 			{
@@ -342,7 +349,7 @@
 				"text": "Undead",
 				"link": {
 					"type": "trait",
-					"id": "undead-1"
+					"id": "undead"
 				}
 			},
 			{
@@ -352,7 +359,8 @@
 				"text": "Undead I",
 				"link": {
 					"type": "trait",
-					"id": "undead-1"
+					"id": "undead",
+					"level": 1
 				}
 			},
 			{
@@ -669,7 +677,14 @@
 		"level": 1,
 		"effect": [
 			{
-				"text": "Continuous. The target becomes "
+				"text": "Continuous",
+				"link": {
+					"type": "trait",
+					"id": "continuous"
+				}
+			},
+			{
+				"text": ". The target becomes "
 			},
 			{
 				"text": "Poisoned",
@@ -1893,7 +1908,7 @@
 				"text": "Undead",
 				"link": {
 					"type": "trait",
-					"id": "undead-1"
+					"id": "undead"
 				}
 			},
 			{
@@ -1963,7 +1978,7 @@
 				"text": "Undead",
 				"link": {
 					"type": "trait",
-					"id": "undead-1"
+					"id": "undead"
 				}
 			},
 			{
@@ -2438,7 +2453,7 @@
 				"text": "Knockback 3",
 				"link": {
 					"type": "trait",
-					"id": "knockback-x"
+					"id": "knockback--x"
 				}
 			},
 			{
