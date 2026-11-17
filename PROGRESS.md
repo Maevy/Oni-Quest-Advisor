@@ -119,7 +119,11 @@ only on `/lab` — and needs no dependencies, which matters because `npm install
 `lab-demo.mjs` pins it with 14 assertions (transport disabled-states, pause holding the coin
 pixel-exact, resume, rewind, the drag changing the plane's matrix, reduced-motion stepping). This
 is the feasibility answer for illustrated rules: the demos can later ride rulebook articles as
-data — token lists plus keyframed moves — lazy-loaded in their own chunk like the figures.
+data — token lists plus keyframed moves — lazy-loaded in their own chunk like the figures. The
+coin is a **cylinder, not a sprite**: eight stacked discs give it real thickness whose rim shades
+as the camera orbits (2026-11-17, on the user's "can it be an actual coin"), and the harness finds
+stage, plane and coin through `data-demo` attributes because style-substring selectors collide
+with the coin's own `preserve-3d` wrapper.
 
 **Unreleased: the rulebook is populated.** The screen now carries the book itself:
 `scripts/dumpRulebookLines.mjs` dumps every visual line of `data-import/rulebook.pdf` (text, x, y,

@@ -18,6 +18,13 @@
 
 	const SQUARE = 44;
 
+	// The coin is a cylinder, not a sprite: stacked discs give it real thickness, so the rim
+	// shades correctly as the camera orbits. The top disc carries the face, the rest are edge.
+	const COIN_SIZE = 30;
+	const COIN_THICKNESS = 7;
+	const COIN_SLICES = 8;
+	const COIN_LAYERS = Array.from({ length: COIN_SLICES }, (_, layer) => layer);
+
 	// The camera is two angles: azimuth spins the table, elevation tilts it towards the eye.
 	// Both live in state so a drag and the reduced-motion stand-down share one render path.
 	let azimuth = $state(-38);
@@ -127,6 +134,7 @@
 <div class="flex flex-col items-center gap-5">
 	<div
 		class="relative w-full touch-none select-none"
+		data-demo="stage"
 		style="height: {stageHeight}px; perspective: 900px"
 		role="img"
 		aria-label={caption || 'Rule demonstration'}
@@ -137,6 +145,7 @@
 	>
 		<div
 			class="absolute top-1/2 left-1/2"
+			data-demo="plane"
 			style="width: {size}px; height: {size}px; transform: translate(-50%, -50%) scale({stageScale}) rotateX({elevation}deg) rotateZ({azimuth}deg); transform-style: preserve-3d"
 		>
 			<div
@@ -163,10 +172,26 @@
 					B
 				</div>
 				<div
-					class="absolute rounded-full"
-					style="width: 30px; height: 30px; transform: translate3d({cx - 15}px, {cy -
-						15}px, 2px); background: radial-gradient(circle at 35% 30%, rgb(186 230 253), rgb(56 189 248) 55%, rgb(3 105 161)); box-shadow: 0 0 0 2px rgb(12 74 110), 0 6px 10px rgba(2, 6, 23, 0.55)"
-				></div>
+					class="absolute"
+					data-demo="coin"
+					style="width: {COIN_SIZE}px; height: {COIN_SIZE}px; transform: translate3d({cx -
+						COIN_SIZE / 2}px, {cy - COIN_SIZE / 2}px, 0); transform-style: preserve-3d"
+				>
+					<!-- The shadow stays on the table while the coin itself stands proud of it. -->
+					<div
+						class="absolute inset-0 rounded-full"
+						style="transform: translate3d(4px, 5px, 0.5px); background: rgba(2, 6, 23, 0.5); filter: blur(3px)"
+					></div>
+					{#each COIN_LAYERS as layer (layer)}
+						<div
+							class="absolute inset-0 rounded-full"
+							style="transform: translateZ({(layer * COIN_THICKNESS) /
+								(COIN_SLICES - 1)}px); background: {layer === COIN_SLICES - 1
+								? 'radial-gradient(circle at 35% 30%, rgb(253 230 138), rgb(245 158 11) 55%, rgb(146 64 14))'
+								: 'rgb(180 83 9)'}"
+						></div>
+					{/each}
+				</div>
 				<span class="sr-only">{token.id} moves {steps} inches from A to B</span>
 			{/each}
 		</div>
