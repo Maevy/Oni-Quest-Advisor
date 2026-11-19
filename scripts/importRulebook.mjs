@@ -382,6 +382,226 @@ for (const entry of ordered) {
 	});
 }
 
+// ---------------------------------------------------------------- reviewed callout and figure repairs
+// The sample-card diagrams carry numbered dots, and the text layer emits those numbers as lines of
+// their own ("7. 8. 10. 9.") or glued onto the start of the next real line. They are diagram chrome,
+// not text: bare runs go everywhere, and in an entry that carries the book's own diagrams as
+// screenshots a glued leading run is stripped from the prose too. Where a reviewed passage is cut,
+// the entry's figures take its place, so the numbered key that explains the dots keeps sitting
+// beside the picture it belongs to.
+const CALLOUT_RUN = /^(\d{1,2}\.\s*)+/;
+const GLUED_CALLOUTS = /^\d{1,2}\.\s*\d{1,2}\./; // two or more, so a prose list item survives
+const isCalloutsOnly = (text) => {
+	const run = text.match(CALLOUT_RUN);
+	return run !== null && text.slice(run[0].length).trim() === '';
+};
+
+// Screenshots of the book's own diagrams, served from static/rulebook/ and written there by
+// scripts/importRulebookImages.mjs from the inbox of page screenshots. The caption is alt text:
+// the book's captions are baked into the picture, so a visible one would say it twice.
+const FIGURES = {
+	'rb-1.2': [
+		{ src: '/rulebook/datacard-front.jpg', caption: 'Front of the card' },
+		{ src: '/rulebook/datacard-back.jpg', caption: 'Back of the card' },
+		{
+			src: '/rulebook/size-comparison.jpg',
+			caption: 'The seven model sizes as silhouettes at their base dimensions, 25mm to 100mm',
+			after: 'size-ladder'
+		}
+	]
+};
+
+// Prose the app does not carry, keyed by entry id and matched by normalised prefix; the entry's
+// figures are inserted where the passage left.
+const DROPPED_PASSAGES = {
+	'rb-1.2': ['a companion app called guild hall']
+};
+
+// The card's attributes as the book's table lists them; the gate keeps a prose parenthesis like
+// "In (the)" from being read as a row, and the set is what the small-caps dump is normalised to.
+const ATTRIBUTES = new Set(['STA', 'SPD', 'ARM', 'HP', 'OFF', 'DEF', 'ACC', 'INT', 'AG', 'T', 'M']);
+
+// Paragraphs the PDF's column order stranded away from their heading, moved back beside it.
+const MOVES = {
+	'rb-1.2': [{ text: 'Indicates how many models of the same profile', after: '6: LIMIT' }]
+};
+
+// Run-in headings the small-caps dump mangled, mapped to their correct words; the corrected
+// heading becomes a subtitle so the sentence glued onto it stands on its own.
+const RUN_IN_HEADINGS = {
+	'rb-1.2': [['H itbox AnD Size', 'Hitbox and Size']]
+};
+
+const KEY_START = /^(\d+):\s*/;
+// A key begins after a sentence end, or straight after a caps title word where the column order
+// glued two keys together ("6: LIMIT 4: SIZE Indicates ...").
+const KEY_BOUNDARY = /(?<=\.)\s+(?=\d+:\s)|(?<=[A-Z])\s+(?=\d+:\s[A-Z])/;
+const ROW_BOUNDARY = /(?<=\.)\s+(?=[A-Za-z]{1,5}\s*\()/;
+const ROW = /^([A-Za-z]{1,5})\s*\(([^)]*)\)\s*(.*)$/;
+const ATTRIBUTE_HEADER = /^ATTRIBUTE\s+M\s?EANING\s+/i;
+const CAPS_WORD = /^[A-Z0-9][A-Z0-9’'-]{1,}$/;
+const LADDER_PART = /^([A-Za-z/]+) \(([A-Za-z])\) \(([^)]+)\)$/;
+
+// The book flags its asides with a lead-in word; they become boxed blocks so they read apart from
+// the rule text. Example carries its number ("Example 2:").
+const ASIDE_PREFIX = /^(Hint|Note|Example(?:\s*\d+)?):/i;
+const asideTone = (lead) => {
+	const word = lead.toLowerCase().replace(/\s*\d+$/, '');
+	return word === 'hint' ? 'hint' : word === 'note' ? 'note' : 'example';
+};
+
+/** "Small (S) (25mmx25mm) < Medium (M) (32mmx45mm) < ..." -> one step per size, or null when the
+ *  paragraph is not the book's size chain: every part must parse, and there must be a chain. */
+function parseLadder(text) {
+	const parts = text.split(' < ');
+	if (parts.length < 3) return null;
+	const steps = parts.map((part) => part.match(LADDER_PART));
+	if (steps.some((m) => m === null)) return null;
+	return steps.map(([, name, letter, dimensions]) => ({ name, letter, dimensions }));
+}
+
+/** Where an `after`-anchored figure goes: an exact subtitle, the size ladder, or a prose prefix. */
+const matchesAnchor = (block, anchor) =>
+	block.kind === 'sub'
+		? block.text === anchor
+		: block.kind === 'ladder'
+			? anchor === 'size-ladder'
+			: block.kind === 'p' && norm(block.text).startsWith(norm(anchor));
+
+/** "NAME The name of the model." -> ["NAME", "The name of the model."]: the title is the run of
+ *  the book's caps words, the rest is the sentence that explains it. */
+function splitKeyTitle(text) {
+	const words = text.split(' ');
+	let end = 0;
+	while (end < words.length && CAPS_WORD.test(words[end])) end += 1;
+	return [words.slice(0, end).join(' '), words.slice(end).join(' ')];
+}
+
+/** The small-caps dump's casing and its stray inner spaces ("D eFenSe", "HeAltH PointS") become
+ *  one Title Case word per real word: "Defense", "Health Points". */
+function titleCase(raw) {
+	const tokens = raw.trim().split(/\s+/).filter(Boolean);
+	const merged = [];
+	for (let i = 0; i < tokens.length; i++) {
+		if (tokens[i].length === 1 && i + 1 < tokens.length) {
+			merged.push(tokens[i] + tokens[i + 1]);
+			i += 1;
+		} else {
+			merged.push(tokens[i]);
+		}
+	}
+	return merged.map((w) => w[0].toUpperCase() + w.slice(1).toLowerCase()).join(' ');
+}
+
+/** The numbered key of a sample card is a list of subtitles, not prose: "1: NAME The name of the
+ *  model." becomes a subtitle plus its sentence, a key can start mid-paragraph where the column
+ *  order glued it onto the previous one, and 3's attribute table - header glued to its first row,
+ *  two rows glued into one paragraph - becomes one subtitle and sentence per attribute. */
+function structureCardKey(blocks) {
+	const out = [];
+	for (const block of blocks) {
+		if (block.kind !== 'p') {
+			out.push(block);
+			continue;
+		}
+		for (const segment of block.text.split(KEY_BOUNDARY)) {
+			const key = segment.match(KEY_START);
+			if (key) {
+				const [title, rest] = splitKeyTitle(segment.slice(key[0].length));
+				out.push({ kind: 'sub', text: `${key[1]}: ${title}` });
+				if (rest !== '') out.push({ kind: 'p', text: rest });
+				continue;
+			}
+			const body = segment.replace(ATTRIBUTE_HEADER, '');
+			for (const row of body.split(ROW_BOUNDARY)) {
+				const m = row.match(ROW);
+				if (m && ATTRIBUTES.has(m[1].toUpperCase())) {
+					out.push({ kind: 'sub', text: `${m[1].toUpperCase()} (${titleCase(m[2])})` });
+					if (m[3].trim() !== '') out.push({ kind: 'p', text: m[3].trim() });
+				} else {
+					const steps = parseLadder(row);
+					out.push(steps ? { kind: 'ladder', steps } : { kind: 'p', text: row });
+				}
+			}
+		}
+	}
+	return out;
+}
+
+for (const entry of [...result, ...result.flatMap((section) => section.children)]) {
+	const blocks = entry.blocks;
+	for (let i = blocks.length - 1; i >= 0; i--) {
+		if (blocks[i].kind === 'p' && isCalloutsOnly(blocks[i].text)) blocks.splice(i, 1);
+	}
+	for (const prefix of DROPPED_PASSAGES[entry.id] ?? []) {
+		const wanted = norm(prefix);
+		const at = blocks.findIndex((b) => b.kind === 'p' && norm(b.text).startsWith(wanted));
+		if (at < 0) {
+			warnings.push(`dropped passage not found in ${entry.id}: "${prefix}"`);
+			continue;
+		}
+		blocks.splice(
+			at,
+			1,
+			...(FIGURES[entry.id] ?? [])
+				.filter((f) => !f.after)
+				.map((f) => ({ kind: 'figure', src: f.src, caption: f.caption }))
+		);
+	}
+	if (FIGURES[entry.id]) {
+		for (const block of blocks) {
+			if (block.kind === 'p' && GLUED_CALLOUTS.test(block.text)) {
+				block.text = block.text.replace(CALLOUT_RUN, '');
+			}
+		}
+		entry.blocks = structureCardKey(blocks);
+		for (const [mangled, fixed] of RUN_IN_HEADINGS[entry.id] ?? []) {
+			const at = entry.blocks.findIndex((b) => b.kind === 'p' && b.text.startsWith(mangled));
+			if (at < 0) {
+				warnings.push(`run-in heading not found in ${entry.id}: "${mangled}"`);
+				continue;
+			}
+			const rest = entry.blocks[at].text.slice(mangled.length).trim();
+			entry.blocks.splice(
+				at,
+				1,
+				{ kind: 'sub', text: fixed },
+				...(rest === '' ? [] : [{ kind: 'p', text: rest }])
+			);
+		}
+		for (const move of MOVES[entry.id] ?? []) {
+			const from = entry.blocks.findIndex(
+				(b) => b.kind === 'p' && norm(b.text).startsWith(norm(move.text))
+			);
+			const anchor = entry.blocks.findIndex((b) => b.kind === 'sub' && b.text === move.after);
+			if (from < 0 || anchor < 0 || from < anchor) {
+				warnings.push(`move not applicable in ${entry.id}: "${move.text}"`);
+				continue;
+			}
+			entry.blocks.splice(anchor + 1, 0, ...entry.blocks.splice(from, 1));
+		}
+		for (const fig of FIGURES[entry.id] ?? []) {
+			if (!fig.after) continue;
+			const at = entry.blocks.findIndex((b) => matchesAnchor(b, fig.after));
+			if (at < 0) {
+				warnings.push(`figure anchor not found in ${entry.id}: "${fig.after}"`);
+				continue;
+			}
+			entry.blocks.splice(at + 1, 0, { kind: 'figure', src: fig.src, caption: fig.caption });
+		}
+	}
+}
+
+// Hints, notes and examples read apart from rule text: the book's lead-in word makes the paragraph
+// a boxed aside in its own tone, in every entry, not only the reviewed ones.
+for (const entry of [...result, ...result.flatMap((section) => section.children)]) {
+	entry.blocks = entry.blocks.map((block) => {
+		if (block.kind !== 'p') return block;
+		const lead = block.text.match(ASIDE_PREFIX);
+		return lead ? { kind: 'aside', tone: asideTone(lead[1]), text: block.text } : block;
+	});
+}
+
 mkdirSync(fileURLToPath(new URL(`../${OUT}`, import.meta.url).href.replace(/[^/]+$/, '')), {
 	recursive: true
 });

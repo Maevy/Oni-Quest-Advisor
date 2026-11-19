@@ -40,35 +40,33 @@
 							"text": "The numbers floating over certain areas on the sample profile cards point to specific information, explained in related segments on pages 7-16."
 						},
 						{
-							"kind": "p",
-							"text": "A Companion App called Guild Hall is available on our webpage, making it easy to look up model profiles and related information. Front oF thE CArd 4.2. BACk oF thE CArd 5. 15."
+							"kind": "figure",
+							"src": "/rulebook/datacard-front.jpg",
+							"caption": "Front of the card"
+						},
+						{
+							"kind": "figure",
+							"src": "/rulebook/datacard-back.jpg",
+							"caption": "Back of the card"
+						},
+						{
+							"kind": "sub",
+							"text": "1: NAME"
 						},
 						{
 							"kind": "p",
-							"text": "7. 8. 10. 9."
+							"text": "The name of the model."
+						},
+						{
+							"kind": "sub",
+							"text": "2: CLASS"
 						},
 						{
 							"kind": "p",
-							"text": "11. 13. 14. 12."
+							"text": "Each model is assigned at least one Class, which, to an extent, defines its role on the field. (See page 63 for list of Classes.)"
 						},
 						{
-							"kind": "p",
-							"text": "7."
-						},
-						{
-							"kind": "p",
-							"text": "8."
-						},
-						{
-							"kind": "p",
-							"text": "9. 10. 12. 3.1. 3. 6. 15. 1: NAME The name of the model."
-						},
-						{
-							"kind": "p",
-							"text": "2: CLASS Each model is assigned at least one Class, which, to an extent, defines its role on the field. (See page 63 for list of Classes.)"
-						},
-						{
-							"kind": "p",
+							"kind": "sub",
 							"text": "3: ATTRIBUTES"
 						},
 						{
@@ -76,68 +74,186 @@
 							"text": "Attributes define a model’s default capabilities, also referred to as “stats”. The likelihood of a dice roll success, used to simulate various Actions performed by the model, is primarily based on the model’s attribute value."
 						},
 						{
-							"kind": "p",
-							"text": "ATTRIBUTE M EANING StA (StAMinA) Indicates the default number of Activation Points a model receives at the beginning of its every turn and how swiftly it can wield certain Items."
+							"kind": "sub",
+							"text": "STA (Stamina)"
 						},
 						{
 							"kind": "p",
-							"text": "SPD (SPeeD) Indicates the default distance that a model can cross on the field when moving, indicating up to how many inches on the field the model can move."
+							"text": "Indicates the default number of Activation Points a model receives at the beginning of its every turn and how swiftly it can wield certain Items."
+						},
+						{
+							"kind": "sub",
+							"text": "SPD (Speed)"
 						},
 						{
 							"kind": "p",
-							"text": "ArM (ArMor ) Indicates the default amount of natural or artificial protection the model has in order to cope with the received Power of a Hit."
+							"text": "Indicates the default distance that a model can cross on the field when moving, indicating up to how many inches on the field the model can move."
+						},
+						{
+							"kind": "sub",
+							"text": "ARM (Armor)"
 						},
 						{
 							"kind": "p",
-							"text": "HP (HeAltH PointS) Indicates the default health of a model, or in other words, how many Wounds it can withstand before becoming Incapacitated. oFF (oFFenSe) Indicates a model’s default capability when making a Melee Attack in its Active Role."
+							"text": "Indicates the default amount of natural or artificial protection the model has in order to cope with the received Power of a Hit."
+						},
+						{
+							"kind": "sub",
+							"text": "HP (Health Points)"
 						},
 						{
 							"kind": "p",
-							"text": "DeF (D eFenSe) Indicates a model’s default capability when making a Melee Attack in its Reactive Role."
+							"text": "Indicates the default health of a model, or in other words, how many Wounds it can withstand before becoming Incapacitated."
+						},
+						{
+							"kind": "sub",
+							"text": "OFF (Offense)"
 						},
 						{
 							"kind": "p",
-							"text": "ACC (ACCurACy ) Indicates a model’s default capability with ranged projectile Weapons used when performing Ranged Attacks."
+							"text": "Indicates a model’s default capability when making a Melee Attack in its Active Role."
+						},
+						{
+							"kind": "sub",
+							"text": "DEF (Defense)"
 						},
 						{
 							"kind": "p",
-							"text": "int (intelleCt) Indicates a model’s default mental dexterity and often its capability of casting Spells and perceiving its surroundings."
+							"text": "Indicates a model’s default capability when making a Melee Attack in its Reactive Role."
+						},
+						{
+							"kind": "sub",
+							"text": "ACC (Accuracy)"
 						},
 						{
 							"kind": "p",
-							"text": "Ag (Agility ) Indicates a model’s default physical nimbleness and kinesthetic capability used when avoiding incoming Attacks (with Dodge) and escaping certain dangers."
+							"text": "Indicates a model’s default capability with ranged projectile Weapons used when performing Ranged Attacks."
+						},
+						{
+							"kind": "sub",
+							"text": "INT (Intellect)"
 						},
 						{
 							"kind": "p",
-							"text": "t (tougHneSS) Indicates a model’s default physical strength and endurance."
+							"text": "Indicates a model’s default mental dexterity and often its capability of casting Spells and perceiving its surroundings."
+						},
+						{
+							"kind": "sub",
+							"text": "AG (Agility)"
 						},
 						{
 							"kind": "p",
-							"text": "M (M orAle) Indicates a model’s default mental fortitude. 6: LIMIT 4: SIZE Indicates the model’s volume on the field. Size value is represented by the corresponding Hitbox (size shown in mm below - images are not true to scale). The sizes of models, from the smallest to the largest, are categorized in the following order:"
+							"text": "Indicates a model’s default physical nimbleness and kinesthetic capability used when avoiding incoming Attacks (with Dodge) and escaping certain dangers."
+						},
+						{
+							"kind": "sub",
+							"text": "T (Toughness)"
 						},
 						{
 							"kind": "p",
-							"text": "Small (S) (25mmx25mm) < Medium (M) (32mmx45mm) < Large (L) (40mmx45mm) < Huge (H) (50mmx50mm) < Gigantic (G) (60mmx60mm) < Colossal (C) (80mmx80mm) < Monstrous/Epic (E) (100mmx100mm)"
+							"text": "Indicates a model’s default physical strength and endurance."
+						},
+						{
+							"kind": "sub",
+							"text": "M (Morale)"
 						},
 						{
 							"kind": "p",
-							"text": "H itbox AnD Size Every model in the game has a Hitbox of a certain Size assigned to it. As miniatures come stylized in various forms and poses, the Hitboxes are a standardized indicator used to determine the model’s height and volume on the field."
+							"text": "Indicates a model’s default mental fortitude."
 						},
 						{
-							"kind": "p",
-							"text": "The Hitbox’s volume is cylindrical, of the same width as the model’s base and the height defined by its Size. A model’s Size is important when determining where the model is. And in determining if and how it can move across narrow spaces, elevation, etc. More importantly, the Hitbox plays the biggest factor when drawing Line of Sight (See page 20)."
-						},
-						{
-							"kind": "p",
-							"text": "Hint: When in doubt, after the Movement or Action was declared, a player can substitute the selected model with a Hitbox -e.g. cutout- of the corresponding Size (displayed on the model’s profile), in order to confirm the validity of Movement, Line of Sight, possibility of an Attack, etc. 5: RECRUITMENT COST The amount of Recruitment Points (RP) a player has to spend to recruit the model when creating a Party."
+							"kind": "sub",
+							"text": "6: LIMIT"
 						},
 						{
 							"kind": "p",
 							"text": "Indicates how many models of the same profile can be recruited into a single Party."
 						},
 						{
+							"kind": "sub",
+							"text": "4: SIZE"
+						},
+						{
 							"kind": "p",
-							"text": "7: TRAITS Traits are passive abilities that are always in effect while the model is present on the field. They are explained on the back of the profile card most of the time. (See list on page 68 and online.) A Trait is applied to the model, its Actions and Movement automatically at all times."
+							"text": "Indicates the model’s volume on the field. Size value is represented by the corresponding Hitbox (size shown in mm below - images are not true to scale). The sizes of models, from the smallest to the largest, are categorized in the following order:"
+						},
+						{
+							"kind": "ladder",
+							"steps": [
+								{
+									"name": "Small",
+									"letter": "S",
+									"dimensions": "25mmx25mm"
+								},
+								{
+									"name": "Medium",
+									"letter": "M",
+									"dimensions": "32mmx45mm"
+								},
+								{
+									"name": "Large",
+									"letter": "L",
+									"dimensions": "40mmx45mm"
+								},
+								{
+									"name": "Huge",
+									"letter": "H",
+									"dimensions": "50mmx50mm"
+								},
+								{
+									"name": "Gigantic",
+									"letter": "G",
+									"dimensions": "60mmx60mm"
+								},
+								{
+									"name": "Colossal",
+									"letter": "C",
+									"dimensions": "80mmx80mm"
+								},
+								{
+									"name": "Monstrous/Epic",
+									"letter": "E",
+									"dimensions": "100mmx100mm"
+								}
+							]
+						},
+						{
+							"kind": "figure",
+							"src": "/rulebook/size-comparison.jpg",
+							"caption": "The seven model sizes as silhouettes at their base dimensions, 25mm to 100mm"
+						},
+						{
+							"kind": "sub",
+							"text": "Hitbox and Size"
+						},
+						{
+							"kind": "p",
+							"text": "Every model in the game has a Hitbox of a certain Size assigned to it. As miniatures come stylized in various forms and poses, the Hitboxes are a standardized indicator used to determine the model’s height and volume on the field."
+						},
+						{
+							"kind": "p",
+							"text": "The Hitbox’s volume is cylindrical, of the same width as the model’s base and the height defined by its Size. A model’s Size is important when determining where the model is. And in determining if and how it can move across narrow spaces, elevation, etc. More importantly, the Hitbox plays the biggest factor when drawing Line of Sight (See page 20)."
+						},
+						{
+							"kind": "aside",
+							"tone": "hint",
+							"text": "Hint: When in doubt, after the Movement or Action was declared, a player can substitute the selected model with a Hitbox -e.g. cutout- of the corresponding Size (displayed on the model’s profile), in order to confirm the validity of Movement, Line of Sight, possibility of an Attack, etc."
+						},
+						{
+							"kind": "sub",
+							"text": "5: RECRUITMENT COST"
+						},
+						{
+							"kind": "p",
+							"text": "The amount of Recruitment Points (RP) a player has to spend to recruit the model when creating a Party."
+						},
+						{
+							"kind": "sub",
+							"text": "7: TRAITS"
+						},
+						{
+							"kind": "p",
+							"text": "Traits are passive abilities that are always in effect while the model is present on the field. They are explained on the back of the profile card most of the time. (See list on page 68 and online.) A Trait is applied to the model, its Actions and Movement automatically at all times."
 						},
 						{
 							"kind": "p",
@@ -148,40 +264,55 @@
 							"text": "Sometimes an Ability, Item or Spell can have a Trait. Any Hits or Wounds caused by such an Ability, Example 1: A model that has Resourceful II can automatically benefit from the Resourceful I effect in addition to the effect granted by Resourceful II."
 						},
 						{
-							"kind": "p",
-							"text": "Example 2: A model suffers a Wound that was inflicted by a Greatsword. Greatsword Oni Clans Faction Starter 8: SKILLS Skills are optional abilities a model can use and benefit from in certain situations. They are explained on the back of the profile card most of the time. (See list on page 65 and online.) A model cannot use the same Skill more than once per Activation. Some Skills can have more than one level. The level of a Skill is represented by the roman numerals next to the name of the Skill. It automatically grants access to all lower levels of the Skill to the User – the effects of Skills with multiple levels stack. If there is no roman numeral next to the Skill, it is considered as level I. Example: A model that has Stealth II can automatically benefit from the Stealth I effect in addition to the effect granted by Stealth II. 9: COMBAT ARTS Combat Arts display a form of combat the model excels in and in which it developed a certain level of mastery. Some models have access to a variety of combat abilities organized into Combat Arts charts. (See list on page 73 and online.) Combat Arts consist of levels, where the model has access to all levels up to the model’s listed level of that Combat Art. If a model has access to several Combat Arts, it may select only one at a time. Moreover, a model can add the effect of only one of the Combat Art levels to its Attack. Example 1: A model that has Resourceful II can automatically benefit from the Resourceful I effect in addition to the effect granted by Resourceful II."
+							"kind": "aside",
+							"tone": "example",
+							"text": "Example 2: A model suffers a Wound that was inflicted by a Greatsword. Greatsword Oni Clans Faction Starter 8: SKILLS Skills are optional abilities a model can use and benefit from in certain situations. They are explained on the back of the profile card most of the time. (See list on page 65 and online.) A model cannot use the same Skill more than once per Activation. Some Skills can have more than one level. The level of a Skill is represented by the roman numerals next to the name of the Skill. It automatically grants access to all lower levels of the Skill to the User – the effects of Skills with multiple levels stack. If there is no roman numeral next to the Skill, it is considered as level I. Example: A model that has Stealth II can automatically benefit from the Stealth I effect in addition to the effect granted by Stealth II."
+						},
+						{
+							"kind": "sub",
+							"text": "9: COMBAT ARTS"
 						},
 						{
 							"kind": "p",
+							"text": "Combat Arts display a form of combat the model excels in and in which it developed a certain level of mastery. Some models have access to a variety of combat abilities organized into Combat Arts charts. (See list on page 73 and online.) Combat Arts consist of levels, where the model has access to all levels up to the model’s listed level of that Combat Art. If a model has access to several Combat Arts, it may select only one at a time. Moreover, a model can add the effect of only one of the Combat Art levels to its Attack. Example 1: A model that has Resourceful II can automatically benefit from the Resourceful I effect in addition to the effect granted by Resourceful II."
+						},
+						{
+							"kind": "aside",
+							"tone": "example",
 							"text": "Example 2: A model suffers a Wound that was inflicted by a Greatsword. Greatsword has the Bleed Trait which further causes the wounded model to enter the Bleeding State."
 						},
 						{
+							"kind": "aside",
+							"tone": "example",
+							"text": "Example 3: Fencing III - Selected level’s effect is applied to this model’s Melee Attack. I Masterful Parry: Target’s Melee Attack suffers -3 modifier. II Harsh Riposte: Target’s Melee Attack suffers -1 Strike. III Second Wind: User’s Melee Attack gains +1 Strike. IV Grapple & Thrash: User’s Melee Attack gains Knockdown. V Striking the Gaps: User’s Melee Attack gains Ignore Armor. Example 4: Fencing V - Selected level’s effect is applied to this model’s Melee Attack. I Masterful Parry: Target’s Melee Attack suffers -3 modifier. II Harsh Riposte: Target’s Melee Attack suffers -1 Strike. III Second Wind: User’s Melee Attack gains +1 Strike. IV Grapple & Thrash: User’s Melee Attack gains Knockdown. V Striking the Gaps: User’s Melee Attack gains Ignore Armor."
+						},
+						{
+							"kind": "sub",
+							"text": "10: SPELLCRAFT"
+						},
+						{
 							"kind": "p",
-							"text": "Example 3: Fencing III - Selected level’s effect is applied to this model’s Melee Attack. I Masterful Parry: Target’s Melee Attack suffers -3 modifier. II Harsh Riposte: Target’s Melee Attack suffers -1 Strike. III Second Wind: User’s Melee Attack gains +1 Strike. IV Grapple & Thrash: User’s Melee Attack gains Knockdown. V Striking the Gaps: User’s Melee Attack gains Ignore Armor. Example 4: Fencing V - Selected level’s effect is applied to this model’s Melee Attack. I Masterful Parry: Target’s Melee Attack suffers -3 modifier. II Harsh Riposte: Target’s Melee Attack suffers -1 Strike. III Second Wind: User’s Melee Attack gains +1 Strike. IV Grapple & Thrash: User’s Melee Attack gains Knockdown. V Striking the Gaps: User’s Melee Attack gains Ignore Armor. 10: SPELLCRAFT Some models have access to a variety of individual Spells, or Spells organized into Spellcraft charts. (See Spellbook document online.) Similarly to Combat Art charts, Spellcrafts consist of levels, where the model has access to all levels up to the model’s listed level of that Spellcraft. However, it can only cast Spells of the same Element as it has access to (see Spells & Magic, page 30). Example: A model has the Art of Sorcery III listed in the Spellcraft section and Affinity (Fire) under its Traits. Therefore, it can cast Spells of level III or lower from the Art of Sorcery chart, but only those of the Fire Element. 11: SPECIAL Some models have unique abilities displayed in this section. Front oF thE CArd"
+							"text": "Some models have access to a variety of individual Spells, or Spells organized into Spellcraft charts. (See Spellbook document online.) Similarly to Combat Art charts, Spellcrafts consist of levels, where the model has access to all levels up to the model’s listed level of that Spellcraft. However, it can only cast Spells of the same Element as it has access to (see Spells & Magic, page 30). Example: A model has the Art of Sorcery III listed in the Spellcraft section and Affinity (Fire) under its Traits. Therefore, it can cast Spells of level III or lower from the Art of Sorcery chart, but only those of the Fire Element."
+						},
+						{
+							"kind": "sub",
+							"text": "11: SPECIAL"
+						},
+						{
+							"kind": "p",
+							"text": "Some models have unique abilities displayed in this section. Front oF thE CArd"
 						},
 						{
 							"kind": "p",
 							"text": "BACk oF thE CArd 5. 15."
 						},
 						{
-							"kind": "p",
-							"text": "7. 8. 10. 9. 11."
+							"kind": "sub",
+							"text": "12: STRATAGEMS"
 						},
 						{
 							"kind": "p",
-							"text": "14."
-						},
-						{
-							"kind": "p",
-							"text": "12."
-						},
-						{
-							"kind": "p",
-							"text": "7."
-						},
-						{
-							"kind": "p",
-							"text": "8. 9. 10. 12. 12: STRATAGEMS Stratagems are Abilities only the Leader of a Party (see page 34) may use during their Strategic Phase. If the Leader becomes Incapacitated or Dead (States), that Party can no longer use Stratagems. During their Strategic Phase, a player may select 1 Stratagem and apply its effect. If the player does not specify what Stratagem the Leader is using, the default is the one listed highest in the Leader’s Stratagem chart."
+							"text": "Stratagems are Abilities only the Leader of a Party (see page 34) may use during their Strategic Phase. If the Leader becomes Incapacitated or Dead (States), that Party can no longer use Stratagems. During their Strategic Phase, a player may select 1 Stratagem and apply its effect. If the player does not specify what Stratagem the Leader is using, the default is the one listed highest in the Leader’s Stratagem chart."
 						},
 						{
 							"kind": "p",
@@ -197,7 +328,15 @@
 						},
 						{
 							"kind": "p",
-							"text": "Reaction). 13: INVENTORY (X) It represents the available space a model has for carrying Items. The value X represents the total weight or number of Items a model can carry on itself."
+							"text": "Reaction)."
+						},
+						{
+							"kind": "sub",
+							"text": "13: INVENTORY"
+						},
+						{
+							"kind": "p",
+							"text": "(X) It represents the available space a model has for carrying Items. The value X represents the total weight or number of Items a model can carry on itself."
 						},
 						{
 							"kind": "p",
@@ -208,12 +347,25 @@
 							"text": "When a model activates (see Activation Step, page 39), it may drop any number of Items, except its default Items. If the Items are dropped, they are represented by a Cache/Loot token and are placed in Base Contact with the model that dropped them. A model may pick up the Items by Interacting with the Catche/Loot token."
 						},
 						{
-							"kind": "p",
+							"kind": "aside",
+							"tone": "note",
 							"text": "Note: unless somehow removed, the Items that are already in the model’s Inventory have to be included when calculating the total Weight and Quantity."
 						},
 						{
 							"kind": "p",
-							"text": "QTY (Quantity): indicates the amount of an Item a model has in its Inventory. WGT (Weight): indicates the heaviness of a single Item in the model’s Inventory (or how cumbersome it is to carry around). Note that Weight is multiplied with Quantity when checking the total Weight of Items in the model’s Inventory, unless the Weight of an Item is 0. (Then only Quantity counts towards Total Weight). 14: ITEMS Items grant models various abilities."
+							"text": "QTY (Quantity): indicates the amount of an Item a model has in its Inventory."
+						},
+						{
+							"kind": "p",
+							"text": "WGT (Weight): indicates the heaviness of a single Item in the model’s Inventory (or how cumbersome it is to carry around). Note that Weight is multiplied with Quantity when checking the total Weight of Items in the model’s Inventory, unless the Weight of an Item is 0. (Then only Quantity counts towards Total Weight)."
+						},
+						{
+							"kind": "sub",
+							"text": "14: ITEMS"
+						},
+						{
+							"kind": "p",
+							"text": "Items grant models various abilities."
 						},
 						{
 							"kind": "p",
@@ -240,15 +392,18 @@
 							"text": "After use, no matter if the Action was successful or not, the Consumable Item must be discarded from the model’s Inventory. A model may use only one Consumable of the same name at a time. You do not need to unequip other"
 						},
 						{
-							"kind": "p",
+							"kind": "aside",
+							"tone": "note",
 							"text": "Note: Some Items have Traits listed under their effects. Depending on a particular Trait, some might dictate the Item’s usage, while others affect targets when the Item is used."
 						},
 						{
-							"kind": "p",
+							"kind": "aside",
+							"tone": "note",
 							"text": "Note: Unless an Item has the Two-Handed Trait, it is used in one hand."
 						},
 						{
-							"kind": "p",
+							"kind": "aside",
+							"tone": "note",
 							"text": "Note: If a model has a Two-Handed Weapon listed highest in the model’s Inventory, while the Shield is listed second, the model will have the Two-Handed Weapon equipped and thus Shield Example: The Throwing Trait on an Item means that such an Item can be used to perform a Ranged Attack, while the Bleed Trait forces a wounded target into the Bleeding State, etc. EXAMPLES OF ITEMS AND THEIR PROFILES NAME EFFECT PW RCH STK TYPE QTY WGT The Sword is a Weapon which can be used to perform Melee Attacks. It has no particular effect, with Power equal to the wearer’s Toughness, capable of hitting targets up to 1’’ away, and has an amount of Strikes equal to the wearer’s Stamina. In this case, Quantity and Weight imposed on the wearer’s Inventory is 1. (More on Melee Attacks on page 52.) WEAPON CATEGORIES"
 						},
 						{
@@ -296,7 +451,7 @@
 							"text": "Grapeshot Targetless. 12"
 						},
 						{
-							"kind": "p",
+							"kind": "sub",
 							"text": "15: AFFILIATION"
 						},
 						{
@@ -355,7 +510,8 @@
 							"text": "To perform a Damage roll, roll a number of dice equal to the number of Hits. For each die result that is equal to or lower than the Power (PW) of the used Weapon minus the target’s Armor (ARM) value, the target suffers one Wound. Example: A Damage roll performed using the target model's Armor attribute with the received Hit’s Power =12. The example rolls with green check marks are successful Damage rolls that cause Wounds. _ After the dice are rolled, the player may reroll a selected number of dice (depending on the ability), completely negating their previous"
 						},
 						{
-							"kind": "p",
+							"kind": "aside",
+							"tone": "note",
 							"text": "Note: Reroll is granted by certain abilities. OFF 14 DEF 10 ACC 8 INT 10 AG 10 T 13 M 17 -3OFF 14"
 						}
 					]
@@ -382,7 +538,8 @@
 							"text": "When a halving or doubling modifier would be applied, the player first subtracts or adds other modifiers (if there are any) and then halves or doubles the modified attribute, rounding it up."
 						},
 						{
-							"kind": "p",
+							"kind": "aside",
+							"tone": "note",
 							"text": "Note: If an attribute is halved or doubled multiple times, the player rounds up after each instance of halving or doubling. If a roll would be both halved and doubled, the two modifiers cancel each other out. Example: A model performs an Attack roll using the Offence attribute, but suffers a -3 Attack modifier:"
 						}
 					]
@@ -429,7 +586,8 @@
 							"text": "StAnDArD MoDe Pre-measuring is limited. The player may pre-measure distances only within the Awareness of their models and the activated model’s Movement distance."
 						},
 						{
-							"kind": "p",
+							"kind": "aside",
+							"tone": "note",
 							"text": "Note: When a model is moving, the player is not allowed to pre-measure distances other than the Movement distance. They can measure other distances before the model’s Movement and after their model has completed the Movement. A player may not pre-measure the AoE effects by placing a template."
 						},
 						{
@@ -539,7 +697,8 @@
 							"text": "Line of Sight can be obscured by other models or scenery, including allied models."
 						},
 						{
-							"kind": "p",
+							"kind": "aside",
+							"tone": "hint",
 							"text": "Hint: When in doubt, players may substitute the models in question with their corresponding Hitboxes in the form of appropriate cut-outs or similar."
 						},
 						{
@@ -547,11 +706,13 @@
 							"text": "While moving, a model has 360° Line of Sight. Line of Sight may be checked at any time, and a model always has Line of Sight to itself."
 						},
 						{
-							"kind": "p",
+							"kind": "aside",
+							"tone": "note",
 							"text": "Note: Line of Sight is frequently abbreviated to LoS/LOS. Figure 3: The orange area represents LoS of the model. LoS is obscured by other models at least partially within the area is considered"
 						},
 						{
-							"kind": "p",
+							"kind": "aside",
+							"tone": "note",
 							"text": "Note: In competitive play, it is recommended"
 						}
 					]
@@ -677,7 +838,8 @@
 							"text": "Ranged Weapons are special in this regard, as their Reach value displays a single or multiple intervals (see Example 1). These intervals indicate the distances at which that ranged weapon has a certain modifier applied to the user’s Accuracy attribute. If the Reach distance of such Weapons would be modified, every interval becomes modified (See Example 2) ."
 						},
 						{
-							"kind": "p",
+							"kind": "aside",
+							"tone": "note",
 							"text": "Note: A model can hit targets at different elevations, provided it has sufficient Reach."
 						}
 					]
@@ -696,11 +858,13 @@
 							"text": "In the Active Role, the caster of a Spell can target models within the Casting Aura, even if it has no Line of Sight towards them. In such cases, the caster’s casting attribute suffers a halving modifier. Targets of an Attack with this Reach cannot benefit from Cover."
 						},
 						{
-							"kind": "p",
+							"kind": "aside",
+							"tone": "example",
 							"text": "Example 1: 0-20’’: 0; 21-40’’: -3. The first interval indicates that the user’s Accuracy is unmodified when targeting within 20 inches. The second interval applies a −3 modifier to Accuracy when the target is between 21 and 40 inches away. If the target is beyond 40 inches, the Attack fails automatically."
 						},
 						{
-							"kind": "p",
+							"kind": "aside",
+							"tone": "example",
 							"text": "Example 2: A model using a Short Bow (Reach 0–20”: 0; 21–40”: −6) uses an ability that extends its Weapon’s Reach by 2 inches on each interval. The modified Reach of the Short Bow becomes: 0–22”: 0; 23–42”: −6. the model."
 						},
 						{
@@ -735,7 +899,8 @@
 							"text": "If a model targeted by an Attack with a template declares an Attack (as its Action or Reaction) and wins the Confrontation, the Attack with the template is fully nullified, and the template is not placed."
 						},
 						{
-							"kind": "p",
+							"kind": "aside",
+							"tone": "note",
 							"text": "Note: The caster or user of the template does not suffer its own Attack. TEMPLATE KINDS & PLACEMENT"
 						},
 						{
@@ -806,11 +971,13 @@
 							"text": "In the Active Role, when performing an Attack, if the Active model has a Strike value greater than 1, it may Attack a number of different targets up to its Strike value. (See example 1 below.)"
 						},
 						{
-							"kind": "p",
+							"kind": "aside",
+							"tone": "hint",
 							"text": "Hint: Be mindful that certain Abilities, such as Traits, Skills, Class Abilities, Combat Arts, etc., can modify a model’s Strike value. Having a higher Strike value is often advantageous in combat."
 						},
 						{
-							"kind": "p",
+							"kind": "aside",
+							"tone": "note",
 							"text": "Note: A player may choose to roll less dice than the number displayed in the Strike value. Example 1: Distributing a Strike Value Greater Than 1 Among Two Enemy Models. Model A activates and moves toward enemy Models B and C. Model B reacts with an Attack, while Model C reacts with a Dodge. Model A declares an Attack, and its Strike value is 2. Therefore, it may strike one of the enemy models twice or strike each of the two enemy models once. Model A decides to target both enemies, distributing 1 Strike to Model B and 1 Strike to Model C."
 						},
 						{
@@ -846,11 +1013,13 @@
 							"text": "When both (or more) players declare Attack and score a Critical Hit, both (or all) models suffer the Hit, applying all additional effects."
 						},
 						{
-							"kind": "p",
+							"kind": "aside",
+							"tone": "hint",
 							"text": "Hint: If you own the official Eldfall Chronicles dice, you will notice that number 1 is marked with the iconic ember fox logo."
 						},
 						{
-							"kind": "p",
+							"kind": "aside",
+							"tone": "note",
 							"text": "Note: Some Items, Spells, etc. have effects that are triggered with a scored Critical Hit. Some Skills can increase or decrease the likelihood of a Critical Hit. the parameters of success, they are considered"
 						}
 					]
@@ -885,7 +1054,8 @@
 							"text": "Confrontation rolls are considered successful if each roll’s result is equal or lower than the model’s used modified attribute and higher than the enemy model’s successful rolls. Each successful Confrontation roll negates all enemy model rolls with equal or lower results."
 						},
 						{
-							"kind": "p",
+							"kind": "aside",
+							"tone": "note",
 							"text": "Note: ven if a model’s Attack rolls are within"
 						},
 						{
@@ -920,7 +1090,8 @@
 							"text": "When a model hits another model, it must perform a Damage roll for every Hit it dealt to that model in order to damage and wound it. In the occasion of a successful Damage roll, the hit model suffers a Wound for every successful Damage roll. It loses 1 HP for every suffered Wound. A model cannot suffer more Wounds than it has HP."
 						},
 						{
-							"kind": "p",
+							"kind": "aside",
+							"tone": "note",
 							"text": "Note: Unless specified otherwise, the hit model suffers a number of Wounds equal to the amount of Hits not prevented. However, some abilities may modify the number of Wounds a model suffers when receiving damage. not used). A model whose HP value is reduced to 0 becomes Incapacitated (State). The model enters the Incapacitated State at the end of the Activation Sequence (later explained from page 39). If an Incapacitated model suffers another Wound, it becomes Dead (State) instead."
 						},
 						{
@@ -940,7 +1111,8 @@
 							"text": "If a model falls for a distance that is greater than its halved Speed value (measured vertically from the point of falling to the point of landing), it must perform an Agility roll for each interval of the fall equal to the model’s halved Speed value. The model suffers a Wound for every failed Agility roll. Example: If a model that has a Speed of 6 falls, it must perform an Agility roll for every 3 inches of its fall from the point of falling to the surface it falls onto. If it, for example, falls 5’’, it only has to roll once, but if it fell for an extra 1’’, it would have to roll twice. Note: This cannot be applied to the casting of"
 						},
 						{
-							"kind": "p",
+							"kind": "aside",
+							"tone": "note",
 							"text": "Note: Spell Attacks are affected by effects that interact with either the Melee or Ranged Trait."
 						}
 					]
@@ -1079,7 +1251,8 @@
 							"text": "During the Strategic Phase, a caster can voluntarily dismiss one of its summoned creatures. When done so, the summoned creature is instantly removed from the field."
 						},
 						{
-							"kind": "p",
+							"kind": "aside",
+							"tone": "hint",
 							"text": "Hint: Keep an eye out for abilities etc. that would reduce the Summoning Limit on"
 						},
 						{
@@ -1140,7 +1313,8 @@
 							"text": "The Game Size defines the amount of Recruitment Points each player has for assembling and outfitting their Party. Players must determine the point size of the game before they start playing. Select how many Recruitment Points each player will have at their disposal for the creation of their Parties. Each model that a player may enlist into the Party has its own Recruitment Cost. This indicates the amount of Recruitment Points a player needs to spend for enlisting the model into their party."
 						},
 						{
-							"kind": "p",
+							"kind": "aside",
+							"tone": "hint",
 							"text": "Hint: The recommended Game Size for starting players is 60 pts (this normally allows recruiting 3 models with some spare pts for Upgrades per player), while we encourage players to try out larger games as well (60-90 pts or more)."
 						}
 					]
@@ -1194,7 +1368,8 @@
 							"text": "the party. As long as the Leader is not Incapacitated or Dead, the player controlling it may use Stratagems during their Strategic Phase (see Game Sequence on page 37)."
 						},
 						{
-							"kind": "p",
+							"kind": "aside",
+							"tone": "hint",
 							"text": "Hint: Because only the Leader may use Stratagems, choosing a model with Stratagems on its profile is beneficial."
 						}
 					]
@@ -1228,11 +1403,13 @@
 							"text": "After you and the other players finish setting up the Quest, Game Size, and create your parties, you can begin setting up the playing field. The table, or rather, the field may be set up according to the players’ preferences. Any (wargaming) terrain can be used."
 						},
 						{
-							"kind": "p",
+							"kind": "aside",
+							"tone": "hint",
 							"text": "Hint: For standard play, we recommend using 3D scenery (obstacles of different heights) and a field size of 36 × 36 inches. We recommend this size because it provides the best balance between ranged and melee combat when playing with a party of 3 to 5 models."
 						},
 						{
-							"kind": "p",
+							"kind": "aside",
+							"tone": "note",
 							"text": "Note: Different field setups affect gameplay in different ways. The game can be played on other field sizes; however, gameplay and tactics may change depending on the size you choose."
 						},
 						{
@@ -1400,7 +1577,8 @@
 							"text": "iii) tHe tACtiCAl PHASe: The Tactical Phase consists of multiple ACtivAtion SequenCeS. During this Phase, the Active Player may activate each of their models by spending their available Activation Points in the Activation Step. Likewise, the Reactive Player may spend Activation Points to react with their own models during the Reaction Step of each Activation Sequence. A model with no Activation Points cannot be chosen to activate or react. The Tactical Phase ends when the Active Player no longer has any eligible models left to activate or decides they do not wish to activate any more models."
 						},
 						{
-							"kind": "p",
+							"kind": "aside",
+							"tone": "note",
 							"text": "Note: You do not have to activate every model, and you may activate them in any order or use any number of their available Activation Points. A model’s Activation Points do not have to be spent in succession— you may activate a different model before spending all of the Activation Points available to the first model during the same turn."
 						},
 						{
@@ -1456,7 +1634,8 @@
 							"text": "The Active Player activates a model by spending one of its available Activation Points (represented by the token on the right)."
 						},
 						{
-							"kind": "p",
+							"kind": "aside",
+							"tone": "note",
 							"text": "Note: An activated model suffers any relevant effects it might be affected by when the model activates."
 						}
 					]
@@ -1824,7 +2003,8 @@
 							"text": "If a model delivers a Hit that could deal damage to an allied model, that allied model must perform a Morale roll. If the roll results in a failure, that allied model becomes Panicked (State) until its next Strategic Phase. EFFECT Example 1: A model declares an Attack, that can cause Wounds and has an Area of Effect (AoE). Incidentally, one of its allied models gets caught in the AoE and suffers a Hit from the Attack. To avoid becoming Panicked, that allied model must perform a successful Morale roll."
 						},
 						{
-							"kind": "p",
+							"kind": "aside",
+							"tone": "example",
 							"text": "Example 2: A model declares a Ranged Attack targeting an enemy model in Base Contact with an allied model. On rolls of 17, 18, 19, 20 the ally is Hit. To avoid becoming Panicked, that allied model must perform a successful Morale roll."
 						}
 					]
@@ -1885,7 +2065,8 @@
 					"text": "WALK"
 				},
 				{
-					"kind": "p",
+					"kind": "aside",
+					"tone": "note",
 					"text": "Note: If a model declares a Special Movement, it may only declare “Nothing” during its Action Step!"
 				}
 			],
@@ -2103,7 +2284,8 @@
 							"text": "engAgeD (StAte)LIST OF ACTIONS During the Movement Step (when in the Active Role), an Engaged activated model may only declare Idle or Walk as its Movement. However, if it declares Walk, it can only move directly towards the enemy model that is causing the Engaged State."
 						},
 						{
-							"kind": "p",
+							"kind": "aside",
+							"tone": "note",
 							"text": "Note: If a model is Engaged by more than one model, it must choose one of the enemy models causing the Engaged State, when declaring the Walk Action, and move directly towards that enemy model."
 						},
 						{
@@ -2155,7 +2337,8 @@
 							"text": "ligHt is when the object is smaller or thinner than the model’s size. It causes -2 modifier to the Attacker’s Ranged Attack."
 						},
 						{
-							"kind": "p",
+							"kind": "aside",
+							"tone": "note",
 							"text": "Note: When in doubt, we suggest that you beforehand decide whether a scenery piece is heavy or light cover."
 						},
 						{
@@ -2346,11 +2529,13 @@
 							"text": "If the duel ends with a draw, the quest ends and both sides receive 3 Victory Points, not exceeding the maximum amount of Victory Points available in the Quest (calculate point sum in “Rewards”, which are defined in each Quest)."
 						},
 						{
-							"kind": "p",
+							"kind": "aside",
+							"tone": "note",
 							"text": "Note: The winner of the game is the player that amassed the most Victory Points, including those amassed during the play- through to the point of the Duel."
 						},
 						{
-							"kind": "p",
+							"kind": "aside",
+							"tone": "hint",
 							"text": "Hint: Stratagems can be used during a duel."
 						},
 						{
@@ -2374,7 +2559,8 @@
 							"text": "By passing a halved Intellect roll, the Hidden State of all enemy models or Items within this model’s Awareness is canceled. (When playing with more players, the models and Items are revealed to other players as well.)"
 						},
 						{
-							"kind": "p",
+							"kind": "aside",
+							"tone": "note",
 							"text": "Note: Some abilities allow a model to be deployed in the Hidden State, which prevents the other player from seeing them on the field."
 						}
 					]
@@ -2487,7 +2673,8 @@
 					"text": "An Incapacitated model cannot receive Activation Points and cannot perform Activations nor Reactions."
 				},
 				{
-					"kind": "p",
+					"kind": "aside",
+					"tone": "note",
 					"text": "Note: If it had remaining Activation Points at the time when it became Incapacitated, it keeps them until the End Phase of that turn."
 				},
 				{
@@ -3554,14 +3741,6 @@
 			"number": "17",
 			"title": "UPGRADES",
 			"blocks": [
-				{
-					"kind": "p",
-					"text": "1."
-				},
-				{
-					"kind": "p",
-					"text": "4. 5."
-				},
 				{
 					"kind": "p",
 					"text": "2. 1. NAME 2. MAIN TEXT 3. AFFILIATION 4. LIMIT PER PARTY 5. COST 6. QUEST-SPECIFIC SYMBOL"

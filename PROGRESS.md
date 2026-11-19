@@ -48,6 +48,63 @@ persisted online shape needs the same conversation.
 
 ## What's next
 
+**Unreleased: the sample-card key is subtitles, not prose.** 1.2's numbered key — the list that
+explains the data cards' dots — arrived as run-on paragraphs (`1: NAME The name of the model.`), so
+a reviewed pass in `importRulebook.mjs` promotes each `n: TITLE` to a new `sub` block with its
+sentence beneath, and 3's attribute table becomes one `sub` + `p` per row: header dropped, rows
+glued into one paragraph split at a sentence end, and every shortcut/expansion normalised out of the
+small-caps mangle — `StA (StAMinA)` → `STA (Stamina)`, `D eFenSe` → `DEF (Defense)`, shortcut caps
+and expansion Title Case, exactly as directed. Three column-order faults needed reviewed tables of
+their own: a key can start mid-paragraph (`…etc. 5: RECRUITMENT COST The amount…`), two keys can sit
+glued together (`6: LIMIT 4: SIZE Indicates…`), and 6's sentence lands two paragraphs below its key,
+which a `MOVES` table puts back. `sub` carries **no case transform**, unlike `h`, because its casing
+is content; the renderer gives it the entry heading's sky number and 15/16 px semibold. The size
+chain became a `ladder` block of its own — one row per size with a sky letter chip, the dimensions
+aligned at the end and the chain's own `<` between rows, because seven sizes in one sentence read as
+noise — and the inbox's `sizecomparison.jpg` sits directly below it through a new `after` anchor on
+its `FIGURES` row (an exact subtitle, the literal `size-ladder`, or a prose prefix), so a figure can
+now land anywhere reviewed, not only where a passage was cut. The mangled run-in heading below the
+picture is corrected through a reviewed `RUN_IN_HEADINGS` table and promoted to a subtitle
+(`H itbox AnD Size` → `Hitbox and Size`), its sentence standing alone beneath. **Hints, notes and
+examples are now boxed asides in every entry** — a paragraph whose lead-in word is `Hint`, `Note` or
+`Example` becomes an `aside` block drawn in a dashed border of its tone, orange / greenish / grey in
+the book's order of importance, the lead-in word kept as a coloured label of the same sentence; 40
+of them in v1.6 (25 notes, 9 hints, 6 examples). Guarded by `rulebook.spec.ts` grown to
+8 tests (the eleven attribute subtitles in order and casing, each followed by its sentence, 6: LIMIT
+re-joined, the ladder's seven steps with the picture below, the corrected run-in heading, the aside
+tones with no paragraph keeping a lead-in) and twelve new assertions in `rulebook-draft.mjs`
+(56 total, the box hues read back through a canvas pixel because Tailwind 4 computes oklab);
+934 tests pass. **What 1.2 still carries, for the next directives:** the `11: SPECIAL`
+and `12: STRATAGEMS` paragraphs still end in glued caption/callout chrome (`Front oF thE CArd`,
+`3.1. 4.2. 3. 13.`), 13's first paragraph starts with a stranded `(X)`, 14's inventory table is a
+run-on row with its column labels (`WeAPonS`, `SHielDS`, …) as orphan paragraphs, 15's text is
+column fragments, and a stray `REROLL` heading with `roll result.` leaks in at the entry's end.
+
+**Unreleased: the rulebook carries its first figures, and 1.2 lost its diagram chrome.** The book's
+diagrams arrive as page screenshots in an inbox outside the repo (`d:\eldfallunits\rulebook\`), and
+`scripts/importRulebookImages.mjs <inbox>` writes them to `static/rulebook/` — kebab-cased through a
+reviewed `RENAMES` table because `static/` ships to a case-sensitive filesystem, copied
+byte-identical under the ceilings (1600 px edge, 400 KB) and downscaled in headless Edge above them,
+this machine having no image encoder outside a browser canvas. `importRulebook.mjs` gained two
+reviewed tables beside the TOC: `FIGURES` places `{ src, caption }` per entry, and
+`DROPPED_PASSAGES` cuts prose the app does not carry — 1.2's Guild-Hall advertisement paragraph,
+whose place the two data-card screenshots take, so the numbered key that explains the cards' dots
+keeps sitting beside them. The caption is alt text: the book's captions are baked into the picture.
+With the passage went the diagram chrome the text layer emits — bare callout runs (`7. 8. 10. 9.`)
+are now dropped in **every** entry, and in an entry that carries figures a glued leading run of two
+or more callouts is stripped from the prose (two, so `1. Something` in prose survives). The
+thumbnail sits at the measure inside a `cursor-zoom-in` button; tapping it glides the picture out of
+the thumbnail to the largest size the viewport allows **without upscaling past its own pixels**, a
+click on the picture does nothing, and a click outside or Escape glides it back into the
+thumbnail's space — re-measured at close, because the pane may have scrolled — with reduced motion
+standing the glide down to a swap. The overlay is the house dialog pattern at the screen root
+(button backdrop, handler-less `role="dialog"` layer, picture taking pointer events), because every
+panel below it is backdrop-filtered. Guarded by a new `lib/data/rulebook.spec.ts` (no bare callout
+paragraph anywhere, no glued run in a figure entry, 1.2's two figures in order with their files
+present under `static/`) and a 34-assertion Edge harness
+(`~/.qwen/tmp/oni-verify/rulebook-figures.mjs`) that samples the close mid-flight to prove the glide
+is a glide; 930 tests pass.
+
 **Unreleased: the article panel hugs its column, and the reading surface is one fixed size.** A day
 after the measure landed, the empty frosted glass beside the 550 px column read worse than the cave
 beside the panel, so from `lg` up both panes are fixed widths — the 20 rem rail and a 36.5 rem

@@ -205,9 +205,13 @@ states of the slide**: below `lg` it centres in its pane rather than stretching 
 the index slides away, because hiding the index must not rescale the reading surface; under `sm` a
 36.5 rem panel cannot fit a phone, and there it adjusts to the pane as it always has. Inside the
 panel the prose caps itself at 68 characters (`sm:max-w-[68ch]`, 15 px/28 px against the phone's
-14 px) — full-bleed, a paragraph ran 285 characters on one unbroken line. The cap sits on each block
+14 px) — full-bleed, a paragraph ran 285 characters on one unbroken line. Hints, notes and examples
+render as dashed boxes in three tones — orange, greenish, grey — so they read apart from rule text.
+The cap sits on each block
 because it is what defines the column the panel's width is derived from; illustrated entries draw
-their figures inline at that measure (the contract lives in
+their figures inline at that measure, and a figure is a tap target — it enlarges to the largest
+readable size the viewport allows without upscaling past its own pixels, and a click outside or
+Escape glides it back into its space (the contract lives in
 [07-rulebook-content.md](../technical-spec/07-rulebook-content.md)).
 
 ## Screen 2 — Season Select (`season-select`)

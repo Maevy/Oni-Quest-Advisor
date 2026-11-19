@@ -33,8 +33,15 @@ re-extracted, and so the pipeline's output can be diffed against something known
 
 `domain/rulebook.ts` is the single source of truth:
 
-- `RulebookBlock` — `{ kind: 'p' | 'h', text }`: a paragraph of rule text, or a heading that sits
-  inside its parent entry's body (the book's third TOC level).
+- `RulebookBlock` — `{ kind: 'p' | 'h' | 'sub', text }`: a paragraph of rule text, a heading that
+  sits inside its parent entry's body (the book's third TOC level), or a **subtitle** the importer
+  promotes out of run-on prose — the numbered key of a sample card (`1: NAME`) and the attribute
+  names under it (`STA (Stamina)`). Unlike `h`, a `sub` carries no case transform: its casing is
+  content, because the shortcut must stay caps while the expansion stays Title Case. Two structured
+  kinds join them: `{ kind: 'ladder', steps: [{ name, letter, dimensions }] }` — the book's one-line
+  size chain as one row per size — `{ kind: 'aside', tone: 'hint' | 'note' | 'example', text }` — a
+  Hint/Note/Example paragraph, boxed in a dashed border of its tone with the lead-in word as a
+  coloured label — and `{ kind: 'figure', src, caption }` (below).
 - `RulebookEntry` — `id`, `number`, `title`, `blocks`, optional `children`. Sections carry their
   subtopics; subtopics carry none and the JSON omits the key.
 - `RulebookSection` — an entry whose `children` are present.
@@ -87,13 +94,61 @@ against the phone's 48 characters per line. The fix is three decisions, all in `
   so the measure is an arbitrary value. The cap is per block because it is what defines the column
   the panel's fixed width is derived from; the two must stay in step.
 
-**Figures are inline, at the measure.** When the illustrated edition lands, the importer writes a
-`figure` block kind — `{ kind: 'figure', src, caption }`, reviewed per figure the way the TOC table
-is — and the renderer draws it capped at the measure like a paragraph. A margin-float variant was
-designed and dropped on 2026-11-19 with the hugging panel: there is no pane width left beside the
-text for a float to live in, and a figure that widens its panel would make the panel's width
-per-entry. Tables, once reconstructed from the dump's per-cell geometry, need the opposite
-treatment: wider than the measure, inside an `overflow-x-auto` wrapper within the panel.
+**Figures are screenshots of the book's own diagrams, inline at the measure, and they enlarge.**
+They arrive in an inbox of page screenshots outside the repo (`d:\eldfallunits\rulebook\` on the
+maintainer's machine) and `scripts/importRulebookImages.mjs <inbox>` writes them to
+`static/rulebook/`: kebab-cased through a reviewed `RENAMES` table — the served names are decided
+there because `static/` ships to a case-sensitive filesystem while the inbox's casing is arbitrary —
+copied byte-identical under the ceilings (1600 px longest edge, 400 KB) and downscaled or
+re-encoded in headless Edge above them, this machine having no image encoder outside a browser
+canvas. The importer's reviewed `FIGURES` table places them: entry id → ordered `{ src, caption }`,
+inserted where a `DROPPED_PASSAGES` cut left (1.2's advertisement paragraph and the captions glued
+onto it), so a numbered key keeps sitting beside the picture its dots belong to. The caption is
+**alt text**, not a visible one: the book's captions are baked into the picture. The renderer draws
+a figure capped at the measure like a paragraph — a margin-float variant was designed and dropped
+on 2026-11-19 with the hugging panel — inside a `cursor-zoom-in` button that opens the lightbox:
+the picture glides out of its thumbnail to the largest size the viewport allows **without upscaling
+past its own pixels**, because a blurred enlarge reads worse than a small crisp one; a click on the
+picture does nothing, a click outside or Escape glides it back into the thumbnail's space —
+re-measured at close, because the pane may have scrolled while it was up — and reduced motion
+stands the glide down to a swap. The overlay is the house dialog pattern at the screen root: a
+button backdrop, a handler-less `role="dialog"` layer, and the picture taking pointer events so
+only a click outside closes.
+
+**Diagram callout numbers are chrome, and are repaired away.** The sample cards' numbered dots
+arrive as lines of their own (`7. 8. 10. 9.`) or glued onto the start of the next real line. Bare
+runs are dropped in every entry; in an entry that carries figures, a glued leading run of two or
+more callouts is stripped from the prose — two, so a prose list item like `1. Something` is never
+mistaken for chrome.
+
+**The sample-card key is a list of subtitles, not prose (2026-11-19, 1.2 first).** In a reviewed
+entry, `n: TITLE sentence` becomes a `sub` plus its `p`; a key may start mid-paragraph where the
+column order glued it onto the previous sentence (`…etc. 5: RECRUITMENT COST The amount…`), and two
+keys can sit glued together (`6: LIMIT 4: SIZE Indicates…`), so the split fires after a sentence end
+or after a caps title word. 3's attribute table becomes one `sub` + `p` per row: the header
+(`ATTRIBUTE M EANING`) is dropped, rows glued into one paragraph are split at a sentence end
+followed by a shortcut, and each row's shortcut and expansion are normalised out of the small-caps
+mangle — shortcut to caps, expansion to Title Case with the dump's stray inner spaces merged
+(`D eFenSe` → `Defense`). The row gate is a reviewed attribute set, so a prose parenthesis like
+`Small (S)` is never read as a row. Where the column order stranded a description away from its key
+— 6: LIMIT's sentence lands two paragraphs below it — a reviewed `MOVES` table puts it back. The
+size chain (`Small (S) (25mmx25mm) < Medium (M) …`) becomes a `ladder` block when every part of the
+`<`-separated line parses, and renders as one row per size with the chain's own `<` between them;
+a figure whose `FIGURES` row carries an `after` anchor — an exact subtitle, the literal
+`size-ladder`, or a prose prefix — is inserted after that block rather than at a cut passage, which
+is how the size-comparison picture came to sit below the ladder. Run-in headings the dump mangled
+are corrected through a reviewed `RUN_IN_HEADINGS` table and promoted to subtitles —
+`H itbox AnD Size` → `Hitbox and Size` — so the sentence glued onto them stands alone.
+
+**Hints, notes and examples are boxed asides, in every entry.** A paragraph whose lead-in word is
+`Hint`, `Note` or `Example` (with its number) becomes an `aside` block of that tone; the renderer
+draws a dashed border in the book's order of importance — orange for an example, greenish for a
+hint, grey for a note, the least important — with the lead-in word as a coloured label of the same
+sentence, so nothing is added to or removed from the book's text. 40 of them in Core Rules v1.6:
+25 notes, 9 hints, 6 examples.
+
+Tables, once reconstructed from the dump's per-cell geometry, need the opposite treatment: wider
+than the measure, inside an `overflow-x-auto` wrapper within the panel.
 
 Two CSS facts the verification harnesses depend on: Tailwind 4 implements `translate-*` through the
 CSS `translate` property, so a harness must measure pane rects (or `computedStyle.translate`) and
