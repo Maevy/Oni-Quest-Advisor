@@ -157,6 +157,7 @@ function row(entryId: string, name: string): ArmyRosterRow {
 		effectiveStats: STATS,
 		effectiveSize: 'medium',
 		upgradedUnit: unit(entryId, name),
+		effectiveUnit: unit(entryId, name),
 		upgrades: [],
 		itemOverrides: {}
 	};

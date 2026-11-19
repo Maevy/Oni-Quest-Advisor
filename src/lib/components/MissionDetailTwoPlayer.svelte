@@ -173,9 +173,9 @@
 	});
 
 	/**
-	 * What the tapped model may call, from its own seat's army. An army copy resolves to its
-	 * upgraded unit, because an upgrade-granted Affinity is exactly what can unlock a creature
-	 * the base model could not call.
+	 * What the tapped model may call, from its own seat's army. An army copy resolves to the model
+	 * as it plays, because an upgrade-granted Affinity is exactly what can unlock a creature the
+	 * base model could not call - and a mounted model is one model, mount's rules included.
 	 */
 	let selfSummons = $derived.by(() => {
 		const current = selfDialog;
@@ -183,7 +183,7 @@
 		const summon = current.army.summons.find((c) => c.id === current.target.entryId);
 		const unit =
 			summon?.unit ??
-			current.army.rows.find((row) => row.entryId === current.target.entryId)?.upgradedUnit;
+			current.army.rows.find((row) => row.entryId === current.target.entryId)?.effectiveUnit;
 		return unit ? availableSummons(unit, summonPool) : [];
 	});
 
@@ -552,7 +552,7 @@
      reason - the card registers later, so it is the one that answers. -->
 {#if selfDialog && selfRow}
 	<UnitCard
-		unit={selfRow.upgradedUnit}
+		unit={selfRow.effectiveUnit}
 		faction={selfDialog.army.faction}
 		classIndex={selfDialog.army.classIndex}
 		skillIndex={selfDialog.army.skillIndex}

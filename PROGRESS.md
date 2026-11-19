@@ -48,6 +48,32 @@ persisted online shape needs the same conversation.
 
 ## What's next
 
+**Unreleased: a mounted model plays by its mount's rules too.** Mounting the Lupus Rex under a
+Slayer Dragoon moved the stats, the size and the points — and left the model's Skills, Traits and
+Weapons exactly the rider's, so the card never showed Bite & Claws, Hit and Retreat, Acute Senses
+or Vigilance, and a rules lookup ("what may this model call?") read a model that is not on the
+table. `resolveArmyEntries` now also folds the mount into the row's new **`effectiveUnit`**
+(`effectiveMountedUnit`): the union of both models' Skills / Traits / Combat Arts / Spellcrafts /
+Stratagems / Special Rules and inventory, a leveled reference both carry held at **the higher
+level** (the upgrade path's own rule, never a sum), a shared trait's dynamic values unioned, and
+**one inventory slot per item id** — the card keys its item rows on the id, so a duplicate id would
+be two rows under one key. It carries the merged stats and the mount's size as well, so it stands
+alone; on foot it _is_ `upgradedUnit`, the same object. The rider keeps its own classes, its
+inventory capacity (Bite & Claws is weightless, so a mounted dragoon still reads 4/4) and its
+points. **Army math and the Guildhall export deliberately stay on `upgradedUnit`**: upgrade slots
+and cost gates belong to the rider, and their format writes a mounted copy as two unlinked entries,
+so the merged inventory would hand their builder the weapon a second time. All five `UnitCard` call
+sites and the three summon lookups (`unitForEntryId`, `unitInArmy`, hot-seat's `selfSummons`) read
+the merged model now. Guarded by seven new `effectiveMountedUnit` tests, a new
+`lib/data/mounts.spec.ts` over the real catalog (every rider's mount option resolves, the
+denormalized points/size still match the mount's own, every mount rule and weapon has a catalog
+entry the card can resolve, the Lupus Rex pairing pinned by id) and a `guildhallExport.spec.ts`
+tripwire whose `effectiveUnit` carries an item the fixture's index cannot resolve, so a serializer
+that reached for it fails the build; 948 tests pass, plus a 34-assertion Edge harness
+(`~/.qwen/tmp/oni-verify/mounted-card.mjs`) that mounts a real dragoon, reads the card back and
+checks the exported file still writes SLAYERS_LANCE + SHORT_SWORD on the rider with LUPUS_REX as
+its own entry.
+
 **Unreleased: the sample-card key is subtitles, not prose.** 1.2's numbered key — the list that
 explains the data cards' dots — arrived as run-on paragraphs (`1: NAME The name of the model.`), so
 a reviewed pass in `importRulebook.mjs` promotes each `n: TITLE` to a new `sub` block with its

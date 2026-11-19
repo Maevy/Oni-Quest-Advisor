@@ -163,6 +163,10 @@ Then the **11-stat statline** as a tinted box grid (`STA SPD OFF DEF ACC INT AG 
 en dash where a model has no value), showing the **effective** stats: the mount's overrides and
 all applied upgrade effects.
 
+Everything below the statline is the effective model as well: while mounted, the card lists the
+mount's own Skills, Traits and natural weapons among the rider's (see _Mounts_), because the pair
+is one model in play.
+
 Below, in this order: **Skills → Traits → Combat Arts → Spellcrafts**, a divider, then
 **Inventory → Stratagems**, a divider, then **Special Rules**. The first divider exists because
 the four above it are the model's own rules while Inventory and Stratagems are its equipment and
@@ -199,9 +203,29 @@ A rider unit may be mounted. Mounting:
 - adds the mount's **points** to that copy,
 - **overrides** the rider's stats with the mount's non-null values, then **adds** the mount's stat
   changes on top,
-- and makes the model count as **the mount's size**, not its own.
+- makes the model count as **the mount's size**, not its own,
+- and **folds the mount's own rules into the model**: its Skills, Traits, Combat Arts, Spellcrafts,
+  Stratagems, Special Rules and its inventory. On the one pairing the catalog holds, the Lupus
+  Rex's _Bite & Claws_ joins the Slayer Dragoon's weapons, its _Hit and Retreat_ joins the
+  dragoon's Skills, and its _Acute Senses_ and _Vigilance_ join its Traits. A rider and its mount
+  are one model on the table, so the unit card — and anything asking what that model can do, such
+  as which creatures it may summon — reads the union.
 
-That last rule can invalidate an upgrade already picked — a size-capped item such as Flying
+How the union is formed: a leveled reference the model already carries meets the mount's at **the
+higher of the two levels**, never their sum (the rule an upgrade grant follows); a shared trait's
+dynamic values union, both Advantage's list and Affinity's elements; and the inventory keeps **one
+slot per item id**, so a weapon both carry gains the mount's copies rather than appearing twice —
+the card keys its item rows on the id. What deliberately does **not** merge: the rider's
+**classes** (the card already names the mount below them), its **inventory capacity** (the mount's
+space is its own — _Bite & Claws_ is weightless, so a mounted Slayer Dragoon still reads
+_4/4 Space used_) and its **points** (the row carries the pair's total).
+
+The merge is for display and rules lookups only. Army **math** keeps reading the rider alone:
+upgrade slots, cost gates and the size guard below belong to the rider, and the **Guildhall
+export** writes a mounted copy as two unlinked entries with their own statlines and inventories, so
+handing the serializer the merged model would give their builder the Bite & Claws a second time.
+
+The size rule can invalidate an upgrade already picked — a size-capped item such as Flying
 Carpet ("Size Medium or smaller") becomes illegal when a Medium rider becomes Huge. So the toggle
 is guarded: the app lists what the toggle would _newly_ block, and confirms before dropping it —
 _"Mount this model? Its size changes, so {names} will be removed."_ (**Yes** / **No**). With

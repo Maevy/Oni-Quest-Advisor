@@ -146,14 +146,15 @@
 	let seatFlowers = $derived.by(() => (armyView ? battleFlowersFor(armyView) : []));
 
 	/**
-	 * The spec behind a board id: an army copy resolves to its upgraded unit (so an upgrade that
-	 * granted an Affinity is what unlocks a creature), a summoned copy to its own.
+	 * The spec behind a board id: an army copy resolves to the model as it plays (so an upgrade
+	 * that granted an Affinity is what unlocks a creature, and a mounted model carries its
+	 * mount's rules too), a summoned copy to its own.
 	 */
 	function unitForEntryId(entryId: string): ArmyUnitSpec | null {
 		if (!armyView) return null;
 		const summon = armyView.summons.find((candidate) => candidate.id === entryId);
 		if (summon) return summon.unit;
-		return armyView.rows.find((row) => row.entryId === entryId)?.upgradedUnit ?? null;
+		return armyView.rows.find((row) => row.entryId === entryId)?.effectiveUnit ?? null;
 	}
 
 	/** What the self dialog's model may call; empty for the great majority of the board. */
@@ -496,7 +497,7 @@
 
 {#if armyView && armyCardRow}
 	<UnitCard
-		unit={armyCardRow.upgradedUnit}
+		unit={armyCardRow.effectiveUnit}
 		faction={armyView.faction}
 		classIndex={armyView.classIndex}
 		skillIndex={armyView.skillIndex}

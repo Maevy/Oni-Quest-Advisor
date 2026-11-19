@@ -367,11 +367,11 @@
 		onCommit(commitFor(target, { kind: 'stun' }));
 	}
 
-	/** The spec behind a board id on one seat: an army copy's upgraded unit, or a summon's own. */
+	/** The spec behind a board id on one seat: the model as it plays, or a summon's own. */
 	function unitInArmy(army: ArmyView, entryId: string): ArmyUnitSpec | null {
 		const summon = army.summons.find((candidate) => candidate.id === entryId);
 		if (summon) return summon.unit;
-		return army.rows.find((row) => row.entryId === entryId)?.upgradedUnit ?? null;
+		return army.rows.find((row) => row.entryId === entryId)?.effectiveUnit ?? null;
 	}
 
 	/**
@@ -663,7 +663,7 @@
 
 {#if selfDialog && selfRow}
 	<UnitCard
-		unit={selfRow.upgradedUnit}
+		unit={selfRow.effectiveUnit}
 		faction={selfDialog.army.faction}
 		classIndex={selfDialog.army.classIndex}
 		skillIndex={selfDialog.army.skillIndex}

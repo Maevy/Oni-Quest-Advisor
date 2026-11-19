@@ -76,6 +76,27 @@ NEUTRAL units are recruitable by every faction **except** the monster ones
 (`NON_NEUTRAL_FACTION_IDS = ['oni-clans', 'goblin-wartribes']`). Mounts are never recruitable
 standalone; a rider carries the mount denormalized onto itself.
 
+**A mounted model is one model, and the merge happens at resolve time.** `mounts.json` carries the
+mount's own `skills`, `traits`, `inventory` and `statChanges`; `resolveArmyEntries` folds them into
+the row's `effectiveUnit` through `effectiveMountedUnit()` — the union of the pair's rules, a
+leveled reference both carry held at the **higher** level (never their sum), a shared trait's
+dynamic values unioned, and **one inventory slot per item id**, because the card keys its item rows
+on it. `effectiveUnit` carries the merged `stats` and the mount's `size` too, so it stands on its
+own; on foot it **is** `upgradedUnit`, the same object, not a copy. Nothing else merges: the rider
+keeps its own `classes`, `inventorySpace` and `points`.
+
+Two consumers must keep reading `upgradedUnit`, the rider alone: the upgrade gates (slots and cost
+belong to the rider) and `domain/guildhallExport.ts`, whose format writes a mounted copy as **two
+unlinked entries** with their own statlines and inventories — handing the serializer the merged
+model would give their builder the mount's Bite & Claws a second time. `guildhallExport.spec.ts`
+pins that with a row whose `effectiveUnit` carries an item the fixture's item index cannot resolve,
+so a serializer that reached for it fails the build instead of writing one item too many.
+`lib/data/mounts.spec.ts` guards the content side: every rider's mount option resolves, the points
+and size denormalized onto the rider still match the mount's own, every mount rule and weapon has a
+catalog entry the card can resolve (an unresolvable id renders as nothing at all), and merging each
+real pair loses nothing — with today's Lupus Rex pairing pinned by id so a dump that changes it is
+reviewed rather than absorbed.
+
 ## Loading
 
 All army globs in `lib/data/units.ts` are **non-eager** — unit JSON, the five rule catalogs,

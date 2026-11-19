@@ -581,8 +581,14 @@ export type ArmyRosterRow = {
 	effectiveStats: ArmyStats;
 	/** The size the model counts as - the mount's size while mounted. */
 	effectiveSize: ArmyUnitSize;
-	/** The unit with all picked upgrade effects applied. */
+	/** The unit with all picked upgrade effects applied. The rider alone, mount or no mount. */
 	upgradedUnit: ArmyUnitSpec;
+	/**
+	 * The model as it plays: `upgradedUnit` itself on foot, and the rider merged with its mount's
+	 * Skills, Traits and natural weapons while mounted. What the card renders and what a rules
+	 * lookup reads; army math and the Guildhall export stay on `upgradedUnit`.
+	 */
+	effectiveUnit: ArmyUnitSpec;
 	/** The picked upgrades, resolved. */
 	upgrades: ArmyUpgradeSpec[];
 	/** Items modified by picked upgrades (e.g. inscribed), keyed by item id. */
@@ -785,6 +791,8 @@ export function resolveArmyEntries(
 				effectiveStats,
 				effectiveSize,
 				upgradedUnit,
+				// On foot this is the very same object, so a caller may compare them by identity.
+				effectiveUnit: mounted && mount ? effectiveMountedUnit(upgradedUnit, mount) : upgradedUnit,
 				upgrades,
 				itemOverrides: upgradeItemOverrides(upgrades, entry.upgradeChoices ?? {}, itemIndex)
 			}
@@ -1770,6 +1778,87 @@ export function effectiveMountedStats(unit: ArmyUnitSpec, mount: ArmyUnitSpec): 
  */
 export function effectiveUnitSize(unit: ArmyUnitSpec, mounted: boolean): ArmyUnitSize {
 	return mounted ? (unit.mount?.size ?? unit.size) : unit.size;
+}
+
+/**
+ * One inventory with a mount's folded in: an item the model already carries gains the mount's
+ * copies of it, anything else is appended in the mount's order. Ids stay unique because the unit
+ * card keys its item rows on them - two slots of one id would be two rows under one key.
+ */
+function mergeInventorySlots(
+	slots: ArmyInventorySlot[] | undefined,
+	added: ArmyInventorySlot[] | undefined
+): ArmyInventorySlot[] | undefined {
+	if (!added || added.length === 0) return slots;
+	let merged = [...(slots ?? [])];
+	for (const slot of added) {
+		const held = merged.find((candidate) => candidate.id === slot.id);
+		merged = held
+			? merged.map((candidate) =>
+					candidate.id === slot.id ? { ...candidate, qty: candidate.qty + slot.qty } : candidate
+				)
+			: [...merged, slot];
+	}
+	return merged;
+}
+
+/** Folds one of the mount's traits in: the higher level wins and both kinds of dynamic value union. */
+function mergeTraitRef(traits: ArmyTraitRef[], ref: ArmyTraitRef): ArmyTraitRef[] {
+	// grantTraitFromEffect drops dynamicElements from a trait it adds, so the elements are merged
+	// in a second step - which finds the reference the first one just created.
+	const leveled = grantTraitFromEffect(traits, {
+		traitId: ref.id,
+		level: ref.level,
+		dynamicValue: ref.dynamicValue
+	});
+	return ref.dynamicElements
+		? grantTraitRef(leveled, { traitId: ref.id, dynamicElements: ref.dynamicElements })
+		: leveled;
+}
+
+/**
+ * The model as it plays while mounted: the rider's own content with the mount's folded in,
+ * because a rider and its mount are **one** model — the mount's Skills, Traits and natural
+ * weapons are the rider's as well. Leveled references meet at the higher of the two levels (the
+ * upgrade path's own rule, never a sum), a shared trait's dynamic values union, and the
+ * inventory keeps one slot per item id. Stats and size come from the same merge
+ * `effectiveMountedStats` and `effectiveUnitSize` report, so the spec stands on its own.
+ *
+ * Deliberately **not** merged: the rider's classes (the card already names the mount), its
+ * inventory capacity (the mount's space is its own) and its points (the row carries the pair's
+ * total). This spec is what the model's rules are read from — the card, and anything asking what
+ * the model can do. Army _math_ keeps reading the rider's `upgradedUnit`: upgrade slots and cost
+ * gates belong to the rider, and the Guildhall export writes a mounted copy as two unlinked
+ * entries with their own statlines, so handing it the merged inventory would double-count the
+ * mount's weapon.
+ */
+export function effectiveMountedUnit(unit: ArmyUnitSpec, mount: ArmyUnitSpec): ArmyUnitSpec {
+	let skills = unit.skills;
+	let combatArts = unit.combatArts;
+	let spellcrafts = unit.spellcrafts;
+	let traits = unit.traits ?? [];
+	for (const ref of mount.skills ?? []) skills = grantLeveledRef(skills, ref, false);
+	for (const ref of mount.combatArts ?? []) combatArts = grantLeveledRef(combatArts, ref, false);
+	for (const ref of mount.spellcrafts ?? []) spellcrafts = grantLeveledRef(spellcrafts, ref, false);
+	for (const ref of mount.traits ?? []) traits = mergeTraitRef(traits, ref);
+	const ownStratagems = unit.stratagems ?? [];
+	const newStratagems = (mount.stratagems ?? []).filter((id) => !ownStratagems.includes(id));
+	const specialRules =
+		unit.specialRules || mount.specialRules
+			? [...(unit.specialRules ?? []), ...(mount.specialRules ?? [])]
+			: undefined;
+	return {
+		...unit,
+		stats: effectiveMountedStats(unit, mount),
+		size: mount.size,
+		skills,
+		traits,
+		combatArts,
+		spellcrafts,
+		stratagems: newStratagems.length > 0 ? [...ownStratagems, ...newStratagems] : unit.stratagems,
+		specialRules,
+		inventory: mergeInventorySlots(unit.inventory, mount.inventory)
+	};
 }
 
 /** Flips the mount on one copy; units without a mount option stay untouched. */

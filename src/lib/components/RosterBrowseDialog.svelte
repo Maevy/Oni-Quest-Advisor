@@ -52,7 +52,7 @@
 
 {#if cardRow}
 	<UnitCard
-		unit={cardRow.upgradedUnit}
+		unit={cardRow.effectiveUnit}
 		faction={view.faction}
 		classIndex={view.classIndex}
 		skillIndex={view.skillIndex}

@@ -16,6 +16,7 @@ import {
 	classPopupFor,
 	combatArtPopupFor,
 	effectiveMountedStats,
+	effectiveMountedUnit,
 	effectiveUnitSize,
 	entryUpgradeBlock,
 	indexArmyRules,
@@ -145,6 +146,14 @@ const MOUNTS: ArmyUnitSpec[] = [
 		},
 		size: 'huge',
 		classes: ['mount'],
+		// The real Lupus Rex's own rules, which a mounted model shares with its rider.
+		skills: [{ id: 'hit-and-retreat', level: 1 }],
+		traits: [
+			{ id: 'acute-senses', level: 1 },
+			{ id: 'vigilance', level: 1 }
+		],
+		inventorySpace: 5,
+		inventory: [{ id: 'bite-and-claws', qty: 1 }],
 		statChanges: { DEF: 3, T: 2, ARM: -2, HP: 1 }
 	}
 ];
@@ -241,6 +250,7 @@ describe('resolveArmyEntries', () => {
 				effectiveStats: STATS,
 				effectiveSize: 'medium',
 				upgradedUnit: UNITS[0],
+				effectiveUnit: UNITS[0],
 				upgrades: [],
 				itemOverrides: {}
 			},
@@ -253,6 +263,7 @@ describe('resolveArmyEntries', () => {
 				effectiveStats: STATS,
 				effectiveSize: 'medium',
 				upgradedUnit: UNITS[0],
+				effectiveUnit: UNITS[0],
 				upgrades: [],
 				itemOverrides: {}
 			}
@@ -287,13 +298,14 @@ describe('resolveArmyEntries', () => {
 				effectiveStats: STATS,
 				effectiveSize: 'gigantic',
 				upgradedUnit: units[0],
+				effectiveUnit: units[0],
 				upgrades: [],
 				itemOverrides: {}
 			}
 		]);
 	});
 
-	it("marks a copy as mounted and adds the mount's cost, stats and size", () => {
+	it("marks a copy as mounted and adds the mount's cost, stats, size and rules", () => {
 		expect(
 			resolveArmyEntries([{ id: 'd1', unitId: 'dragoon', mounted: true }], UNITS, MOUNTS)
 		).toEqual([
@@ -320,10 +332,45 @@ describe('resolveArmyEntries', () => {
 				// The Medium dragoon counts as its Huge mount while mounted.
 				effectiveSize: 'huge',
 				upgradedUnit: DRAGOON,
+				// The model as it plays carries the mount's own Skills, Traits and Bite & Claws.
+				effectiveUnit: {
+					...DRAGOON,
+					stats: {
+						STA: 1,
+						SPD: 9,
+						OFF: 3,
+						DEF: 7,
+						ACC: 5,
+						INT: 6,
+						AG: 7,
+						T: 10,
+						ARM: 7,
+						HP: 11,
+						M: 11
+					},
+					size: 'huge',
+					skills: [{ id: 'hit-and-retreat', level: 1 }],
+					traits: [
+						{ id: 'acute-senses', level: 1 },
+						{ id: 'vigilance', level: 1 }
+					],
+					inventory: [{ id: 'bite-and-claws', qty: 1 }]
+				},
 				upgrades: [],
 				itemOverrides: {}
 			}
 		]);
+	});
+
+	it('keeps the rider alone in upgradedUnit while mounted, so army math never sees the mount', () => {
+		const [row] = resolveArmyEntries(
+			[{ id: 'd1', unitId: 'dragoon', mounted: true }],
+			UNITS,
+			MOUNTS
+		);
+		expect(row.upgradedUnit).toBe(DRAGOON);
+		expect(row.upgradedUnit.inventory).toBeUndefined();
+		expect(row.effectiveUnit.inventory).toEqual([{ id: 'bite-and-claws', qty: 1 }]);
 	});
 });
 
@@ -1131,6 +1178,107 @@ describe('effectiveUnitSize', () => {
 
 	it('falls back to the own size for a unit that cannot be mounted', () => {
 		expect(effectiveUnitSize(UNITS[0], true)).toBe('medium');
+	});
+});
+
+describe('effectiveMountedUnit', () => {
+	// A rider with rules of its own, so the merge has something to union with.
+	const RIDER: ArmyUnitSpec = {
+		...DRAGOON,
+		skills: [{ id: 'dash', level: 1 }],
+		traits: [
+			{ id: 'advantage--x', level: 1, dynamicValue: 'Large, Huge, Colossal' },
+			{ id: 'vigilance', level: 2 }
+		],
+		combatArts: [{ id: 'assassination', level: 1 }],
+		stratagems: ['ambush'],
+		specialRules: [[{ text: 'The rider strikes first.' }]],
+		inventorySpace: 4,
+		inventory: [
+			{ id: 'slayers-lance', qty: 1 },
+			{ id: 'bite-and-claws', qty: 1 }
+		]
+	};
+	// A mount that overlaps the rider on a skill, a combat art, a trait and an item id.
+	const MOUNT: ArmyUnitSpec = {
+		...MOUNTS[0],
+		skills: [
+			{ id: 'hit-and-retreat', level: 1 },
+			{ id: 'dash', level: 3 }
+		],
+		traits: [
+			{ id: 'vigilance', level: 1 },
+			{ id: 'affinity--element', level: 1, dynamicElements: ['Fire'] },
+			{ id: 'survival--x-environment', level: 1, dynamicValue: 'Scorching' }
+		],
+		combatArts: [{ id: 'assassination', level: 2 }],
+		stratagems: ['ambush', 'feint'],
+		specialRules: [[{ text: 'The mount may bite.' }]],
+		inventory: [
+			{ id: 'bite-and-claws', qty: 1 },
+			{ id: 'talon-rack', qty: 2 }
+		]
+	};
+	const RIDER_BEFORE = JSON.parse(JSON.stringify(RIDER));
+	const MOUNT_BEFORE = JSON.parse(JSON.stringify(MOUNT));
+	const merged = effectiveMountedUnit(RIDER, MOUNT);
+
+	it("folds the mount's skills in and holds a shared one at the higher level", () => {
+		expect(merged.skills).toEqual([
+			{ id: 'dash', level: 3 },
+			{ id: 'hit-and-retreat', level: 1 }
+		]);
+		expect(merged.combatArts).toEqual([{ id: 'assassination', level: 2 }]);
+	});
+
+	it('unions the traits, keeping the higher level and both kinds of dynamic value', () => {
+		expect(merged.traits).toEqual([
+			{ id: 'advantage--x', level: 1, dynamicValue: 'Large, Huge, Colossal' },
+			{ id: 'vigilance', level: 2 },
+			{ id: 'affinity--element', level: 1, dynamicElements: ['Fire'] },
+			{ id: 'survival--x-environment', level: 1, dynamicValue: 'Scorching' }
+		]);
+	});
+
+	it("carries the mount's natural weapon without duplicating an item id", () => {
+		expect(merged.inventory).toEqual([
+			{ id: 'slayers-lance', qty: 1 },
+			{ id: 'bite-and-claws', qty: 2 },
+			{ id: 'talon-rack', qty: 2 }
+		]);
+	});
+
+	it('unions the stratagems and keeps both special rules as their own paragraphs', () => {
+		expect(merged.stratagems).toEqual(['ambush', 'feint']);
+		expect(merged.specialRules).toEqual([
+			[{ text: 'The rider strikes first.' }],
+			[{ text: 'The mount may bite.' }]
+		]);
+	});
+
+	it('reports the mounted stats and size, and keeps the rest of the rider', () => {
+		expect(merged.stats).toEqual(effectiveMountedStats(RIDER, MOUNT));
+		expect(merged.size).toBe('huge');
+		expect(merged.classes).toEqual(['assassin', 'rider']);
+		expect(merged.inventorySpace).toBe(4);
+		expect(merged.points).toBe(DRAGOON.points);
+		expect(merged.name).toBe(DRAGOON.name);
+	});
+
+	it('mutates neither the rider nor the mount', () => {
+		expect(RIDER).toEqual(RIDER_BEFORE);
+		expect(MOUNT).toEqual(MOUNT_BEFORE);
+	});
+
+	it("leaves a rider with no rules of its own holding exactly the mount's", () => {
+		const bare = effectiveMountedUnit(DRAGOON, MOUNTS[0]);
+		expect(bare.skills).toEqual([{ id: 'hit-and-retreat', level: 1 }]);
+		expect(bare.traits).toEqual([
+			{ id: 'acute-senses', level: 1 },
+			{ id: 'vigilance', level: 1 }
+		]);
+		expect(bare.inventory).toEqual([{ id: 'bite-and-claws', qty: 1 }]);
+		expect(bare.inventorySpace).toBeUndefined();
 	});
 });
 

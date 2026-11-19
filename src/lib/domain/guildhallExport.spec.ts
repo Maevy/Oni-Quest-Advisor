@@ -321,6 +321,31 @@ describe('buildGuildhallArmy - copies and mounts', () => {
 		expect(statValue(entries[0], 'SPD')).toBe(6);
 	});
 
+	it("writes the rider's own inventory, never the mount-merged model", () => {
+		// The card's `effectiveUnit` folds the mount's Bite & Claws into the model. Their format
+		// keeps rider and mount apart, so serializing the merged spec would hand them the weapon
+		// twice - and `bite-and-claws` is deliberately absent from the fixture's itemIndex, so a
+		// serializer that reached for it fails the build instead of quietly writing one item too
+		// many.
+		const doc = build({
+			rows: [
+				row({
+					mounted: true,
+					mount: unit({ id: 'lupus-rex', producerId: 53 }),
+					upgradedUnit: unit({ inventory: [{ id: 'mastercrafted-sword', qty: 1 }] }),
+					effectiveUnit: unit({
+						inventory: [
+							{ id: 'mastercrafted-sword', qty: 1 },
+							{ id: 'bite-and-claws', qty: 1 }
+						]
+					})
+				})
+			]
+		});
+		const inventory = attrsOf(charactersOf(doc)[0]).inventory as Record<string, Json>;
+		expect(inventory.items as Record<string, Json>[]).toHaveLength(1);
+	});
+
 	// The default fixture's mount already carries appliedArmyCharacterUpgrades, which is why the
 	// rest of this suite missed it: the real Lupus Rex object has no such key, and only a round-trip
 	// against Freecompany's own export showed that theirs adds `[]` to every standard-format

@@ -588,7 +588,7 @@
 													style="border-color: {faction.color}"
 													onclick={() => {
 														selectedCard = {
-															unit: row.upgradedUnit,
+															unit: row.effectiveUnit,
 															stats: row.effectiveStats,
 															size: row.effectiveSize,
 															mounted: row.mounted,

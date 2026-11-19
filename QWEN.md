@@ -89,7 +89,13 @@ section.
     (`NON_NEUTRAL_FACTION_IDS`); mounts are never recruitable standalone. A mounted model
     counts as the **mount's size** (`effectiveUnitSize`) — because mounting can invalidate a
     size-capped pick, `mountToggleConflicts` lists what the toggle would drop and the page
-    confirms before `toggleMount` removes it.
+    confirms before `toggleMount` removes it. It also plays with the **mount's rules folded
+    in** (`effectiveMountedUnit`, exposed as the row's `effectiveUnit`): one model, so the
+    card and any rules lookup read the union of Skills, Traits and natural weapons (a shared
+    level takes the higher, one inventory slot per item id). **Army math and the Guildhall
+    export keep reading `upgradedUnit`, the rider alone** — their formats hold rider and mount
+    apart, and the export writes two unlinked entries, so the merged inventory would hand
+    their builder the mount's weapon twice.
   - **Army codes** (`domain/armyCode.ts`): base36 indexes into the sorted content catalogs
     behind a version char + **FNV-1a roster fingerprint**, so codes from a different roster
     are rejected loudly instead of decoding wrong units. `importArmy` replays every pick
