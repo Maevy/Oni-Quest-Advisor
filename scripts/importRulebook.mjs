@@ -404,6 +404,16 @@ const FIGURES = {
 		{ src: '/rulebook/datacard-front.jpg', caption: 'Front of the card' },
 		{ src: '/rulebook/datacard-back.jpg', caption: 'Back of the card' },
 		{
+			src: '/rulebook/datacard-2-front.jpg',
+			caption: 'Front of the card, Bladebrethren Elite',
+			after: 'Some models have unique abilities displayed in this section'
+		},
+		{
+			src: '/rulebook/datacard-2-back.jpg',
+			caption: 'Back of the card, Bladebrethren Elite',
+			after: 'Some models have unique abilities displayed in this section'
+		},
+		{
 			src: '/rulebook/size-comparison.jpg',
 			caption: 'The seven model sizes as silhouettes at their base dimensions, 25mm to 100mm',
 			after: 'size-ladder'
@@ -417,13 +427,79 @@ const DROPPED_PASSAGES = {
 	'rb-1.2': ['a companion app called guild hall']
 };
 
+// The book's own picture captions arrive in the text layer as small-caps mangle, glued onto the
+// sentence before them or standing alone with the diagram's callout numbers after them. Where the
+// picture itself is carried as a screenshot the caption is chrome: strip it, and drop a paragraph
+// that is left holding nothing but callout numbers.
+const CAPTION_CHROME = {
+	'rb-1.2': ['Front oF thE CArd', 'BACk oF thE CArd']
+};
+
+// A trailing run of diagram dots, with or without a level suffix ("3.1. 4.2. 3. 13. 6.").
+const TRAILING_CALLOUT_RUN = /(\s*\d{1,2}(?:\.\d{1,2})?\.)+$/;
+
+// Reviewed prose surgery on one paragraph, matched by prefix: chrome stripped off either end, or
+// the words the column order amputated from it appended back on.
+const PROSE_FIXES = {
+	'rb-1.2': [
+		{ cut: 'Available Stratagems can be found', stripEnd: 'callouts' },
+		{ cut: '15. There are two types of Stratagems', stripStart: '15. ' },
+		{ cut: '(X) It represents the available space', stripStart: '(X) ' },
+		{
+			cut: 'Affiliation is indicated',
+			stripTail: ' eMPire oF SogA H eliAn leAgue C onSuMAble:',
+			append: ' cards.'
+		}
+	]
+};
+
+// Two halves of one sentence the column order filed apart: the tail paragraph is appended to the
+// paragraph that ends mid-sentence, and dropped.
+const JOINS = {
+	'rb-1.2': [['You do not need to unequip other', 'Items to use a Consumable.']]
+};
+
+// Column-order debris: banner labels and item-table rows with no complete sentence in them.
+const DROPPED_FRAGMENTS = {
+	'rb-1.2': [
+		'Reaction).',
+		'Short Bow Two-Handed T',
+		'Grapeshot Targetless.',
+		'cards. SAnD KingDoMS C oAlition oF Ranged, 3 0 Consumable tHenion',
+		'neutrAloni goblin otHer exAMPle: WAter, eArtH eleMent (C reAtureS)'
+	]
+};
+
+// Blocks that belong to another entry's diagram, dropped whole by kind and exact text.
+const DROPPED_BLOCKS = {
+	'rb-1.2': [
+		{ kind: 'h', text: 'REROLL' },
+		{ kind: 'p', text: 'roll result.' }
+	]
+};
+
+// The four category labels of 14's example table, stranded as orphan paragraphs: each is the
+// heading of the sentence that follows it two blocks on, so it becomes that sentence's subtitle.
+const CATEGORY_HEADINGS = {
+	'rb-1.2': [
+		['WeAPonS', 'Weapons', 'Weapons give an Attack'],
+		['SHielDS', 'Shields', 'Shields provide a passive'],
+		['ACCeSSory', 'Accessories', 'Accessories provide a passive'],
+		['C onSuMAbleS', 'Consumables', 'After use, no matter if the Action']
+	]
+};
+
 // The card's attributes as the book's table lists them; the gate keeps a prose parenthesis like
 // "In (the)" from being read as a row, and the set is what the small-caps dump is normalised to.
 const ATTRIBUTES = new Set(['STA', 'SPD', 'ARM', 'HP', 'OFF', 'DEF', 'ACC', 'INT', 'AG', 'T', 'M']);
 
 // Paragraphs the PDF's column order stranded away from their heading, moved back beside it.
 const MOVES = {
-	'rb-1.2': [{ text: 'Indicates how many models of the same profile', after: '6: LIMIT' }]
+	'rb-1.2': [
+		{ text: 'Indicates how many models of the same profile', after: '6: LIMIT' },
+		// The column order filed 15's heading in after its own prose.
+		{ text: 'Affiliation is indicated', after: '15: AFFILIATION' }
+	]
 };
 
 // Run-in headings the small-caps dump mangled, mapped to their correct words; the corrected
@@ -554,7 +630,63 @@ for (const entry of [...result, ...result.flatMap((section) => section.children)
 				block.text = block.text.replace(CALLOUT_RUN, '');
 			}
 		}
+		for (const caption of CAPTION_CHROME[entry.id] ?? []) {
+			const at = blocks.findIndex((b) => b.kind === 'p' && b.text.includes(caption));
+			if (at < 0) {
+				warnings.push(`caption chrome not found in ${entry.id}: "${caption}"`);
+				continue;
+			}
+			const rest = blocks[at].text.replace(caption, '').trim();
+			if (rest === '' || isCalloutsOnly(rest)) blocks.splice(at, 1);
+			else blocks[at].text = rest;
+		}
+		for (const [head, tail] of JOINS[entry.id] ?? []) {
+			const from = blocks.findIndex((b) => b.kind === 'p' && norm(b.text).endsWith(norm(head)));
+			const tailAt = blocks.findIndex(
+				(b, i) => i > from && b.kind === 'p' && norm(b.text).startsWith(norm(tail))
+			);
+			if (from < 0 || tailAt < 0) {
+				warnings.push(`join not applicable in ${entry.id}: "${head}" + "${tail}"`);
+				continue;
+			}
+			blocks[from].text = `${blocks[from].text} ${blocks[tailAt].text}`.trim();
+			blocks.splice(tailAt, 1);
+		}
+		for (const prefix of DROPPED_FRAGMENTS[entry.id] ?? []) {
+			const at = blocks.findIndex((b) => b.kind === 'p' && norm(b.text).startsWith(norm(prefix)));
+			if (at < 0) {
+				warnings.push(`fragment not found in ${entry.id}: "${prefix}"`);
+				continue;
+			}
+			// A fragment can be glued onto the front of a real paragraph the column order filed
+			// behind it, so only a paragraph left holding nothing but debris is dropped whole.
+			const rest = blocks[at].text.slice(prefix.length).trim();
+			if (rest === '' || /^\d+$/.test(rest) || isCalloutsOnly(rest)) blocks.splice(at, 1);
+			else blocks[at].text = rest;
+		}
+		for (const dropped of DROPPED_BLOCKS[entry.id] ?? []) {
+			const at = blocks.findIndex((b) => b.kind === dropped.kind && b.text === dropped.text);
+			if (at < 0) warnings.push(`block not found in ${entry.id}: "${dropped.text}"`);
+			else blocks.splice(at, 1);
+		}
 		entry.blocks = structureCardKey(blocks);
+		for (const fix of PROSE_FIXES[entry.id] ?? []) {
+			const at = entry.blocks.findIndex(
+				(b) => b.kind === 'p' && norm(b.text).startsWith(norm(fix.cut))
+			);
+			if (at < 0) {
+				warnings.push(`prose fix not found in ${entry.id}: "${fix.cut}"`);
+				continue;
+			}
+			let text = entry.blocks[at].text;
+			if (fix.stripStart && text.startsWith(fix.stripStart))
+				text = text.slice(fix.stripStart.length);
+			if (fix.stripTail && text.endsWith(fix.stripTail))
+				text = text.slice(0, -fix.stripTail.length);
+			if (fix.stripEnd === 'callouts') text = text.replace(TRAILING_CALLOUT_RUN, '');
+			if (fix.append) text += fix.append;
+			entry.blocks[at].text = text.trim();
+		}
 		for (const [mangled, fixed] of RUN_IN_HEADINGS[entry.id] ?? []) {
 			const at = entry.blocks.findIndex((b) => b.kind === 'p' && b.text.startsWith(mangled));
 			if (at < 0) {
@@ -574,11 +706,31 @@ for (const entry of [...result, ...result.flatMap((section) => section.children)
 				(b) => b.kind === 'p' && norm(b.text).startsWith(norm(move.text))
 			);
 			const anchor = entry.blocks.findIndex((b) => b.kind === 'sub' && b.text === move.after);
-			if (from < 0 || anchor < 0 || from < anchor) {
+			if (from < 0 || anchor < 0 || from === anchor + 1) {
 				warnings.push(`move not applicable in ${entry.id}: "${move.text}"`);
 				continue;
 			}
-			entry.blocks.splice(anchor + 1, 0, ...entry.blocks.splice(from, 1));
+			// Works in both directions: a paragraph stranded below its heading moves up to it,
+			// one the column order filed above it moves back down beside it.
+			const [moved] = entry.blocks.splice(from, 1);
+			const at = entry.blocks.findIndex((b) => b.kind === 'sub' && b.text === move.after);
+			entry.blocks.splice(at + 1, 0, moved);
+		}
+		for (const [label, title, target] of CATEGORY_HEADINGS[entry.id] ?? []) {
+			const at = entry.blocks.findIndex((b) => b.kind === 'p' && b.text === label);
+			if (at < 0) {
+				warnings.push(`category heading not found in ${entry.id}: "${label}"`);
+				continue;
+			}
+			entry.blocks.splice(at, 1);
+			const anchor = entry.blocks.findIndex(
+				(b) => b.kind === 'p' && norm(b.text).startsWith(norm(target))
+			);
+			if (anchor < 0) {
+				warnings.push(`category heading target not found in ${entry.id}: "${target}"`);
+				continue;
+			}
+			entry.blocks.splice(anchor, 0, { kind: 'sub', text: title });
 		}
 		for (const fig of FIGURES[entry.id] ?? []) {
 			if (!fig.after) continue;
@@ -587,7 +739,10 @@ for (const entry of [...result, ...result.flatMap((section) => section.children)
 				warnings.push(`figure anchor not found in ${entry.id}: "${fig.after}"`);
 				continue;
 			}
-			entry.blocks.splice(at + 1, 0, { kind: 'figure', src: fig.src, caption: fig.caption });
+			// A second figure on the same anchor stacks below the first, not above it.
+			let below = at;
+			while (entry.blocks[below + 1]?.kind === 'figure') below += 1;
+			entry.blocks.splice(below + 1, 0, { kind: 'figure', src: fig.src, caption: fig.caption });
 		}
 	}
 }

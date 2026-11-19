@@ -15,9 +15,14 @@ const MAX_BYTES = 400_000; // above this a file is re-encoded even when its edge
 const QUALITY = 0.9;
 const KINDS = new Set(['.jpg', '.jpeg', '.png', '.webp']);
 
-// Reviewed output names: the inbox's casing is whatever the screenshot ended up as, but static/
-// ships to a case-sensitive filesystem, so the served name of each figure is decided here.
-const RENAMES = { datacardback: 'datacard-back' };
+// Reviewed output names, keyed by the inbox stem lowercased: the inbox's casing is whatever the
+// screenshot ended up as, but static/ ships to a case-sensitive filesystem, so the served name of
+// each figure is decided here.
+const RENAMES = {
+	datacardback: 'datacard-back',
+	seconddatacardfront: 'datacard-2-front',
+	seconddatacardback: 'datacard-2-back'
+};
 
 const inbox = process.argv[2];
 if (!inbox) {
@@ -25,7 +30,8 @@ if (!inbox) {
 	process.exit(1);
 }
 
-const kebab = (stem) => RENAMES[stem] ?? stem.replace(/([a-z0-9])([A-Z])/g, '$1-$2').toLowerCase();
+const kebab = (stem) =>
+	RENAMES[stem.toLowerCase()] ?? stem.replace(/([a-z0-9])([A-Z])/g, '$1-$2').toLowerCase();
 const mimeOf = (ext) =>
 	ext === '.png' ? 'image/png' : ext === '.webp' ? 'image/webp' : 'image/jpeg';
 

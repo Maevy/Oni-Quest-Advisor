@@ -54,7 +54,9 @@ describe('rulebook content', () => {
 		expect(figures.map((f) => (f.kind === 'figure' ? f.src : ''))).toEqual([
 			'/rulebook/datacard-front.jpg',
 			'/rulebook/datacard-back.jpg',
-			'/rulebook/size-comparison.jpg'
+			'/rulebook/size-comparison.jpg',
+			'/rulebook/datacard-2-front.jpg',
+			'/rulebook/datacard-2-back.jpg'
 		]);
 		expect(figures.every((f) => f.kind === 'figure' && f.caption.trim().length > 0)).toBe(true);
 		// The advertisement paragraph and its glued captions left with the passage.
@@ -64,6 +66,71 @@ describe('rulebook content', () => {
 		// The numbered key that explains the cards' dots follows the pictures, as a subtitle.
 		const afterFigures = profiles.blocks[profiles.blocks.indexOf(figures[1]) + 1];
 		expect(afterFigures.kind === 'sub' && afterFigures.text === '1: NAME').toBe(true);
+	});
+
+	it('puts the second card where 11: SPECIAL’s glued captions were', async () => {
+		const { sections } = await loadRulebook();
+		const profiles = entry(sections, 'rb-1.2');
+		// The book's own captions are chrome once their pictures are carried: neither survives,
+		// and neither does the callout run that trailed the back caption.
+		expect(
+			profiles.blocks.some(
+				(b) => b.kind === 'p' && /Front oF thE CArd|BACk oF thE CArd/.test(b.text)
+			)
+		).toBe(false);
+		const special = profiles.blocks.findIndex((b) => b.kind === 'sub' && b.text === '11: SPECIAL');
+		expect(special).toBeGreaterThan(0);
+		const sentence = profiles.blocks[special + 1];
+		expect(
+			sentence.kind === 'p' &&
+				sentence.text === 'Some models have unique abilities displayed in this section.'
+		).toBe(true);
+		expect(
+			profiles.blocks.slice(special + 2, special + 4).map((b) => (b.kind === 'figure' ? b.src : ''))
+		).toEqual(['/rulebook/datacard-2-front.jpg', '/rulebook/datacard-2-back.jpg']);
+		const after = profiles.blocks[special + 4];
+		expect(after.kind === 'sub' && after.text === '12: STRATAGEMS').toBe(true);
+	});
+
+	it('repairs 1.2’s tail: chrome stripped, categories headed, debris dropped', async () => {
+		const { sections } = await loadRulebook();
+		const profiles = entry(sections, 'rb-1.2');
+		const texts = profiles.blocks.flatMap((b) => ('text' in b ? [b.text] : []));
+		// 12 keeps both sentences and loses its dots; 13 keeps its sentence and loses the (X).
+		expect(texts).toContain(
+			'Available Stratagems can be found on the Model Profile of the selected Leader.'
+		);
+		expect(texts.some((t) => t.startsWith('There are two types of Stratagems.'))).toBe(true);
+		expect(texts.some((t) => t.startsWith('It represents the available space'))).toBe(true);
+		expect(
+			texts.some((t) => t.startsWith('(X) ')),
+			'no stray placeholder opens a paragraph'
+		).toBe(false);
+		// 14's four stranded category labels head their sentences as subtitles.
+		for (const title of ['Weapons', 'Shields', 'Accessories', 'Consumables']) {
+			const at = profiles.blocks.findIndex((b) => b.kind === 'sub' && b.text === title);
+			expect(at, title).toBeGreaterThan(0);
+			expect(profiles.blocks[at + 1].kind, title).toBe('p');
+		}
+		// The Consumable sentence is whole again, and 15's prose ends where the book ends it.
+		expect(
+			texts.some((t) => t.endsWith('You do not need to unequip other Items to use a Consumable.'))
+		).toBe(true);
+		expect(texts.some((t) => t.endsWith('Hostile Behavior (AI), and Scheme cards.'))).toBe(true);
+		// 15's heading precedes its prose again, not the other way round.
+		const affiliation = profiles.blocks.findIndex(
+			(b) => b.kind === 'sub' && b.text === '15: AFFILIATION'
+		);
+		const afterAffiliation = profiles.blocks[affiliation + 1];
+		expect(
+			afterAffiliation.kind === 'p' && afterAffiliation.text.startsWith('Affiliation is indicated')
+		).toBe(true);
+		// Column debris and the stray reroll diagram label are gone.
+		for (const debris of ['Reaction).', 'Grapeshot Targetless.', 'Short Bow Two-Handed T']) {
+			expect(texts, debris).not.toContain(debris);
+		}
+		expect(profiles.blocks.some((b) => b.kind === 'h' && b.text === 'REROLL')).toBe(false);
+		expect(texts).not.toContain('roll result.');
 	});
 
 	it('ships every figure it references under static/rulebook/', async () => {

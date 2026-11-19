@@ -48,6 +48,33 @@ persisted online shape needs the same conversation.
 
 ## What's next
 
+**Unreleased: 1.2's second sample card arrives, and 11: SPECIAL lost its glued captions.** The
+`Front oF thE CArd … BACk oF thE CArd 5. 15.` chrome that trailed the SPECIAL sentence was the
+book's own picture captions in the small-caps mangle, standing where page 12's card screenshots
+belong: the inbox's `secondDataCardFront/Back.jpg` are now
+`static/rulebook/datacard-2-front/back.jpg` — the `RENAMES` table keys on the **lowercased** stem
+now, because the inbox's casing is arbitrary per file — and a reviewed `CAPTION_CHROME` table
+strips the captions in a figure entry, dropping a paragraph left holding nothing but the dots'
+callout numbers. The two new `FIGURES` rows share one `after` anchor on the SPECIAL sentence and
+**stack in table order**, a rule the anchor loop needed because two inserts at one index land in
+reverse. The card is the Bladebrethren Elite, so its alt text names the model while the first
+pair's captions stay generic. `rulebook.spec.ts` grew a test pinning the order (sentence, front,
+back, then 12: STRATAGEMS) and that neither caption survives as prose; the figures harness grew to
+44 assertions (the second card's thumbnails sit between the two subtitles, and its lightbox stops
+at its own 632 px rather than upscaling), with rulebook-draft and rulebook-wide still passing 56
+and 111 untouched. **The same pass took 1.2's tail, in the batched loop:** 12's trailing dots and
+15's leading dot stripped, 13's `(X)` off its sentence, the Consumable sentence re-joined, 14's
+four orphan category labels promoted to the subtitles of the sentences they head, 15's prose
+re-united with its amputated `cards.` and moved back under its own heading (`MOVES` now runs in
+both directions), and the column debris dropped — `Reaction).`, `Grapeshot Targetless. 12`, the
+banner-label soup, the stray `REROLL` / `roll result.` diagram label. The trap worth remembering:
+`Reaction).` arrives **welded to the front of the 13: INVENTORY paragraph**, so a prefix-drop
+deleted a whole key of the sample card while every test about 12 stayed green; `DROPPED_FRAGMENTS`
+therefore strips a fragment off the paragraph it is glued to and drops only a paragraph left
+holding nothing but debris. **What 1.2 still carries, wanting a directive rather than a guess:**
+the item-example table as run-on prose (it needs a table block kind to render as a table) and the
+stranded `unequipped.` that completes 14's "(or".
+
 **Unreleased: a mounted model plays by its mount's rules too.** Mounting the Lupus Rex under a
 Slayer Dragoon moved the stats, the size and the points — and left the model's Skills, Traits and
 Weapons exactly the rider's, so the card never showed Bite & Claws, Hit and Retreat, Acute Senses
@@ -100,11 +127,9 @@ of them in v1.6 (25 notes, 9 hints, 6 examples). Guarded by `rulebook.spec.ts` g
 re-joined, the ladder's seven steps with the picture below, the corrected run-in heading, the aside
 tones with no paragraph keeping a lead-in) and twelve new assertions in `rulebook-draft.mjs`
 (56 total, the box hues read back through a canvas pixel because Tailwind 4 computes oklab);
-934 tests pass. **What 1.2 still carries, for the next directives:** the `11: SPECIAL`
-and `12: STRATAGEMS` paragraphs still end in glued caption/callout chrome (`Front oF thE CArd`,
-`3.1. 4.2. 3. 13.`), 13's first paragraph starts with a stranded `(X)`, 14's inventory table is a
-run-on row with its column labels (`WeAPonS`, `SHielDS`, …) as orphan paragraphs, 15's text is
-column fragments, and a stray `REROLL` heading with `roll result.` leaks in at the entry's end.
+934 tests pass. **What 1.2 still carries, for the next directives:** see the top bullet — the tail
+(12's dots, 13's `(X)`, 14's labels, 15's fragments, the stray `REROLL`) left in the same batch;
+only the item-example table's run-on prose and the stranded `unequipped.` remain.
 
 **Unreleased: the rulebook carries its first figures, and 1.2 lost its diagram chrome.** The book's
 diagrams arrive as page screenshots in an inbox outside the repo (`d:\eldfallunits\rulebook\`), and

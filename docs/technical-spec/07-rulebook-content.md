@@ -119,7 +119,20 @@ only a click outside closes.
 arrive as lines of their own (`7. 8. 10. 9.`) or glued onto the start of the next real line. Bare
 runs are dropped in every entry; in an entry that carries figures, a glued leading run of two or
 more callouts is stripped from the prose — two, so a prose list item like `1. Something` is never
-mistaken for chrome.
+mistaken for chrome. The book's own **picture captions** are chrome of the same kind once their
+picture is carried as a screenshot: they arrive in the small-caps mangle, glued onto the sentence
+before them (`…this section. Front oF thE CArd`) or standing alone with the dots' numbers after
+them (`BACk oF thE CArd 5. 15.`), so a reviewed `CAPTION_CHROME` table strips them in a figure
+entry and drops a paragraph that is left holding nothing but callout numbers. The same
+**strip-or-drop** rule governs `DROPPED_FRAGMENTS`, a reviewed table of column debris — banner
+labels, item-table rows, a stray `Reaction).`: a fragment glued onto the front of a real paragraph
+is cut off it, and only a paragraph left with nothing but debris, or a bare dot number, is dropped
+whole. That distinction is load-bearing: `Reaction).` arrives welded to the front of the
+`13: INVENTORY (X) It represents …` paragraph, so a naive prefix-drop silently deletes a whole key
+of the sample card. Trailing dot runs, glued lead-ins (`15. `, `(X) `), label runs glued onto a
+sentence's end, and words the column order amputated from one (`append: ' cards.'`) are reviewed
+rows of `PROSE_FIXES`, matched by paragraph prefix; `JOINS` re-unites two halves of one sentence
+the columns filed apart, appending the tail paragraph to the one that ends mid-sentence.
 
 **The sample-card key is a list of subtitles, not prose (2026-11-19, 1.2 first).** In a reviewed
 entry, `n: TITLE sentence` becomes a `sub` plus its `p`; a key may start mid-paragraph where the
@@ -131,13 +144,20 @@ followed by a shortcut, and each row's shortcut and expansion are normalised out
 mangle — shortcut to caps, expansion to Title Case with the dump's stray inner spaces merged
 (`D eFenSe` → `Defense`). The row gate is a reviewed attribute set, so a prose parenthesis like
 `Small (S)` is never read as a row. Where the column order stranded a description away from its key
-— 6: LIMIT's sentence lands two paragraphs below it — a reviewed `MOVES` table puts it back. The
+— 6: LIMIT's sentence lands two paragraphs below it — a reviewed `MOVES` table puts it back, in
+either direction: a paragraph stranded below its heading moves up to it, and one the columns filed
+_above_ it (15: AFFILIATION's prose, ahead of its own subtitle) moves back down beside it. The
 size chain (`Small (S) (25mmx25mm) < Medium (M) …`) becomes a `ladder` block when every part of the
 `<`-separated line parses, and renders as one row per size with the chain's own `<` between them;
 a figure whose `FIGURES` row carries an `after` anchor — an exact subtitle, the literal
 `size-ladder`, or a prose prefix — is inserted after that block rather than at a cut passage, which
-is how the size-comparison picture came to sit below the ladder. Run-in headings the dump mangled
-are corrected through a reviewed `RUN_IN_HEADINGS` table and promoted to subtitles —
+is how the size-comparison picture came to sit below the ladder. **Rows sharing one anchor stack in
+table order**, which is how 1.2's second sample card — the Bladebrethren Elite of page 12, the card
+whose dots 11 and 12 the key explains — came to sit between 11: SPECIAL's sentence and
+12: STRATAGEMS, its alt text naming the model so the two pairs stay apart. 14's example table
+arrives with its four category labels orphaned as paragraphs of their own; a reviewed
+`CATEGORY_HEADINGS` table makes each the subtitle of the sentence it heads. Run-in headings the
+dump mangled are corrected through a reviewed `RUN_IN_HEADINGS` table and promoted to subtitles —
 `H itbox AnD Size` → `Hitbox and Size` — so the sentence glued onto them stands alone.
 
 **Hints, notes and examples are boxed asides, in every entry.** A paragraph whose lead-in word is

@@ -300,11 +300,17 @@
 						},
 						{
 							"kind": "p",
-							"text": "Some models have unique abilities displayed in this section. Front oF thE CArd"
+							"text": "Some models have unique abilities displayed in this section."
 						},
 						{
-							"kind": "p",
-							"text": "BACk oF thE CArd 5. 15."
+							"kind": "figure",
+							"src": "/rulebook/datacard-2-front.jpg",
+							"caption": "Front of the card, Bladebrethren Elite"
+						},
+						{
+							"kind": "figure",
+							"src": "/rulebook/datacard-2-back.jpg",
+							"caption": "Back of the card, Bladebrethren Elite"
 						},
 						{
 							"kind": "sub",
@@ -316,19 +322,15 @@
 						},
 						{
 							"kind": "p",
-							"text": "Available Stratagems can be found on the Model Profile of the selected Leader. 3.1. 4.2. 3. 13. 6."
+							"text": "Available Stratagems can be found on the Model Profile of the selected Leader."
 						},
 						{
 							"kind": "p",
-							"text": "15. There are two types of Stratagems. Authority Stratagems affect models in your Party. Subterfuge Stratagems affect enemy models (models of your opponent’s Party). Unless specified otherwise, after a Stratagem is applied, its effect lasts until the player’s next Strategic Phase. Stratagems have infinite Reach."
+							"text": "There are two types of Stratagems. Authority Stratagems affect models in your Party. Subterfuge Stratagems affect enemy models (models of your opponent’s Party). Unless specified otherwise, after a Stratagem is applied, its effect lasts until the player’s next Strategic Phase. Stratagems have infinite Reach."
 						},
 						{
 							"kind": "p",
 							"text": "Models of your Party without the same Affiliation as the Leader cannot benefit from that Leader’s Authority Stratagems. at a time."
-						},
-						{
-							"kind": "p",
-							"text": "Reaction)."
 						},
 						{
 							"kind": "sub",
@@ -336,7 +338,7 @@
 						},
 						{
 							"kind": "p",
-							"text": "(X) It represents the available space a model has for carrying Items. The value X represents the total weight or number of Items a model can carry on itself."
+							"text": "It represents the available space a model has for carrying Items. The value X represents the total weight or number of Items a model can carry on itself."
 						},
 						{
 							"kind": "p",
@@ -376,20 +378,36 @@
 							"text": "If the player does not specify what a model has equipped and the model has multiple Items of the same category in its Inventory, the default equipped Item (of each category) is the one listed highest in the Inventory - the Primary Weapon. ITEMS ARE DIVIDED INTO 4 CATEGORIES DEPENDING ON THEIR APPLICATION AND EFFECT:"
 						},
 						{
+							"kind": "sub",
+							"text": "Weapons"
+						},
+						{
 							"kind": "p",
 							"text": "Weapons give an Attack the specified amount of Reach (RCH), Strike (STK), Power (PW), and effects when equipped."
+						},
+						{
+							"kind": "sub",
+							"text": "Shields"
 						},
 						{
 							"kind": "p",
 							"text": "Shields provide a passive effect when equipped. A model may choose to use an equipped Shield to perform an Attack instead of a Weapon, Spell or another Item (more on this in the Melee Attack section, page 52)."
 						},
 						{
+							"kind": "sub",
+							"text": "Accessories"
+						},
+						{
 							"kind": "p",
 							"text": "Accessories provide a passive effect when equipped. You do not need to unequip other Items to use an Accessory."
 						},
 						{
+							"kind": "sub",
+							"text": "Consumables"
+						},
+						{
 							"kind": "p",
-							"text": "After use, no matter if the Action was successful or not, the Consumable Item must be discarded from the model’s Inventory. A model may use only one Consumable of the same name at a time. You do not need to unequip other"
+							"text": "After use, no matter if the Action was successful or not, the Consumable Item must be discarded from the model’s Inventory. A model may use only one Consumable of the same name at a time. You do not need to unequip other Items to use a Consumable."
 						},
 						{
 							"kind": "aside",
@@ -408,26 +426,6 @@
 						},
 						{
 							"kind": "p",
-							"text": "WeAPonS"
-						},
-						{
-							"kind": "p",
-							"text": "SHielDS"
-						},
-						{
-							"kind": "p",
-							"text": "ACCeSSory"
-						},
-						{
-							"kind": "p",
-							"text": "C onSuMAbleS"
-						},
-						{
-							"kind": "p",
-							"text": "Items to use a Consumable."
-						},
-						{
-							"kind": "p",
 							"text": "unequipped."
 						},
 						{
@@ -436,19 +434,7 @@
 						},
 						{
 							"kind": "p",
-							"text": "Short Bow Two-Handed T"
-						},
-						{
-							"kind": "p",
 							"text": "ACCeSSory: Staff +1 Strike when of Sorceries casting Sorceries. SHielD: -3 to incoming Melee Attacks to the Front, +3 Shield ARM against Ranged Attacks to the Front. the target, as its Reach is 0’’. Melee, 1 2 Ranged Melee, 1 2 Shield NAME EFFECT PW RCH STK TYPE QTY WGT T, AoE: Circular L Grapeshot is a bomb, a Consumable. It has Reach equal to the user’s Toughness and has an Area of Effect of a large circular template. When using it for a Ranged Attack, the Targetless Trait allows the user to target any area on the field within its Reach (model’s Toughness), while the AoE: Circular L will affect any model inside the Large Circular template, centered on the targeted area. Affected models suffer a Hit with Power 12 if the Grapeshot lands successfully (or if they somehow failed to avoid the impact)."
-						},
-						{
-							"kind": "p",
-							"text": "Affiliation is indicated by a banner or crest on the model’s profile, displaying the factions to which this model may be recruited and to which it belongs. Models with Neutral Affiliation can be recruited into any faction (see “Neutral” banner below). Some models have a split banner or two crests, signifying two different factions, meaning that the model can be recruited into both factions. If one half represents the Neutral faction, it means that the model can be recruited by any faction as a neutral model, while it originally belongs to the other displayed faction (where it is recruited as a model of that faction). Note that the banners and/or crests always represent the affiliation of the related faction, even in other documents and on cards, such as the Upgrade, Hostile Behavior (AI), and Scheme eMPire oF SogA H eliAn leAgue C onSuMAble:"
-						},
-						{
-							"kind": "p",
-							"text": "Grapeshot Targetless. 12"
 						},
 						{
 							"kind": "sub",
@@ -456,19 +442,7 @@
 						},
 						{
 							"kind": "p",
-							"text": "cards. SAnD KingDoMS C oAlition oF Ranged, 3 0 Consumable tHenion"
-						},
-						{
-							"kind": "p",
-							"text": "neutrAloni goblin otHer exAMPle: WAter, eArtH eleMent (C reAtureS)"
-						},
-						{
-							"kind": "h",
-							"text": "REROLL"
-						},
-						{
-							"kind": "p",
-							"text": "roll result."
+							"text": "Affiliation is indicated by a banner or crest on the model’s profile, displaying the factions to which this model may be recruited and to which it belongs. Models with Neutral Affiliation can be recruited into any faction (see “Neutral” banner below). Some models have a split banner or two crests, signifying two different factions, meaning that the model can be recruited into both factions. If one half represents the Neutral faction, it means that the model can be recruited by any faction as a neutral model, while it originally belongs to the other displayed faction (where it is recruited as a model of that faction). Note that the banners and/or crests always represent the affiliation of the related faction, even in other documents and on cards, such as the Upgrade, Hostile Behavior (AI), and Scheme cards."
 						}
 					]
 				},
