@@ -148,6 +148,60 @@ describe('rulebook content', () => {
 		}
 	});
 
+	it('renders 14’s example item profiles as tables under their own headings', async () => {
+		const { sections } = await loadRulebook();
+		const profiles = entry(sections, 'rb-1.2');
+		const tables = profiles.blocks.flatMap((b) => (b.kind === 'table' ? [b] : []));
+		expect(tables).toHaveLength(5);
+		for (const table of tables) {
+			expect(table.headers).toEqual(['Name', 'Effect', 'PW', 'RCH', 'STK', 'TYPE', 'QTY', 'WGT']);
+			expect(table.rows).toHaveLength(1);
+			expect(table.rows[0]).toHaveLength(8);
+		}
+		expect(tables.map((t) => t.rows[0][0])).toEqual([
+			'Sword',
+			'Short Bow',
+			'Staff of Sorceries',
+			'Shield',
+			'Grapeshot'
+		]);
+		// Each table sits between its heading and the book's description of it.
+		const at = profiles.blocks.findIndex((b) => b.kind === 'sub' && b.text === 'WEAPON 1: SWORD');
+		expect(at, 'the first example heading').toBeGreaterThan(0);
+		expect(profiles.blocks[at + 1].kind).toBe('table');
+		const description = profiles.blocks[at + 2];
+		expect(description.kind === 'p' && description.text.startsWith('The Sword is a Weapon')).toBe(
+			true
+		);
+		// The note and the example box read as boxes, and the scrambled paragraphs are gone.
+		expect(
+			profiles.blocks.some(
+				(b) => b.kind === 'aside' && b.text.startsWith('Note: If a model has a Two-Handed Weapon')
+			)
+		).toBe(true);
+		expect(
+			profiles.blocks.some(
+				(b) => b.kind === 'aside' && b.text.startsWith('Example: The Throwing Trait')
+			)
+		).toBe(true);
+		const texts = profiles.blocks.flatMap((b) => ('text' in b ? [b.text] : []));
+		expect(texts.some((t) => t.includes('EXAMPLES OF ITEMS AND THEIR PROFILES NAME'))).toBe(false);
+		expect(texts).not.toContain('unequipped.');
+		// The equip sentence is whole again: the column order had filed its "Reaction)." onto 13.
+		expect(texts.some((t) => t.endsWith('once per Activation (or Reaction).'))).toBe(true);
+	});
+
+	it('keeps every table row as wide as its header', async () => {
+		const { sections } = await loadRulebook();
+		const tables = entriesOf(sections).flatMap((e) =>
+			e.blocks.flatMap((b) => (b.kind === 'table' ? [b] : []))
+		);
+		expect(tables.length).toBeGreaterThan(0);
+		for (const table of tables) {
+			for (const row of table.rows) expect(row).toHaveLength(table.headers.length);
+		}
+	});
+
 	it('ships every figure it references under static/rulebook/', async () => {
 		const { sections } = await loadRulebook();
 		const figures = entriesOf(sections).flatMap(figuresOf);

@@ -343,6 +343,44 @@
 												</li>
 											{/each}
 										</ol>
+									{:else if block.kind === 'table'}
+										<!-- The book prints an example item profile as a wide table; eight columns
+										     do not fit the reading measure, so the table scrolls inside its own
+										     box instead of squeezing the cells to nothing. -->
+										<div
+											class="overflow-x-auto overscroll-contain rounded-xl border border-slate-700/50 bg-slate-900/40 sm:max-w-[68ch]"
+										>
+											<table class="w-full min-w-[36rem] border-collapse text-left">
+												<thead>
+													<tr>
+														{#each block.headers as header (header)}
+															<th
+																scope="col"
+																class="border-b border-slate-700/60 px-2.5 py-2 text-[11px] font-semibold tracking-wide whitespace-nowrap text-sky-200 uppercase"
+															>
+																{header}
+															</th>
+														{/each}
+													</tr>
+												</thead>
+												<tbody>
+													{#each block.rows as row, rowIndex (rowIndex)}
+														<tr class={rowIndex > 0 ? 'border-t border-slate-700/40' : ''}>
+															{#each row as cell, cellIndex (cellIndex)}
+																<td
+																	class="px-2.5 py-2 align-top text-xs text-slate-200 sm:text-[13px] {cellIndex ===
+																	0
+																		? 'font-medium whitespace-nowrap text-slate-100'
+																		: ''}"
+																>
+																	{cell}
+																</td>
+															{/each}
+														</tr>
+													{/each}
+												</tbody>
+											</table>
+										</div>
 									{:else if block.kind === 'aside'}
 										<!-- Hint, note and example read apart from rule text: a dashed box in the
 										     tone the book's own importance order gives them, the lead-in word kept

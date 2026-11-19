@@ -74,9 +74,21 @@ therefore strips a fragment off the paragraph it is glued to and drops only a pa
 holding nothing but debris. **13's two inventory labels then got the same treatment as the eleven
 stats**: `QTY (Quantity)` and `WGT (Weight)` are attribute-shaped but not stats, so a reviewed
 per-entry `EXTRA_KEYS` list admits them to the same `sub` + sentence split (their colons go; the
-stats never had one). **What 1.2 still carries, wanting a directive rather than a guess:**
-the item-example table as run-on prose (it needs a table block kind to render as a table) and the
-stranded `unequipped.` that completes 14's "(or".
+stats never had one). **14's example profiles are then transcribed, not repaired:** five 8-column
+item tables, their headings, their descriptions, a note and an example box arrive interleaved by
+the column order into three unreadable paragraphs and two orphans, and no rule can re-order what
+the dump never ordered — so a reviewed `TRANSCRIPTIONS` row drops those paragraphs and splices the
+book's own blocks in at the first one's position. That is why the block union gained
+`{ kind: 'table', headers, rows }`: eight columns do not fit the 68-character measure, so the table
+scrolls sideways inside its own box (`overflow-x-auto`, `min-w-[36rem]`) instead of being squeezed.
+The same scramble explained two repairs that had looked unrelated — `Reaction).` (the closing of
+"…once per Activation (or Reaction).") was the fragment welded to the front of 13's paragraph, and
+`unequipped.` (the closing of the Two-Handed Weapon note) was the stranded orphan — so the note is
+transcribed whole and the equip sentence gets its closing and its missing full stop back through
+`PROSE_FIXES`. **1.2 now reads clean end to end**; the draft harness grew to 82 assertions (five
+tables, the book's eight headers, the Sword and Grapeshot rows verbatim, each table under its
+heading and above its description, the box scrolling sideways at 390 px and fitting the measure at
+1280 px, both new boxes present, the scrambled text gone) run at both widths. 953 tests pass.
 
 **Unreleased: a mounted model plays by its mount's rules too.** Mounting the Lupus Rex under a
 Slayer Dragoon moved the stats, the size and the points — and left the model's Skills, Traits and

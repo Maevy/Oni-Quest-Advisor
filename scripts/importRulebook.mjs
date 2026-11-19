@@ -446,6 +446,14 @@ const PROSE_FIXES = {
 		{ cut: '15. There are two types of Stratagems', stripStart: '15. ' },
 		{ cut: '(X) It represents the available space', stripStart: '(X) ' },
 		{
+			// The column order amputated this sentence twice: its closing "Reaction)." turned up
+			// welded to the front of 13's paragraph, and the full stop between its two sentences
+			// never arrived at all.
+			cut: 'A model can only have one Item',
+			replace: ['Category equipped A model', 'Category equipped. A model'],
+			append: ' Reaction).'
+		},
+		{
 			cut: 'Affiliation is indicated',
 			stripTail: ' eMPire oF SogA H eliAn leAgue C onSuMAble:',
 			append: ' cards.'
@@ -493,6 +501,120 @@ const CATEGORY_HEADINGS = {
 		['SHielDS', 'Shields', 'Shields provide a passive'],
 		['ACCeSSory', 'Accessories', 'Accessories provide a passive'],
 		['C onSuMAbleS', 'Consumables', 'After use, no matter if the Action']
+	]
+};
+
+/** The eight columns every example item profile in the book is printed with. */
+const ITEM_PROFILE = ['Name', 'Effect', 'PW', 'RCH', 'STK', 'TYPE', 'QTY', 'WGT'];
+
+// Where the dump's column order scrambled a page beyond repair - five 8-column item tables, their
+// headings, descriptions, a note and an example box interleaved into three unreadable paragraphs
+// and two orphans - the passage is transcribed from the book instead: the matched paragraphs are
+// dropped and the reviewed blocks take the first one's place. Text here is the book's, verbatim.
+const TRANSCRIPTIONS = {
+	'rb-1.2': [
+		{
+			drop: [
+				'Note: If a model has a Two-Handed Weapon',
+				'WeAPon 1: Sword',
+				'ACCeSSory: Staff +1 Strike',
+				'unequipped.'
+			],
+			blocks: [
+				{
+					kind: 'p',
+					text: 'Note: If a model has a Two-Handed Weapon listed highest in the model’s Inventory, while the Shield is listed second, the model will have the Two-Handed Weapon equipped and thus Shield unequipped.'
+				},
+				{
+					kind: 'p',
+					text: 'Example: The Throwing Trait on an Item means that such an Item can be used to perform a Ranged Attack, while the Bleed Trait forces a wounded target into the Bleeding State, etc.'
+				},
+				{ kind: 'sub', text: 'EXAMPLES OF ITEMS AND THEIR PROFILES' },
+				{ kind: 'sub', text: 'WEAPON 1: SWORD' },
+				{
+					kind: 'table',
+					headers: ITEM_PROFILE,
+					rows: [['Sword', '-', 'T', '1"', 'STA', 'Melee, Weapon', '1', '1']]
+				},
+				{
+					kind: 'p',
+					text: 'The Sword is a Weapon which can be used to perform Melee Attacks. It has no particular effect, with Power equal to the wearer’s Toughness, capable of hitting targets up to 1’’ away, and has an amount of Strikes equal to the wearer’s Stamina. In this case, Quantity and Weight imposed on the wearer’s Inventory is 1. (More on Melee Attacks on page 52.)'
+				},
+				{ kind: 'sub', text: 'WEAPON 2: SHORT BOW' },
+				{
+					kind: 'table',
+					headers: ITEM_PROFILE,
+					rows: [['Short Bow', 'Two-Handed', 'T', '0-20":0 / 21-40":-6', 'STA', 'Ranged', '1', '2']]
+				},
+				{
+					kind: 'p',
+					text: 'In terms of damage, the Short Bow is similar to the Sword. However, unlike the Sword, the Short Bow is a Ranged Weapon, thus it can be used for Ranged Attacks. It has a Trait listed under its effects. Ranged Weapon’s Reach is different from other types of Weapons, as it displays sets of intervals with their respective modifiers imposed on the model’s Accuracy. The Short Bow is capable of attacking targets up to 40 inches away, but will impose a -6 negative modifier to the user’s Accuracy when shooting at targets that are more than 20 inches away. Its Strike is equal to the wearer’s Stamina. While its quantity is 1, the bow and its arrows take up a bit more of the model’s Inventory, thus its Weight is 2. (More on Ranged Attack on page 53.)'
+				},
+				{ kind: 'sub', text: 'ACCESSORY: STAFF OF SORCERIES' },
+				{
+					kind: 'table',
+					headers: ITEM_PROFILE,
+					rows: [
+						[
+							'Staff of Sorceries',
+							'+1 STK when casting Sorceries',
+							'-',
+							'-',
+							'-',
+							'Accessory',
+							'1',
+							'2'
+						]
+					]
+				},
+				{
+					kind: 'p',
+					text: 'Staff of Sorceries is an Accessory. While it has no particular Power, Reach or Strike value, it grants its effect to the wearer as long as it is equipped.'
+				},
+				{ kind: 'sub', text: 'SHIELD' },
+				{
+					kind: 'table',
+					headers: ITEM_PROFILE,
+					rows: [
+						[
+							'Shield',
+							'-3 to incoming Melee Attacks to the Front, +3 to ARM against Ranged Attacks to the Front',
+							'-',
+							'0"',
+							'-',
+							'Melee, Shield',
+							'1',
+							'2'
+						]
+					]
+				},
+				{
+					kind: 'p',
+					text: 'As defined in the rules above, when the wearer has a shield equipped, it automatically becomes affected by its effect. Therefore, any frontal Melee Attack towards the wearer will suffer a -3 modifier (namely to its Offense or Defense). In addition, the wearer will also have +3 Armor when dealing with frontal Ranged Attacks. Instead of attacking with a Weapon, the wearer may also attempt to perform a Shield Bash, damaging and knocking back the target. Note that in order to effectively use the Shield for a Melee Attack, the wearer should be in Base Contact with the target, as its Reach is 0’’.'
+				},
+				{ kind: 'sub', text: 'CONSUMABLE: GRAPESHOT' },
+				{
+					kind: 'table',
+					headers: ITEM_PROFILE,
+					rows: [
+						[
+							'Grapeshot',
+							'Targetless',
+							'12',
+							'T, AoE: Circular L',
+							'1',
+							'Ranged, Consumable',
+							'3',
+							'0'
+						]
+					]
+				},
+				{
+					kind: 'p',
+					text: 'Grapeshot is a bomb, a Consumable. It has Reach equal to the user’s Toughness and has an Area of Effect of a large circular template. When using it for a Ranged Attack, the Targetless Trait allows the user to target any area on the field within its Reach (model’s Toughness), while the AoE: Circular L will affect any model inside the Large Circular template, centered on the targeted area. Affected models suffer a Hit with Power 12 if the Grapeshot lands successfully (or if they somehow failed to avoid the impact).'
+				}
+			]
+		}
 	]
 };
 
@@ -701,6 +823,7 @@ for (const entry of [...result, ...result.flatMap((section) => section.children)
 			if (fix.stripTail && text.endsWith(fix.stripTail))
 				text = text.slice(0, -fix.stripTail.length);
 			if (fix.stripEnd === 'callouts') text = text.replace(TRAILING_CALLOUT_RUN, '');
+			if (fix.replace) text = text.replace(fix.replace[0], fix.replace[1]);
 			if (fix.append) text += fix.append;
 			entry.blocks[at].text = text.trim();
 		}
@@ -748,6 +871,22 @@ for (const entry of [...result, ...result.flatMap((section) => section.children)
 				continue;
 			}
 			entry.blocks.splice(anchor, 0, { kind: 'sub', text: title });
+		}
+		for (const transcription of TRANSCRIPTIONS[entry.id] ?? []) {
+			const found = transcription.drop
+				.map((prefix) =>
+					entry.blocks.findIndex((b) => b.kind === 'p' && norm(b.text).startsWith(norm(prefix)))
+				)
+				.filter((at) => at >= 0);
+			if (found.length < transcription.drop.length) {
+				warnings.push(
+					`transcription incomplete in ${entry.id}: ${transcription.drop.length - found.length} paragraph(s) not found`
+				);
+			}
+			if (found.length === 0) continue;
+			const at = Math.min(...found);
+			for (const index of found.sort((a, b) => b - a)) entry.blocks.splice(index, 1);
+			entry.blocks.splice(at, 0, ...transcription.blocks);
 		}
 		for (const fig of FIGURES[entry.id] ?? []) {
 			if (!fig.after) continue;

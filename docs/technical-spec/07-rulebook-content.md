@@ -41,7 +41,9 @@ re-extracted, and so the pipeline's output can be diffed against something known
   kinds join them: `{ kind: 'ladder', steps: [{ name, letter, dimensions }] }` — the book's one-line
   size chain as one row per size — `{ kind: 'aside', tone: 'hint' | 'note' | 'example', text }` — a
   Hint/Note/Example paragraph, boxed in a dashed border of its tone with the lead-in word as a
-  coloured label — and `{ kind: 'figure', src, caption }` (below).
+  coloured label — `{ kind: 'table', headers, rows }` — a table the book prints as one (an example
+  item profile: eight columns, which no phone measure holds, so it scrolls inside its own box) —
+  and `{ kind: 'figure', src, caption }` (below).
 - `RulebookEntry` — `id`, `number`, `title`, `blocks`, optional `children`. Sections carry their
   subtopics; subtopics carry none and the JSON omits the key.
 - `RulebookSection` — an entry whose `children` are present.
@@ -133,6 +135,17 @@ of the sample card. Trailing dot runs, glued lead-ins (`15. `, `(X) `), label ru
 sentence's end, and words the column order amputated from one (`append: ' cards.'`) are reviewed
 rows of `PROSE_FIXES`, matched by paragraph prefix; `JOINS` re-unites two halves of one sentence
 the columns filed apart, appending the tail paragraph to the one that ends mid-sentence.
+
+**Some pages are transcribed, not repaired.** 14's example item profiles arrive as a hopeless
+scramble — five 8-column tables, their headings, their descriptions, a note and an example box all
+interleaved by the column order into three unreadable paragraphs and two orphans — and no rule can
+re-order what the dump never ordered. A reviewed `TRANSCRIPTIONS` row names the paragraphs to drop
+and the blocks that replace them, spliced in at the first dropped paragraph's position; the text in
+it is the book's, verbatim, and the `table` blocks it carries are why that block kind exists. The
+same scramble explains two repairs that look unrelated: `Reaction).` — the closing of "…once per
+Activation (or Reaction)." — turned up welded to the front of 13's paragraph, and `unequipped.` —
+the closing of the Two-Handed Weapon note — stranded two blocks away, so the note is transcribed
+whole and the equip sentence gets its closing back through `PROSE_FIXES`.
 
 **The sample-card key is a list of subtitles, not prose (2026-11-19, 1.2 first).** In a reviewed
 entry, `n: TITLE sentence` becomes a `sub` plus its `p`; a key may start mid-paragraph where the
