@@ -4,16 +4,24 @@
  * `scripts/importRulebook.mjs` - see `docs/functional-spec/01-navigation-flow.md`, Screen 1c.
  */
 
+import type { ArmyTextSegment } from './army';
+
 /**
  * A paragraph of rule text, a heading that sits inside its parent entry's body, a subtitle the
- * importer promotes out of run-on prose (the numbered key of a sample card, an attribute name),
- * the book's ordered size chain as one row per size, a table the book prints as one (an item's
- * example profile), or a figure: a screenshot of the book's own diagram under
- * `static/rulebook/`, its caption carried as the image's alt text because the book's captions are
- * baked into the picture.
+ * importer promotes out of run-on prose (the numbered key of a sample card, an attribute name, an
+ * entry of a reference list), the book's ordered size chain as one row per size, a table the book
+ * prints as one (an item's example profile), or a figure: a screenshot of the book's own diagram
+ * under `static/rulebook/`, its caption carried as the image's alt text because the book's
+ * captions are baked into the picture.
+ *
+ * A paragraph's `text` is always the whole sentence, so a plain render and any text search read
+ * it as-is; `segments` carries the same text split at its cross-references, and is present only
+ * when the paragraph holds a link. Those come from the chapters generated out of the app's own
+ * catalogs, so a linked word in the rulebook resolves to the same popup the unit card opens.
  */
 export type RulebookBlock =
-	| { kind: 'p' | 'h' | 'sub'; text: string }
+	| { kind: 'h' | 'sub'; text: string }
+	| { kind: 'p'; text: string; segments?: ArmyTextSegment[] }
 	| { kind: 'ladder'; steps: { name: string; letter: string; dimensions: string }[] }
 	| { kind: 'aside'; tone: 'hint' | 'note' | 'example'; text: string }
 	| { kind: 'table'; headers: string[]; rows: string[][] }

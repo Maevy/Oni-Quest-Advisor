@@ -48,6 +48,29 @@ persisted online shape needs the same conversation.
 
 ## What's next
 
+**Unreleased: the four reference chapters are generated from the app's own catalogs.** CLASSES,
+SKILLS, TRAITS and COMBAT ARTS were the rulebook's worst pages — two-column lists the PDF's column
+order interleaved past repair: `DEAD BLEEDING A model in this State must perform a Toughness roll…`
+files Bleeding's rule under two headings, a chapter opens on orphaned sentence tails (`its base.`),
+`FATIGUED … at the beginning of Whil` is cut mid-word, and SHROUDED and ENGAGED lose their headings
+entirely. The app already carries the same rules as structured content — `classes.json` (23),
+`skills.json` (24), `traits.json` (69), `combat-arts.json` (5), the catalogs the unit card's popups
+read — so a reviewed `CATALOG_CHAPTERS` map replaces those entries' blocks wholesale: one subtitle
+per catalog entry in catalog order, then its rule text, with the roman prefix printed **only when an
+entry really has several levels** (Charm reads `I:` / `II:`; Bleed's lone level is its whole rule and
+reads bare). Cross-references survive as `segments` on the paragraph while `text` still holds the
+whole sentence, so the plain path and any text search are untouched, and `RulebookView` renders them
+as the same orange links the unit card uses, opening the same popup through `rulesLinkPopup` — the
+stack rides at the screen root because the strip's translate would otherwise trap it, and Escape
+closes the top popup before it reaches the lightbox. The catalogs come from a new
+`contentStore.loadArmyRules()` (the five rules catalogs only, not the units/items/upgrades the
+builder pulls in); until they land `rulesIndexes` is null and a link reads as plain text rather than
+a button that goes nowhere. **STATES and the GLOSSARY have no catalog**, so they wait on page
+screenshots to be transcribed the way 14's tables were. 957 tests pass; the draft harness grew to 96
+assertions (69 trait subtitles in catalog order each with text beneath, Bleed unnumbered, links as
+buttons, the Bleeding popup centred on the viewport carrying the trait's own rule, Escape closing it
+while the chapter stays open, Charm's `I:` / `II:`), with rulebook-wide still at 111.
+
 **Unreleased: 1.2's second sample card arrives, and 11: SPECIAL lost its glued captions.** The
 `Front oF thE CArd … BACk oF thE CArd 5. 15.` chrome that trailed the SPECIAL sentence was the
 book's own picture captions in the small-caps mangle, standing where page 12's card screenshots

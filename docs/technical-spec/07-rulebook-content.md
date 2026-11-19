@@ -35,9 +35,13 @@ re-extracted, and so the pipeline's output can be diffed against something known
 
 - `RulebookBlock` — `{ kind: 'p' | 'h' | 'sub', text }`: a paragraph of rule text, a heading that
   sits inside its parent entry's body (the book's third TOC level), or a **subtitle** the importer
-  promotes out of run-on prose — the numbered key of a sample card (`1: NAME`) and the attribute
-  names under it (`STA (Stamina)`). Unlike `h`, a `sub` carries no case transform: its casing is
-  content, because the shortcut must stay caps while the expansion stays Title Case. Two structured
+  promotes out of run-on prose — the numbered key of a sample card (`1: NAME`), the attribute
+  names under it (`STA (Stamina)`), or an entry of a reference list. Unlike `h`, a `sub` carries no
+  case transform: its casing is content, because the shortcut must stay caps while the expansion
+  stays Title Case. A paragraph may also carry `segments` — the same text split at its
+  cross-references, in the `ArmyTextSegment` shape the unit card uses — and `text` always holds the
+  whole sentence, so the plain render and any text search work without the catalogs being loaded.
+  Three structured
   kinds join them: `{ kind: 'ladder', steps: [{ name, letter, dimensions }] }` — the book's one-line
   size chain as one row per size — `{ kind: 'aside', tone: 'hint' | 'note' | 'example', text }` — a
   Hint/Note/Example paragraph, boxed in a dashed border of its tone with the lead-in word as a
@@ -146,6 +150,28 @@ same scramble explains two repairs that look unrelated: `Reaction).` — the clo
 Activation (or Reaction)." — turned up welded to the front of 13's paragraph, and `unequipped.` —
 the closing of the Two-Handed Weapon note — stranded two blocks away, so the note is transcribed
 whole and the equip sentence gets its closing back through `PROSE_FIXES`.
+
+**Four reference chapters are generated from the app's own catalogs, not from the dump.** CLASSES,
+SKILLS, TRAITS and COMBAT ARTS are two-column list pages, and the column order interleaved them
+past repair: names glued to the wrong description (`DEAD BLEEDING A model in this State must
+perform a Toughness roll…` — which is Bleeding's rule under two headings), a chapter opening with
+orphaned sentence tails (`its base.`), headings lost between columns, words cut mid-letter (`at the
+beginning of Whil`). The app already holds the same rules as structured content — `classes.json`,
+`skills.json`, `traits.json`, `combat-arts.json`, the catalogs the unit card's popups read — so a
+reviewed `CATALOG_CHAPTERS` map replaces those entries' blocks wholesale: one `sub` per catalog
+entry in catalog order, then its rule text. Text lives in `description` or in `levels` depending on
+the catalog (most traits carry a single level), and the roman prefix is printed **only when an
+entry really has several levels** — Charm reads `I:` / `II:`, while Bleed's lone level is its whole
+rule and reads without a numeral. Cross-references survive as `segments`, so a linked word in the
+rulebook opens the same popup the unit card opens and the two can never quote different text;
+`rulesLinkPopup` resolves them against indexes the page passes down, fetched by
+`contentStore.loadArmyRules()` — the five rules catalogs only, not the units, items and upgrades the
+builder pulls in. Until they arrive `rulesIndexes` is `null` and a linked word reads as plain text
+rather than as a button that goes nowhere. `rulebook.spec.ts` pins all of it: subtitles equal to the
+catalog names in order, every subtitle followed by its text, each chapter's scrambled string gone,
+`text` equal to the concatenation of its `segments`, and every link in the book resolvable — an
+unresolvable one renders as prose and the reader never learns it was a reference. STATES and the
+GLOSSARY have no catalog, so they wait on page screenshots to be transcribed like 14's tables.
 
 **The sample-card key is a list of subtitles, not prose (2026-11-19, 1.2 first).** In a reviewed
 entry, `n: TITLE sentence` becomes a `sub` plus its `p`; a key may start mid-paragraph where the

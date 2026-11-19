@@ -1,7 +1,15 @@
 import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import type { RulebookEntry } from '$lib/domain';
+import type { ArmyRulesSpec, RulebookEntry } from '$lib/domain';
+import { indexArmyRules, rulesLinkPopup } from '$lib/domain';
+import {
+	loadArmyClasses,
+	loadArmyCombatArts,
+	loadArmySkills,
+	loadArmySpellcrafts,
+	loadArmyTraits
+} from './units';
 import { loadRulebook } from './rulebook';
 
 // The importer's reviewed repairs, asserted against the generated content so a re-import that
@@ -306,5 +314,97 @@ describe('rulebook content', () => {
 				e.blocks.every((b) => b.kind !== 'p' || !/^(Hint|Note|Example(\s\d+)?):/i.test(b.text))
 			)
 		).toBe(true);
+	});
+
+	it('builds the reference chapters from the app’s own catalogs', async () => {
+		const { sections } = await loadRulebook();
+		const chapters: [string, ArmyRulesSpec[]][] = [
+			['rb-9', await loadArmyClasses()],
+			['rb-10', await loadArmySkills()],
+			['rb-11', await loadArmyTraits()],
+			['rb-12', await loadArmyCombatArts()]
+		];
+		// A string only the dump's scrambled columns produced, per chapter: proof the generated
+		// text replaced it rather than sitting beside it.
+		const debris: Record<string, string> = {
+			'rb-9': 'LIST OF CLASSES',
+			'rb-10': 'choose one. BACKSTAB',
+			'rb-11': 'ACUTE SENSES This model',
+			'rb-12': 'Overdraw: When using a weapon with two RCH values'
+		};
+		for (const [id, catalog] of chapters) {
+			const chapter = entry(sections, id);
+			const subs = chapter.blocks.flatMap((b) => (b.kind === 'sub' ? [b.text] : []));
+			// One subtitle per catalog entry, in catalog order, each with its rule text beneath.
+			expect(subs, id).toEqual(catalog.map((item) => item.name));
+			for (const [index, block] of chapter.blocks.entries()) {
+				if (block.kind !== 'sub') continue;
+				const next = chapter.blocks[index + 1];
+				expect(next?.kind, `${id} ${block.text}`).toBe('p');
+			}
+			const text = chapter.blocks.flatMap((b) => ('text' in b ? [b.text] : [])).join(' ');
+			expect(text.includes(debris[id]), `${id} keeps "${debris[id]}"`).toBe(false);
+		}
+	});
+
+	it('numbers a multi-level entry and leaves a single level unnumbered', async () => {
+		const { sections } = await loadRulebook();
+		const skills = entry(sections, 'rb-10');
+		const charm = skills.blocks.findIndex((b) => b.kind === 'sub' && b.text === 'Charm');
+		expect(charm, 'Charm').toBeGreaterThan(0);
+		const levelOne = skills.blocks[charm + 1];
+		const levelTwo = skills.blocks[charm + 2];
+		expect(levelOne.kind === 'p' && levelOne.text.startsWith('I: '), 'level I').toBe(true);
+		expect(levelTwo.kind === 'p' && levelTwo.text.startsWith('II: '), 'level II').toBe(true);
+		// A trait's lone level is its whole rule, so it reads without a numeral.
+		const traits = entry(sections, 'rb-11');
+		const bleed = traits.blocks.findIndex((b) => b.kind === 'sub' && b.text === 'Bleed');
+		const rule = traits.blocks[bleed + 1];
+		expect(rule.kind === 'p' && !/^[IVX]+: /.test(rule.text), 'Bleed').toBe(true);
+	});
+
+	it('keeps a paragraph’s plain text equal to its linked segments', async () => {
+		const { sections } = await loadRulebook();
+		const linked = entriesOf(sections).flatMap((e) =>
+			e.blocks.flatMap((b) => (b.kind === 'p' && b.segments ? [b] : []))
+		);
+		expect(linked.length).toBeGreaterThan(0);
+		for (const block of linked) {
+			// The renderer falls back to `text` until the catalogs arrive, so the two must agree -
+			// a link that only exists in one of them is a sentence that reads differently.
+			if (block.kind !== 'p' || !block.segments) continue;
+			expect(block.text).toBe(block.segments.map((s) => s.text).join(''));
+		}
+	});
+
+	it('resolves every cross-reference the chapters carry', async () => {
+		const { sections } = await loadRulebook();
+		const [classes, skills, traits, combatArts, spellcrafts] = await Promise.all([
+			loadArmyClasses(),
+			loadArmySkills(),
+			loadArmyTraits(),
+			loadArmyCombatArts(),
+			loadArmySpellcrafts()
+		]);
+		const indexes = {
+			classes: indexArmyRules(classes),
+			skills: indexArmyRules(skills),
+			traits: indexArmyRules(traits),
+			combatArts: indexArmyRules(combatArts),
+			spellcrafts: indexArmyRules(spellcrafts)
+		};
+		const links = entriesOf(sections).flatMap((e) =>
+			e.blocks.flatMap((b) =>
+				b.kind === 'p' && b.segments
+					? b.segments.flatMap((segment) => (segment.link ? [segment.link] : []))
+					: []
+			)
+		);
+		expect(links.length).toBeGreaterThan(10);
+		for (const link of links) {
+			// An unresolvable link renders as plain text, so the word looks like prose and the
+			// reader never learns it was a cross-reference at all.
+			expect(rulesLinkPopup(indexes, link), `${link.type}:${link.id}`).not.toBeNull();
+		}
 	});
 });

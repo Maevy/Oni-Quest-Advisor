@@ -39,6 +39,7 @@
 		type ArmyFormat,
 		type ArmyRosterRow,
 		type ArmyImportError,
+		type ArmyRulesIndexes,
 		type ArmyView,
 		type BattleReportInput,
 		type BattleReportPlayer,
@@ -776,6 +777,15 @@
 	let armySpellcraftIndex = $derived(indexArmyRules(contentStore.armySpellcrafts));
 	let armyStratagemIndex = $derived(indexArmyRules(contentStore.armyStratagems));
 	let armyItemIndex = $derived(indexArmyRules(contentStore.armyItems));
+	// The rulebook's reference chapters quote the catalogs, so their cross-references resolve
+	// through the same indexes the unit card's popups use.
+	let armyRulesIndexes = $derived<ArmyRulesIndexes>({
+		classes: armyClassIndex,
+		skills: armySkillIndex,
+		traits: armyTraitIndex,
+		combatArts: armyCombatArtIndex,
+		spellcrafts: armySpellcraftIndex
+	});
 
 	// The armies attached to the current run, resolved for the read-only Army views.
 	let armyView = $derived(missionProgressStore.armyView());
@@ -1157,6 +1167,7 @@
 		onRulebookSelect={() =>
 			navigationStore.leaveMainMenu('rulebook', () => {
 				void contentStore.loadRulebook();
+				void contentStore.loadArmyRules();
 				void loadRulebookView();
 				navigationStore.openRulebook();
 			})}
@@ -1174,6 +1185,7 @@
 	{#if contentStore.rulebook && RulebookView}
 		<RulebookView
 			sections={contentStore.rulebook.sections}
+			rulesIndexes={contentStore.armyRulesLoaded ? armyRulesIndexes : null}
 			dropHeaderIn={navigationStore.previousScreen === 'main-menu'}
 			onReturn={() => navigationStore.returnToMainMenu()}
 		/>

@@ -65,8 +65,10 @@ class ContentStore {
 	schemes = $state<SchemeCard[]>([]);
 	loaded = $state(false);
 	armyLoaded = $state(false);
+	armyRulesLoaded = $state(false);
 	rulebook = $state<Rulebook | null>(null);
 	private armyLoading: Promise<void> | null = null;
+	private armyRulesLoading: Promise<void> | null = null;
 	private rulebookLoading: Promise<void> | null = null;
 
 	/** Core content needed immediately: missions, scheme decks, factions. */
@@ -122,6 +124,32 @@ class ContentStore {
 			this.armyLoaded = true;
 		})();
 		return this.armyLoading;
+	}
+
+	/**
+	 * The five rules catalogs a rules link resolves against, fetched on demand. The rulebook's
+	 * reference chapters are generated from them, so opening the book needs the same text the unit
+	 * card's popups read - but not the units, items and upgrades the army builder pulls in.
+	 */
+	loadArmyRules(): Promise<void> {
+		if (this.armyRulesLoaded) return Promise.resolve();
+		this.armyRulesLoading ??= (async () => {
+			const [armyClasses, armySkills, armyTraits, armyCombatArts, armySpellcrafts] =
+				await Promise.all([
+					loadArmyClasses(),
+					loadArmySkills(),
+					loadArmyTraits(),
+					loadArmyCombatArts(),
+					loadArmySpellcrafts()
+				]);
+			this.armyClasses = armyClasses;
+			this.armySkills = armySkills;
+			this.armyTraits = armyTraits;
+			this.armyCombatArts = armyCombatArts;
+			this.armySpellcrafts = armySpellcrafts;
+			this.armyRulesLoaded = true;
+		})();
+		return this.armyRulesLoading;
 	}
 
 	/** The rulebook text, fetched on demand when the rulebook screen is first entered. */

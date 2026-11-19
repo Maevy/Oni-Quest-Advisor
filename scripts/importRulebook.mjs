@@ -743,6 +743,92 @@ function structureCardKey(blocks, keys = new Set()) {
 	return out;
 }
 
+// ------------------------------------------------- chapters the app's own catalogs carry better
+// The reference lists are two-column pages, and the column order interleaved them past repair:
+// names glued to the wrong description ("DEAD BLEEDING A model in this State must perform a
+// Toughness roll…"), a chapter opening with orphaned sentence tails ("its base."), headings lost
+// between columns, words cut mid-letter ("at the beginning of Whil"). Where the app already owns
+// the same text as structured content - the catalogs the army builder and the rules popups read -
+// the chapter is generated from those instead: one subtitle per entry, its rule text beneath, a
+// level list for the leveled ones, and every cross-reference kept as a link. The chapter and the
+// popup then quote one text, so the book and the unit card can never disagree.
+const CATALOG_CHAPTERS = {
+	'rb-9': 'classes.json',
+	'rb-10': 'skills.json',
+	'rb-11': 'traits.json',
+	'rb-12': 'combat-arts.json'
+};
+
+const ROMAN_STEPS = [
+	[10, 'X'],
+	[9, 'IX'],
+	[5, 'V'],
+	[4, 'IV'],
+	[1, 'I']
+];
+
+/** Roman level suffix, the way the game prints it (Fencing III, Charm II). */
+function roman(level) {
+	let rest = level;
+	let out = '';
+	for (const [value, symbol] of ROMAN_STEPS) {
+		while (rest >= value) {
+			out += symbol;
+			rest -= value;
+		}
+	}
+	return out;
+}
+
+const flatten = (segments) => segments.map((segment) => segment.text).join('');
+
+/**
+ * One paragraph of catalog rule text. `text` is always the whole sentence, so the plain renderer
+ * and any text search read it without knowing about links; `segments` ride along only when a link
+ * is actually in them, which keeps most of the JSON at one string per paragraph.
+ */
+function ruleParagraph(segments, prefix = '') {
+	const text = prefix + flatten(segments);
+	if (!segments.some((segment) => segment.link)) return { kind: 'p', text };
+	return {
+		kind: 'p',
+		text,
+		segments: prefix === '' ? segments : [{ text: prefix }, ...segments]
+	};
+}
+
+/**
+ * One catalog entry as the chapter reads it: its name as a subtitle, then its rules. Text lives in
+ * `description` or in `levels` depending on the catalog - most traits carry a single level - so
+ * both are read, and the roman prefix is printed only when an entry really has several levels
+ * (Charm I/II, Fencing III); a lone level is the entry's whole rule and reads without one.
+ */
+function catalogBlocks(item) {
+	const blocks = [{ kind: 'sub', text: item.name }];
+	if (item.description?.length > 0) blocks.push(ruleParagraph(item.description));
+	const levels = Object.keys(item.levels ?? {})
+		.map(Number)
+		.sort((a, b) => a - b);
+	const numbered = levels.length > 1;
+	for (const level of levels) {
+		blocks.push(ruleParagraph(item.levels[level], numbered ? `${roman(level)}: ` : ''));
+	}
+	if (blocks.length === 1) warnings.push(`catalog entry carries no rule text: ${item.id}`);
+	return blocks;
+}
+
+for (const [id, file] of Object.entries(CATALOG_CHAPTERS)) {
+	const entry = [...result, ...result.flatMap((section) => section.children)].find(
+		(candidate) => candidate.id === id
+	);
+	if (!entry) {
+		warnings.push(`catalog chapter not in the index: ${id}`);
+		continue;
+	}
+	const catalog = JSON.parse(readFileSync(`src/lib/data/content/units/${file}`, 'utf8'));
+	entry.blocks = catalog.flatMap((item) => catalogBlocks(item));
+}
+
 for (const entry of [...result, ...result.flatMap((section) => section.children)]) {
 	const blocks = entry.blocks;
 	for (let i = blocks.length - 1; i >= 0; i--) {

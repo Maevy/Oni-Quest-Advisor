@@ -208,7 +208,11 @@ panel the prose caps itself at 68 characters (`sm:max-w-[68ch]`, 15 px/28 px aga
 14 px) — full-bleed, a paragraph ran 285 characters on one unbroken line. Hints, notes and examples
 render as dashed boxes in three tones — orange, greenish, grey — so they read apart from rule text.
 A table the book prints as one (14's example item profiles, eight columns wide) keeps its shape and
-scrolls sideways inside its own box rather than being squeezed into the measure.
+scrolls sideways inside its own box rather than being squeezed into the measure. The four reference
+lists — **CLASSES, SKILLS, TRAITS and COMBAT ARTS** — are generated from the app's own catalogs
+instead of the book's two-column text, so each entry reads as a heading with its rule beneath, a
+leveled one numbered I / II / III, and a cross-reference inside the prose is a link that opens the
+same rules popup the unit card opens (it renders as plain text until the catalogs arrive).
 The cap sits on each block
 because it is what defines the column the panel's width is derived from; illustrated entries draw
 their figures inline at that measure, and a figure is a tap target — it enlarges to the largest
