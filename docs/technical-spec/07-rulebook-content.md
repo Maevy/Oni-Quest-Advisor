@@ -41,8 +41,9 @@ re-extracted, and so the pipeline's output can be diffed against something known
   stays Title Case. A paragraph may also carry `segments` — the same text split at its
   cross-references, in the `ArmyTextSegment` shape the unit card uses — and `text` always holds the
   whole sentence, so the plain render and any text search work without the catalogs being loaded.
-  Three structured
-  kinds join them: `{ kind: 'ladder', steps: [{ name, letter, dimensions }] }` — the book's one-line
+  Five structured kinds join them: `{ kind: 'list', items }` — a bullet run the book prints as one
+  (Flying's eight restrictions), rendered as a real `<ul>` so the markers are markers —
+  `{ kind: 'ladder', steps: [{ name, letter, dimensions }] }` — the book's one-line
   size chain as one row per size — `{ kind: 'aside', tone: 'hint' | 'note' | 'example', text }` — a
   Hint/Note/Example paragraph, boxed in a dashed border of its tone with the lead-in word as a
   coloured label — `{ kind: 'table', headers, rows }` — a table the book prints as one (an example
@@ -150,6 +151,19 @@ same scramble explains two repairs that look unrelated: `Reaction).` — the clo
 Activation (or Reaction)." — turned up welded to the front of 13's paragraph, and `unequipped.` —
 the closing of the Two-Handed Weapon note — stranded two blocks away, so the note is transcribed
 whole and the equip sentence gets its closing back through `PROSE_FIXES`.
+
+**A chapter with nothing worth keeping is transcribed whole.** STATES arrived with every block
+scrambled — `DEAD BLEEDING A model in this State must perform a Toughness roll…` files Bleeding's
+rule under two headings, the chapter opens on orphaned sentence tails (`its base.`), `FATIGUED … at
+the beginning of Whil` is cut mid-word, and SHROUDED and ENGAGED lose their headings entirely — so
+there is no paragraph to match and repair. A reviewed `TRANSCRIBED_CHAPTERS` table therefore
+replaces the entry's blocks outright with the page's own text, transcribed by the maintainer: one
+paragraph per printed line (a line that does not end a sentence is a wrap and joins the next), a
+bullet run as one `list` block, and headings in the casing the app already uses for them —
+`UNIT_STATUS_LABELS`, so a chapter heading matches the name on the Battle Flower's status orb.
+Two obvious print faults were corrected rather than copied (`Melee Meapon Reach`, `againstShrouded`)
+and are pinned by the spec so the decision is visible; the book's own spellings are otherwise kept.
+The GLOSSARY is the last chapter in this state and waits on page screenshots.
 
 **Four reference chapters are generated from the app's own catalogs, not from the dump.** CLASSES,
 SKILLS, TRAITS and COMBAT ARTS are two-column list pages, and the column order interleaved them

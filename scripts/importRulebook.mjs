@@ -817,6 +817,186 @@ function catalogBlocks(item) {
 	return blocks;
 }
 
+// ----------------------------------------------------- chapters transcribed from the book
+// A chapter whose every dumped block is scrambled has nothing worth matching paragraph by
+// paragraph, so the reviewed blocks below replace the entry outright. The text is the book's,
+// transcribed from the page: one paragraph per printed line, a line that does not end a sentence
+// being a wrap and joined to the one after it, and the book's bullet runs as `list` blocks. State
+// names follow the app's own `UNIT_STATUS_LABELS` casing rather than the page's caps, so the
+// chapter's headings match what the Battle Flower's status orbs are called.
+const stateEntry = (name, ...blocks) => [{ kind: 'sub', text: name }, ...blocks];
+const para = (text) => ({ kind: 'p', text });
+const bullets = (items) => ({ kind: 'list', items });
+
+const TRANSCRIBED_CHAPTERS = {
+	'rb-8': [
+		...stateEntry(
+			'Bleeding',
+			para('A model in this State must perform a Toughness roll in its every Strategic Phase.'),
+			para('A failed roll causes the model to suffer a Wound.')
+		),
+		...stateEntry(
+			'Blinded',
+			para(
+				'A model in this State has no LoS (other than to itself) and cannot perform any Actions other than Assist, Dodge or Nothing.'
+			)
+		),
+		...stateEntry(
+			'Confused',
+			para(
+				'A model in this State has halved Offense, Defense, Accuracy, Intellect, Agility and Morale.'
+			)
+		),
+		...stateEntry('Crippled', para('A model in this State has halved Speed and Agility.')),
+		...stateEntry(
+			'Crouched',
+			para(
+				'The Hitbox of a Crouched model becomes the size and volume of its base. While in this State, the model’s Speed and Armor value is halved and its Attack Strike value becomes 1.'
+			),
+			para(
+				'Crouched models cannot make other models Engaged. During the Movement Step, a model in this State may only declare Walk or Idle.'
+			),
+			para(
+				'In the Active Role, this State may be voluntarily canceled during the model’s Movement Step.'
+			),
+			para('This State may also be canceled with a Dodge.')
+		),
+		...stateEntry(
+			'Dead',
+			para('A Dead model’s Hitbox becomes the size and volume of its base.'),
+			para(
+				'A Dead model cannot receive Activation Points and cannot perform Activations nor Reactions.'
+			),
+			para(
+				'Unless Stated otherwise, it cannot use or benefit from any Skills, Traits, Upgrades, Items etc.'
+			),
+			para(
+				'Unless stated otherwise, it is ignored for all impacts like scoring in Quests, Ranged Friendly Fire, etc. and does not obstruct Movement, but a model may not end their Movement on top of a Dead model.'
+			),
+			para('When a model enters Dead State, it retains its other States.'),
+			para('Unless specified otherwise, a Dead model cannot regain HP.')
+		),
+		...stateEntry(
+			'Engaged',
+			para(
+				'During the Movement Step, when in the Active Role, an Engaged activated model may only declare Idle or Walk. However, if it declares Walk, it can only move directly towards the enemy model that is causing the Engaged State.'
+			),
+			para(
+				'If a model is Engaged by more than one model, it must choose one of the enemy models causing the Engaged State when declaring the Walk Action and it must move directly towards that enemy model.'
+			),
+			para(
+				'While Engaged, a model may declare only Melee Attack, Assist (targeting itself) or Dodge. A model ceases to be Engaged when it leaves the Melee Weapon Reach of the enemy model, Disengages with a Dodge, or by rendering the enemy model into the Incapacitated, Petrified, Crouched or Dead State.'
+			),
+			para(
+				'While a model is Engaged, it automatically has LoS to all enemy models that are causing it to be Engaged, but cannot react against models outside of its Awareness.'
+			)
+		),
+		...stateEntry(
+			'Fatigued',
+			para(
+				'A model in this State cannot regain AP during the Upkeep Phase. This state is canceled at the beginning of this model’s next Strategic Phase.'
+			)
+		),
+		...stateEntry(
+			'Flying',
+			para('While in this State, the model:'),
+			bullets([
+				'Has doubled Speed.',
+				'Has Melee Attack Strike value of 1.',
+				'May move over scenery, obstacles and models, or end its Movement above them (unless the scenery is of an infinite height).',
+				'Cannot benefit from Cover.',
+				'Always has LoS to all models and all models have LoS to the Flying model.',
+				'Cannot become Engaged or cause Engaged.',
+				'Cannot voluntarily become Crouched.',
+				'Cannot be targeted by Melee Attacks, except by models that are also in the Flying State. However, if a model in this State declares a Melee Attack against a model that is not in the Flying State, the attacked model can declare a Melee Attack, targeting the Flying model.'
+			]),
+			para(
+				'The Flying State is automatically canceled if a model in this State becomes Incapacitated, Dead, Immobilized, Petrified or Crouched.'
+			),
+			para('Attack and Movement distances are measured as if the figure were placed on the field.')
+		),
+		...stateEntry(
+			'Immobilized',
+			para(
+				'A model in this State cannot perform any Movement, Special Movement or Special Action.'
+			),
+			para(
+				'This State can be canceled with a successful Dodge, which may be performed either with Agility or Toughness. When it declares Dodge, it cannot move or enter/cancel the Crouched State, unless it performs a successful Dodge.'
+			)
+		),
+		...stateEntry(
+			'Incapacitated',
+			para(
+				'When a model’s HP reaches 0, it becomes Incapacitated and immediately enters the Crouched State.'
+			),
+			para(
+				'The model retains all other States. An Incapacitated model cannot receive Activation Points and cannot perform Activations nor Reactions.'
+			),
+			para(
+				'Note: If it had remaining Activation Points at the time when it became Incapacitated, it keeps them until the End Phase of that turn.'
+			),
+			para(
+				'This State is canceled if the model regains at least 1 HP. If a model enters the Incapacitated State due to an effect but has more than 0 HP, the State is canceled during the model’s next Strategic Phase.'
+			),
+			para('When canceled, the model may voluntarily cancel Crouched.'),
+			para(
+				'An incapacitated Leader cannot use Stratagems. An already Incapacitated model that would suffer another Wound automatically becomes Dead.'
+			),
+			para(
+				'Unless stated otherwise, it cannot use or benefit from any Skills, Traits, Upgrades, Items, etc., and is ignored for all impacts such as scoring in Quests and Ranged Friendly Fire.'
+			),
+			para('They are still hit by Attacks, like AoEs or Sweep Attacks.')
+		),
+		...stateEntry(
+			'Panicked',
+			para(
+				'A Panicked model must perform a Morale roll at the beginning of its every Activation or Reaction.'
+			),
+			para(
+				'If it fails the roll when in its Active Role, it must perform an entire Run Movement towards the nearest open edge of the field. (If the distance from the two or more edges of the field were the same, the player must decide toward which the model will run to.)'
+			),
+			para(
+				'If it starts its turn Engaged it will declare Idle and Dodge. If the Movement of the model in this State would end past the edge of the field, the model is removed from play and counts as a loss. If the model fails the roll in its Reactive Role, it can only declare Dodge towards the edge of the field or Nothing as its Reaction.'
+			)
+		),
+		...stateEntry(
+			'Poisoned',
+			para(
+				'A model in this State must perform a Toughness roll with a -6 modifier in its every Strategic Phase. A failed roll causes the model to suffer a Wound.'
+			)
+		),
+		...stateEntry(
+			'Shrouded',
+			para('While a model is in this State, it is represented on the field by a Shrouded token.'),
+			para(
+				'A model in this State cannot be the target of Actions other than Perceive. Dodge does not have a target and is therefore a valid Reaction against Shrouded models.'
+			),
+			para(
+				'The Shrouded State is automatically canceled if the model declares a Normal Action (other than Nothing) or a Special Action. Performing an Attack while in this State reveals the model but grants the Surprise Attack Trait to its Attack.'
+			),
+			para(
+				'The model and profile concealed by the Shrouded token are considered secret information. The player controlling the model is not obliged to disclose the model’s identity or profile to other players as long as the model remains in this State.'
+			),
+			para(
+				'Note: Shrouded models retain all of their Skills, Traits, Size, etc.; however, this information is not publicly disclosed. The model has 360° Line of Sight (LoS).'
+			)
+		),
+		...stateEntry('Slowed', para('A model in this State has halved SPD.')),
+		...stateEntry('Weakened', para('A model in this State has halved Toughness, and -1 Stamina.'))
+	]
+};
+
+for (const [id, blocks] of Object.entries(TRANSCRIBED_CHAPTERS)) {
+	const entry = [...result, ...result.flatMap((section) => section.children)].find(
+		(candidate) => candidate.id === id
+	);
+	if (!entry) {
+		warnings.push(`transcribed chapter not in the index: ${id}`);
+		continue;
+	}
+	entry.blocks = blocks;
+}
+
 for (const [id, file] of Object.entries(CATALOG_CHAPTERS)) {
 	const entry = [...result, ...result.flatMap((section) => section.children)].find(
 		(candidate) => candidate.id === id

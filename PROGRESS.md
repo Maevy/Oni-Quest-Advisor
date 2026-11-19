@@ -48,6 +48,24 @@ persisted online shape needs the same conversation.
 
 ## What's next
 
+**Unreleased: STATES is transcribed from the page, and the rulebook grows a `list` block.** The
+maintainer pasted the chapter's sixteen states, so `TRANSCRIBED_CHAPTERS['rb-8']` replaces the
+entry's blocks outright — there was nothing in the dump worth matching: `DEAD BLEEDING A model in
+this State must perform a Toughness roll…` filed Bleeding's rule under two headings, the chapter
+opened on orphaned tails (`its base.`), `FATIGUED … at the beginning of Whil` was cut mid-word, and
+SHROUDED and ENGAGED had lost their headings entirely. The transcription keeps one paragraph per
+printed line (a line that does not end a sentence is a wrap and joins the next), headings in the
+casing `UNIT_STATUS_LABELS` already uses so the chapter matches the Battle Flower's status orbs, and
+the two Notes fall into the existing aside pass untouched. **Flying's eight restrictions needed a
+block kind the book's other shapes did not**: `{ kind: 'list', items }`, rendered as a real `<ul>`
+with disc markers, full-bleed on a phone and capped at the 68-character measure from `sm` up like
+the prose. Two obvious print faults were corrected rather than copied — `Melee Meapon Reach` and
+`againstShrouded` — and the spec pins both, so the decision is visible instead of buried. 958 tests
+pass; the draft harness grew to 103 assertions (sixteen headings in book order, the eight-item list,
+both Notes as dashed boxes, the scramble gone, the typo corrected) and rulebook-wide still passes 111. **The GLOSSARY (pages 100–101) is now the last scrambled chapter** and waits on screenshots.
+One harness trap worth keeping: `/STATES/i` also matches **1.9 STATES**, the game-phase section, so
+index clicks must be exact (`'8 STATES'`).
+
 **Unreleased: the four reference chapters are generated from the app's own catalogs.** CLASSES,
 SKILLS, TRAITS and COMBAT ARTS were the rulebook's worst pages — two-column lists the PDF's column
 order interleaved past repair: `DEAD BLEEDING A model in this State must perform a Toughness roll…`

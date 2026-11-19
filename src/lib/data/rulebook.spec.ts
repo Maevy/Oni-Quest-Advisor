@@ -210,6 +210,47 @@ describe('rulebook content', () => {
 		}
 	});
 
+	it('transcribes STATES from the page, notes boxed and Flying’s bullets as a list', async () => {
+		const { sections } = await loadRulebook();
+		const states = entry(sections, 'rb-8');
+		expect(states.blocks.flatMap((b) => (b.kind === 'sub' ? [b.text] : []))).toEqual([
+			'Bleeding',
+			'Blinded',
+			'Confused',
+			'Crippled',
+			'Crouched',
+			'Dead',
+			'Engaged',
+			'Fatigued',
+			'Flying',
+			'Immobilized',
+			'Incapacitated',
+			'Panicked',
+			'Poisoned',
+			'Shrouded',
+			'Slowed',
+			'Weakened'
+		]);
+		// Every state carries rule text beneath its heading, never another heading.
+		for (const [index, block] of states.blocks.entries()) {
+			if (block.kind !== 'sub') continue;
+			const next = states.blocks[index + 1];
+			expect(next !== undefined && next.kind !== 'sub', block.text).toBe(true);
+		}
+		const flying = states.blocks.findIndex((b) => b.kind === 'sub' && b.text === 'Flying');
+		const list = states.blocks[flying + 2];
+		expect(list.kind === 'list' && list.items.length === 8, 'Flying’s bullet run').toBe(true);
+		expect(list.kind === 'list' && list.items[0]).toBe('Has doubled Speed.');
+		const asides = states.blocks.flatMap((b) => (b.kind === 'aside' ? [b] : []));
+		expect(asides, 'the two Notes under Incapacitated and Shrouded').toHaveLength(2);
+		expect(asides.every((a) => a.tone === 'note')).toBe(true);
+		// The dump's two-column scramble is gone, mid-word cuts and all.
+		const text = states.blocks.flatMap((b) => ('text' in b ? [b.text] : [])).join(' ');
+		expect(text.includes('DEAD BLEEDING'), 'glued headings').toBe(false);
+		expect(text.includes('at the beginning of Whil'), 'mid-word cut').toBe(false);
+		expect(text.includes('Melee Meapon Reach'), 'the book’s typo, corrected').toBe(false);
+	});
+
 	it('ships every figure it references under static/rulebook/', async () => {
 		const { sections } = await loadRulebook();
 		const figures = entriesOf(sections).flatMap(figuresOf);

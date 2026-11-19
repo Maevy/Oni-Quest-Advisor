@@ -212,7 +212,9 @@ scrolls sideways inside its own box rather than being squeezed into the measure.
 lists — **CLASSES, SKILLS, TRAITS and COMBAT ARTS** — are generated from the app's own catalogs
 instead of the book's two-column text, so each entry reads as a heading with its rule beneath, a
 leveled one numbered I / II / III, and a cross-reference inside the prose is a link that opens the
-same rules popup the unit card opens (it renders as plain text until the catalogs arrive).
+same rules popup the unit card opens (it renders as plain text until the catalogs arrive). **STATES**
+is transcribed from the page instead: one heading per state in the casing the Battle Flower's status
+orbs use, its two Notes boxed, and Flying's restrictions as a real bullet list.
 The cap sits on each block
 because it is what defines the column the panel's width is derived from; illustrated entries draw
 their figures inline at that measure, and a figure is a tap target — it enlarges to the largest

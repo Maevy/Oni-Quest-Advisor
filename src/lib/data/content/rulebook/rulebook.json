@@ -2652,36 +2652,64 @@
 			"title": "STATES",
 			"blocks": [
 				{
-					"kind": "p",
-					"text": "its base."
+					"kind": "sub",
+					"text": "Bleeding"
 				},
 				{
 					"kind": "p",
-					"text": "becomes 1."
+					"text": "A model in this State must perform a Toughness roll in its every Strategic Phase."
 				},
 				{
 					"kind": "p",
-					"text": "DEAD BLEEDING A model in this State must perform a Toughness roll in its every Strategic Phase. A failed roll causes the model to suffer a Wound."
+					"text": "A failed roll causes the model to suffer a Wound."
+				},
+				{
+					"kind": "sub",
+					"text": "Blinded"
 				},
 				{
 					"kind": "p",
-					"text": "BLINDED A model in this State has no LoS (other than to itself) and cannot perform any Actions other than Assist, Dodge or Nothing."
+					"text": "A model in this State has no LoS (other than to itself) and cannot perform any Actions other than Assist, Dodge or Nothing."
+				},
+				{
+					"kind": "sub",
+					"text": "Confused"
 				},
 				{
 					"kind": "p",
-					"text": "CONFUSED A model in this State has halved Offense, Defense, Accuracy, Intellect, Agility and Morale."
+					"text": "A model in this State has halved Offense, Defense, Accuracy, Intellect, Agility and Morale."
+				},
+				{
+					"kind": "sub",
+					"text": "Crippled"
 				},
 				{
 					"kind": "p",
-					"text": "CRIPPLED A model in this State has halved Speed and Agility. CROUCHED The Hitbox of a Crouched model becomes the size and volume of"
+					"text": "A model in this State has halved Speed and Agility."
+				},
+				{
+					"kind": "sub",
+					"text": "Crouched"
 				},
 				{
 					"kind": "p",
-					"text": "While in this State, the model’s Speed and Armor value is halved and its Attack Strike value"
+					"text": "The Hitbox of a Crouched model becomes the size and volume of its base. While in this State, the model’s Speed and Armor value is halved and its Attack Strike value becomes 1."
 				},
 				{
 					"kind": "p",
-					"text": "Crouched models cannot make other models Engaged. During the Movement Step, a model in this State may only declare Walk or Idle. In the Active Role, this State may be voluntarily canceled during the model’s Movement Step. This State may also be canceled with a Dodge."
+					"text": "Crouched models cannot make other models Engaged. During the Movement Step, a model in this State may only declare Walk or Idle."
+				},
+				{
+					"kind": "p",
+					"text": "In the Active Role, this State may be voluntarily canceled during the model’s Movement Step."
+				},
+				{
+					"kind": "p",
+					"text": "This State may also be canceled with a Dodge."
+				},
+				{
+					"kind": "sub",
+					"text": "Dead"
 				},
 				{
 					"kind": "p",
@@ -2693,11 +2721,27 @@
 				},
 				{
 					"kind": "p",
-					"text": "Unless Stated otherwise, it cannot use or benefit from any Skills, Traits, Upgrades, Items etc. Unless stated otherwise, it is ignored for all impacts like scoring in Quests, Ranged Friendly Fire, etc. and does not obstruct Movement, but a model may not end their Movement on top of a Dead model."
+					"text": "Unless Stated otherwise, it cannot use or benefit from any Skills, Traits, Upgrades, Items etc."
 				},
 				{
 					"kind": "p",
-					"text": "When a model enters Dead State, it retains its other States. Unless specified otherwise, a Dead model cannot regain HP. LIST OF STATES this model’s next Strategic Phase.LIST OF STATES ENGAGED FLYING During the Movement Step, when in the Active Role, an Engaged activated model may only declare Idle or Walk. However, if it declares Walk, it can only move directly towards the enemy model that is causing the Engaged State."
+					"text": "Unless stated otherwise, it is ignored for all impacts like scoring in Quests, Ranged Friendly Fire, etc. and does not obstruct Movement, but a model may not end their Movement on top of a Dead model."
+				},
+				{
+					"kind": "p",
+					"text": "When a model enters Dead State, it retains its other States."
+				},
+				{
+					"kind": "p",
+					"text": "Unless specified otherwise, a Dead model cannot regain HP."
+				},
+				{
+					"kind": "sub",
+					"text": "Engaged"
+				},
+				{
+					"kind": "p",
+					"text": "During the Movement Step, when in the Active Role, an Engaged activated model may only declare Idle or Walk. However, if it declares Walk, it can only move directly towards the enemy model that is causing the Engaged State."
 				},
 				{
 					"kind": "p",
@@ -2705,51 +2749,72 @@
 				},
 				{
 					"kind": "p",
-					"text": "While Engaged, a model may declare only Melee Attack, Assist (targeting itself) or Dodge."
-				},
-				{
-					"kind": "p",
-					"text": "A model ceases to be Engaged when it leaves the Melee Meapon Reach of the enemy model, Disengages with a Dodge, or by rendering the enemy model into the Incapacitated, Petrified, Crouched or Dead State."
+					"text": "While Engaged, a model may declare only Melee Attack, Assist (targeting itself) or Dodge. A model ceases to be Engaged when it leaves the Melee Weapon Reach of the enemy model, Disengages with a Dodge, or by rendering the enemy model into the Incapacitated, Petrified, Crouched or Dead State."
 				},
 				{
 					"kind": "p",
 					"text": "While a model is Engaged, it automatically has LoS to all enemy models that are causing it to be Engaged, but cannot react against models outside of its Awareness."
 				},
 				{
-					"kind": "p",
-					"text": "FATIGUED A model in this State cannot regain AP during the Upkeep Phase. This state is canceled at the beginning of While in this State, the model:"
+					"kind": "sub",
+					"text": "Fatigued"
 				},
 				{
 					"kind": "p",
-					"text": "• Has doubled Speed."
+					"text": "A model in this State cannot regain AP during the Upkeep Phase. This state is canceled at the beginning of this model’s next Strategic Phase."
+				},
+				{
+					"kind": "sub",
+					"text": "Flying"
 				},
 				{
 					"kind": "p",
-					"text": "• Has Melee Attack Strike value of 1."
+					"text": "While in this State, the model:"
+				},
+				{
+					"kind": "list",
+					"items": [
+						"Has doubled Speed.",
+						"Has Melee Attack Strike value of 1.",
+						"May move over scenery, obstacles and models, or end its Movement above them (unless the scenery is of an infinite height).",
+						"Cannot benefit from Cover.",
+						"Always has LoS to all models and all models have LoS to the Flying model.",
+						"Cannot become Engaged or cause Engaged.",
+						"Cannot voluntarily become Crouched.",
+						"Cannot be targeted by Melee Attacks, except by models that are also in the Flying State. However, if a model in this State declares a Melee Attack against a model that is not in the Flying State, the attacked model can declare a Melee Attack, targeting the Flying model."
+					]
 				},
 				{
 					"kind": "p",
-					"text": "• May move over scenery, obstacles and models, or end its Movement above them (unless the scenery is of an infinite height). • Cannot benefit from Cover."
+					"text": "The Flying State is automatically canceled if a model in this State becomes Incapacitated, Dead, Immobilized, Petrified or Crouched."
 				},
 				{
 					"kind": "p",
-					"text": "• Always has LoS to all models and all models have LoS to the Flying model. • Cannot become Engaged or cause Engaged. • Cannot voluntarily become Crouched. • Cannot be targeted by Melee Attacks, except by models that are also in the Flying State. However, if a model in this State declares a Melee Attack against a model that is not in the Flying State, the attacked model can declare a Melee Attack, targeting the Flying model. The Flying State is automatically canceled if a model in this State becomes Incapacitated, Dead, Immobilized, Petrified or Crouched."
+					"text": "Attack and Movement distances are measured as if the figure were placed on the field."
+				},
+				{
+					"kind": "sub",
+					"text": "Immobilized"
 				},
 				{
 					"kind": "p",
-					"text": "Attack and Movement distances are measured as if the figure were placed on the field. will run to.) IMMOBILIZED A model in this State cannot perform any Movement, Special Movement or Special Action."
+					"text": "A model in this State cannot perform any Movement, Special Movement or Special Action."
 				},
 				{
 					"kind": "p",
 					"text": "This State can be canceled with a successful Dodge, which may be performed either with Agility or Toughness. When it declares Dodge, it cannot move or enter/cancel the Crouched State, unless it performs a successful Dodge."
 				},
 				{
-					"kind": "p",
-					"text": "INCAPACITATED When a model’s HP reaches 0, it becomes Incapacitated and immediately enters the Crouched State. The model retains all other States."
+					"kind": "sub",
+					"text": "Incapacitated"
 				},
 				{
 					"kind": "p",
-					"text": "An Incapacitated model cannot receive Activation Points and cannot perform Activations nor Reactions."
+					"text": "When a model’s HP reaches 0, it becomes Incapacitated and immediately enters the Crouched State."
+				},
+				{
+					"kind": "p",
+					"text": "The model retains all other States. An Incapacitated model cannot receive Activation Points and cannot perform Activations nor Reactions."
 				},
 				{
 					"kind": "aside",
@@ -2758,39 +2823,55 @@
 				},
 				{
 					"kind": "p",
-					"text": "This State is canceled if the model regains at least 1 HP. If a model enters the Incapacitated State due to an effect but has more than 0 HP, the State is canceled during the model’s next Strategic Phase. When canceled, the model may voluntarily cancel Crouched."
+					"text": "This State is canceled if the model regains at least 1 HP. If a model enters the Incapacitated State due to an effect but has more than 0 HP, the State is canceled during the model’s next Strategic Phase."
 				},
 				{
 					"kind": "p",
-					"text": "An incapacitated Leader cannot use Stratagems."
+					"text": "When canceled, the model may voluntarily cancel Crouched."
 				},
 				{
 					"kind": "p",
-					"text": "An already Incapacitated model that would suffer another Wound automatically becomes Dead."
+					"text": "An incapacitated Leader cannot use Stratagems. An already Incapacitated model that would suffer another Wound automatically becomes Dead."
 				},
 				{
 					"kind": "p",
-					"text": "Unless stated otherwise, it cannot use or benefit from any Skills, Traits, Upgrades, Items, etc., and is ignored for all impacts such as scoring in Quests and Ranged Friendly Fire. They are still hit by Attacks, like AoEs or Sweep Attacks."
+					"text": "Unless stated otherwise, it cannot use or benefit from any Skills, Traits, Upgrades, Items, etc., and is ignored for all impacts such as scoring in Quests and Ranged Friendly Fire."
 				},
 				{
 					"kind": "p",
-					"text": "PANICKED A Panicked model must perform a Morale roll at the beginning of its every Activation or Reaction. If it fails the roll when in its Active Role, it must perform an entire Run Movement towards the nearest open edge of the field. (If the distance from the two or more edges of the field were the same, the player must decide toward which the model"
+					"text": "They are still hit by Attacks, like AoEs or Sweep Attacks."
+				},
+				{
+					"kind": "sub",
+					"text": "Panicked"
 				},
 				{
 					"kind": "p",
-					"text": "If it starts its turn Engaged it will declare Idle and Dodge."
+					"text": "A Panicked model must perform a Morale roll at the beginning of its every Activation or Reaction."
 				},
 				{
 					"kind": "p",
-					"text": "If the Movement of the model in this State would end past the edge of the field, the model is removed from play and counts as a loss."
+					"text": "If it fails the roll when in its Active Role, it must perform an entire Run Movement towards the nearest open edge of the field. (If the distance from the two or more edges of the field were the same, the player must decide toward which the model will run to.)"
 				},
 				{
 					"kind": "p",
-					"text": "If the model fails the roll in its Reactive Role, it can only declare Dodge towards the edge of the field or Nothing as its Reaction."
+					"text": "If it starts its turn Engaged it will declare Idle and Dodge. If the Movement of the model in this State would end past the edge of the field, the model is removed from play and counts as a loss. If the model fails the roll in its Reactive Role, it can only declare Dodge towards the edge of the field or Nothing as its Reaction."
+				},
+				{
+					"kind": "sub",
+					"text": "Poisoned"
 				},
 				{
 					"kind": "p",
-					"text": "POISONED A model in this State must perform a Toughness roll with a -6 modifier in its every Strategic Phase. A failed roll causes the model to suffer a Wound. LIST OF STATES SHROUDED While a model is in this State, it is represented on the field by a Shrouded token."
+					"text": "A model in this State must perform a Toughness roll with a -6 modifier in its every Strategic Phase. A failed roll causes the model to suffer a Wound."
+				},
+				{
+					"kind": "sub",
+					"text": "Shrouded"
+				},
+				{
+					"kind": "p",
+					"text": "While a model is in this State, it is represented on the field by a Shrouded token."
 				},
 				{
 					"kind": "p",
@@ -2802,15 +2883,28 @@
 				},
 				{
 					"kind": "p",
-					"text": "The model and profile concealed by the Shrouded token are considered secret information. The player controlling the model is not obliged to disclose the model’s identity or profile to other players as long as the model remains in this State. LIST OF STATES Reinforcements Pack: Sunspear Note: Shrouded models retain all of their Skills, Traits, Size, etc.; however, this information is not publicly disclosed. The model has 360° Line of Sight (LoS)."
+					"text": "The model and profile concealed by the Shrouded token are considered secret information. The player controlling the model is not obliged to disclose the model’s identity or profile to other players as long as the model remains in this State."
+				},
+				{
+					"kind": "aside",
+					"tone": "note",
+					"text": "Note: Shrouded models retain all of their Skills, Traits, Size, etc.; however, this information is not publicly disclosed. The model has 360° Line of Sight (LoS)."
+				},
+				{
+					"kind": "sub",
+					"text": "Slowed"
 				},
 				{
 					"kind": "p",
-					"text": "SLOWED A model in this State has halved SPD."
+					"text": "A model in this State has halved SPD."
+				},
+				{
+					"kind": "sub",
+					"text": "Weakened"
 				},
 				{
 					"kind": "p",
-					"text": "WEAKENED A model in this State has halved Toughness, and -1 Stamina."
+					"text": "A model in this State has halved Toughness, and -1 Stamina."
 				}
 			],
 			"children": []

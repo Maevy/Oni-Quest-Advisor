@@ -374,6 +374,14 @@
 												{block.text}
 											{/if}
 										</p>
+									{:else if block.kind === 'list'}
+										<ul
+											class="list-disc space-y-1.5 pl-5 text-sm leading-relaxed text-slate-200 marker:text-teal-300/70 sm:max-w-[68ch] sm:text-[15px] sm:leading-7"
+										>
+											{#each block.items as item, itemIndex (itemIndex)}
+												<li>{item}</li>
+											{/each}
+										</ul>
 									{:else if block.kind === 'ladder'}
 										<!-- The book prints the size chain as one sentence; seven sizes in a line
 										     read as noise, so it becomes one row per size with the chain's own "<"
