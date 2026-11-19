@@ -113,7 +113,7 @@ section.
   Specs: `docs/functional-spec/08-army-builder.md`, `docs/technical-spec/05-army-data-format.md`.
 
 - **GameMode** → `'solo' | 'two-player'`, tracked in `navigationStore.gameMode`. The menu is two
-  levels: `main-menu` (**Army Builder**, an inert **Rulebook**, **Start a Game**) → `game-mode`
+  levels: `main-menu` (**Army Builder**, **Rulebook**, **Start a Game**) → `game-mode`
   (the four ways to play). The third of those, **"Dynamic 2 Player Online Game"**, opens the
   server-backed online flow — its own screens, not part of `GameMode`.
 - **MissionProgress** (solo) → checked objective counts, the chosen Scheme, a `schemeDraft`

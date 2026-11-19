@@ -13,12 +13,13 @@ for behaviour see `docs/`. Released history lives in [`ARCHIVE.md`](./ARCHIVE.md
   the diff over the persisted paths is empty. v0.12.2 (2026-11-09) was the Special Rules panel.
   Day-to-day work happens on **`develop`**, pushed to
   `git@github.com:Maevy/Oni-Quest-Advisor.git`.
-- `develop` is level with the tag. Count what is past it with
-  `git rev-list --count v0.12.3..develop` rather than trusting a number here; this bullet went
-  stale inside the session that wrote it four times, which is why it now carries neither a count
-  nor a feature name — the diff is the only version of this claim that cannot rot. What shipped,
-  with its decisions and traps, is in `ARCHIVE.md` — that file is the index into `git log`, not a
-  replacement.
+- `develop` carries unreleased work past the tag — the bullets under **What's next** are it. Count
+  what is past it with `git rev-list --count v0.12.3..develop` rather than trusting a number here;
+  this bullet went stale inside the session that wrote it four times, most recently as "level with
+  the tag", which the rulebook-width session of 2026-11-18 found eleven commits wrong. That is why
+  it carries neither a count nor a feature name — the diff is the only version of this claim that
+  cannot rot. What shipped, with its decisions and traps, is in `ARCHIVE.md` — that file is the
+  index into `git log`, not a replacement.
 - Missions bundled (`src/lib/data/content/missions/`, all Season 2): Treasure Hunt, Clue
   Trail, Magic Stones, Quarter War, Snail Chase, Supply Run, Toxic Infestation, Open
   Hostilities, Awaiting Reinforcements.
@@ -46,6 +47,46 @@ would read `undefined !== null` as combat-ready with no army behind it. Any futu
 persisted online shape needs the same conversation.
 
 ## What's next
+
+**Unreleased: the article panel hugs its column, and the reading surface is one fixed size.** A day
+after the measure landed, the empty frosted glass beside the 550 px column read worse than the cave
+beside the panel, so from `lg` up both panes are fixed widths — the 20 rem rail and a 36.5 rem
+article panel, the measure plus its own padding and border, glass ending exactly at the text edge —
+and the pair caps at 60 rem and centres: 320 + 584 px of reading surface, identical at 1024 and at
+2560, with the key art fully visible on both sides. **And the panel keeps that size in both states
+of the slide** — from `sm` up it centres in its pane below `lg` instead of stretching to the viewport
+when the index slides away, because hiding the index must not rescale the reading surface; under
+`sm` a 36.5 rem panel cannot fit a phone and adjusts to the pane, which is why the measure and the
+15 px scale start at `sm`, not `lg`. Two consequences. The margin-float figure
+placement decided with the measure is **dropped** — there is no pane width left beside the text for
+a float, and a figure that widened its panel would make the panel's width per-entry — so spec 07's
+`figure` block is now `{ kind, src, caption }`, drawn inline at the measure. And the harness's
+figure-margin assertion became a hugging assertion: `rulebook-wide.mjs` grown to 111 assertions
+(panel 584 ±2 at every width from `sm` up, closed and open alike, centred in its pane in slide mode;
+panel = prose + 34; ≥800 px of background across both sides at 1920; the phone's panel adjusting to
+its pane), `rulebook-draft.mjs`'s desktop block rewritten for the centred pair; 926 tests pass.
+
+**Unreleased: the rulebook reads on a widescreen.** The screen was the app's only full-bleed one,
+and prose is the one content that cannot stretch: measured on 2026-11-18, an open entry ran a
+285-character paragraph as **one unbroken 1842 px line** at 1920 (329 at 2560) against the phone's
+48 characters per line. From `lg` up the 200% strip stops sliding and becomes master–detail — the
+index a 20 rem rail that never leaves, the `^ Index ^` tab unrendered because there is nothing to
+go back to — the pair caps at 60 rem and centres like every other screen's column (the panel widths
+moved to fixed the next day, see the bullet above), and
+each text block caps itself at `lg:max-w-[68ch]` at 15 px/28 px: a 550 px column, 71–82 characters
+per line. Three traps worth carrying: **`max-w-prose` does not exist in Tailwind 4** (no
+`--container-prose` token in the default theme, typography plugin not installed, `npm install`
+blocked), so the measure is an arbitrary value; **the cap sits on each block**, because it is what
+defines the column the panel's fixed width is derived from; and **`lg:mx-auto` alone collapses
+the capped box to fit-content**, because an auto cross-axis margin switches off a flex item's
+cross-axis stretch — the `lg:w-full` beside it is load-bearing. The figure contract is decided
+before any figure exists (spec 07): a `figure` block kind drawn inline at the measure — the
+margin-float variant designed alongside it was dropped the next day with the hugging panel.
+Verified with a new 84-assertion Edge harness
+(`~/.qwen/tmp/oni-verify/rulebook-wide.mjs`) sampling 390/1023/1024/1440/1920/2560 — the phone's
+slide, gutter sliver and tab untouched, `computedStyle.translate` reading `-50%` there and `0px`
+from `lg` up — and `rulebook-draft.mjs` grown to 43 assertions with its desktop block rewritten to
+the master-detail contract; 926 tests pass.
 
 **Unreleased: Continuous is a linked rule, and the card's silent plain-text fallback has a guard.**
 The two Necromancy spells that open with the word — Command the Undead and Curse of Decay — spelled
@@ -290,8 +331,8 @@ waits on a phone's eyes now is whether that behind-the-glass depth reads well en
 and any further light work on top of it.
 
 **Unreleased: the visual overhaul has begun, and its first step is a two-level menu.** The entry
-screen is now `main-menu` — **Army Builder** (violet), an inert **Rulebook** (muted slate,
-`disabled` + `aria-disabled`, reserving the slot until there is content) and **Start a Game** (sky)
+screen is now `main-menu` — **Army Builder** (violet), a **Rulebook** (teal; inert and muted only
+until the populated book landed, see that bullet above) and **Start a Game** (sky)
 — and the four ways to play moved one level down onto `game-mode`, renamed **1 Player Match
 Tracker** / **2 Player Hot Seat Tracker** / **Dynamic 2 Player Online Game** / **Organize
 Tournament**. The hero block (Chiohime · title · Rasetsu) stays on the main menu, which is now the

@@ -77,16 +77,25 @@
 		{/snippet}
 	</ScreenHeader>
 
-	<div class="flex min-h-0 flex-1 flex-col px-4 pt-4 pb-6">
+	<div class="flex min-h-0 flex-1 flex-col px-4 pt-4 pb-6 lg:mx-auto lg:w-full lg:max-w-[60rem]">
 		<!-- The same strip the army builder slides: two half-width panes in a 200% track, the
 		     whole thing translated when an entry is open, so the index glides left and the text
-		     arrives from the right in one motion. -->
+		     arrives from the right in one motion. From `lg` up the slide stops and the strip is a
+		     master-detail pair instead: a desktop has room for the index and the article at once,
+		     and pushing the index off-screen hands all 1888px of a 1920 monitor to prose that
+		     reads best at 68 characters. Both panes are fixed widths from `lg` up - a 20rem rail
+		     and a 36.5rem article panel that hugs its 68ch column, glass ending at the text edge -
+		     and the assembly caps at 60rem and centres, so the reading surface is the same size on
+		     every desktop and the cave frames it instead of showing through an empty half-panel.
+		     The `lg:w-full` is load-bearing: an auto cross margin switches off a flex item's
+		     cross-axis stretch, so without a definite width the box collapses to its fit-content
+		     instead of centring. -->
 		<div class="relative min-h-0 flex-1 overflow-hidden" role="group" aria-label="Rulebook">
 			<div
-				class={'flex h-full w-[200%] transition-transform duration-300 ease-in-out' +
-					(showArticle ? ' -translate-x-1/2' : '')}
+				class={'flex h-full w-[200%] transition-transform duration-300 ease-in-out lg:w-full lg:gap-5' +
+					(showArticle ? ' -translate-x-1/2 lg:translate-x-0' : '')}
 			>
-				<section class="flex w-1/2 flex-col pr-2">
+				<section class="flex w-1/2 flex-col pr-2 lg:w-[20rem] lg:shrink-0 lg:pr-0">
 					<div
 						class="enter-rise enter-rise-1 flex min-h-0 flex-1 flex-col rounded-2xl border border-slate-700/50 bg-slate-800/40 p-4 backdrop-blur"
 					>
@@ -146,14 +155,18 @@
 					</div>
 				</section>
 
-				<section class="flex w-1/2 flex-col pl-2">
+				<section class="flex w-1/2 flex-col pl-2 lg:w-[36.5rem] lg:shrink-0 lg:pl-0">
+					<!-- One fixed size from `sm` up, in both states of the slide: hiding the index must
+					     not rescale the reading panel, so below `lg` it centres in its pane instead of
+					     stretching to the viewport. Under `sm` a 36.5rem panel cannot fit a phone, and
+					     there it adjusts to the pane as it always has. -->
 					<div
-						class="enter-rise enter-rise-2 flex min-h-0 flex-1 flex-col rounded-2xl border border-slate-700/50 bg-slate-800/40 p-4 backdrop-blur"
+						class="enter-rise enter-rise-2 flex min-h-0 flex-1 flex-col rounded-2xl border border-slate-700/50 bg-slate-800/40 p-4 backdrop-blur sm:mx-auto sm:w-[36.5rem]"
 					>
 						{#if opened}
 							<!-- Keyed so the heading replays its rise on every entry, not just the first. -->
 							{#key opened.entry.id}
-								<div class="mb-3 shrink-0">
+								<div class="mb-3 shrink-0 sm:max-w-[68ch]">
 									{#if opened.parent}
 										<p class="enter-rise text-xs tracking-wide text-slate-400 uppercase">
 											{opened.parent}
@@ -165,22 +178,33 @@
 									</h2>
 								</div>
 							{/key}
+							<!-- Each block caps itself at the measure rather than one capped wrapper: the
+							     panel's fixed 36.5rem is that measure plus this panel's padding and border,
+							     so the glass ends exactly at the text edge and the two stay in step. -->
 							<div
 								bind:this={articleScroll}
 								class="min-h-0 flex-1 space-y-3 overflow-y-auto overscroll-contain pr-1"
 							>
 								{#each opened.entry.blocks as block, index (`${opened.entry.id}-${index}`)}
 									{#if block.kind === 'h'}
-										<p class="pt-2 text-sm font-semibold tracking-wide text-sky-200 uppercase">
+										<p
+											class="pt-2 text-sm font-semibold tracking-wide text-sky-200 uppercase sm:max-w-[68ch] sm:text-[15px]"
+										>
 											{block.text}
 										</p>
 									{:else}
-										<p class="text-sm leading-relaxed text-slate-200">{block.text}</p>
+										<p
+											class="text-sm leading-relaxed text-slate-200 sm:max-w-[68ch] sm:text-[15px] sm:leading-7"
+										>
+											{block.text}
+										</p>
 									{/if}
 								{/each}
 								{#if (opened.entry.children ?? []).length > 0}
-									<p class="pt-2 text-xs tracking-wide text-slate-400 uppercase">In this section</p>
-									<ul class="space-y-1.5">
+									<p class="pt-2 text-xs tracking-wide text-slate-400 uppercase sm:max-w-[68ch]">
+										In this section
+									</p>
+									<ul class="space-y-1.5 sm:max-w-[68ch]">
 										{#each opened.entry.children ?? [] as child (child.id)}
 											<li>
 												<button
@@ -208,12 +232,13 @@
 	</div>
 
 	<!-- The way back: the builder's edge tab, turned upright. Centred with inset-y-0 + my-auto
-	     rather than a translate so the slide-in keyframe owns the transform on its own. -->
+	     rather than a translate so the slide-in keyframe owns the transform on its own. From `lg`
+	     up the index never left, so there is nothing to go back to. -->
 	{#if showArticle}
 		<button
 			type="button"
 			aria-label="Back to the rulebook index"
-			class="index-tab fixed inset-y-0 left-0 my-auto flex h-28 w-9 items-center justify-center rounded-r-xl bg-sky-300 transition-colors hover:bg-sky-200 active:bg-sky-200"
+			class="index-tab fixed inset-y-0 left-0 my-auto flex h-28 w-9 items-center justify-center rounded-r-xl bg-sky-300 transition-colors hover:bg-sky-200 active:bg-sky-200 lg:hidden"
 			onclick={() => (openId = null)}
 		>
 			<span class="block -rotate-90 text-sm font-bold whitespace-nowrap text-slate-950">

@@ -63,6 +63,44 @@ path (`/rulebook/<name>.webp`), the article renderer emits `<img loading="lazy">
 open article, and the importer copies the figures out of the PDF extract into that folder — so a
 figure costs a request only when a player actually reads the rule that carries it.
 
+## The screen's measure, and where a figure sits in it
+
+The rulebook is the app's only full-bleed screen — every other one centres a `max-w-xl` column —
+and prose is the one content that cannot stretch: measured on 2026-11-18, an open entry ran a
+285-character paragraph as **one unbroken 1842 px line** at 1920, and 329 characters at 2560,
+against the phone's 48 characters per line. The fix is three decisions, all in `RulebookView.svelte`:
+
+- **From `lg` the strip is master–detail, not a slide.** The index stays put as a 20 rem rail and
+  the `^ Index ^` tab does not render because the index never left. Below `lg` the 200% strip and
+  its slide are untouched.
+- **Both panes are fixed widths from `lg` up, and the pair caps at 60 rem and centres.** The
+  article panel is 36.5 rem — the 68 ch measure plus its own padding and border — so the frosted
+  glass ends exactly at the text edge and the reading surface is the same size on every desktop;
+  the cave frames it instead of showing through an empty half-panel. The panel keeps that size from
+  `sm` up even in the slide below `lg`, centred in its pane, because hiding the index must not
+  rescale the reading surface; under `sm` a 36.5 rem panel cannot fit a phone and adjusts to the
+  pane. (It was an 84 rem cap with a stretching article pane for one day, 2026-11-18; the empty
+  glass beside the column read worse than the cave beside the panel.)
+- **Each text block caps itself at `sm:max-w-[68ch]`** at 15 px/28 px (the phone keeps 14 px):
+  a 550 px column, 71–82 characters per line. `max-w-prose` is _not_ available — Tailwind 4's
+  default theme carries no `--container-prose` token and the typography plugin is not installed —
+  so the measure is an arbitrary value. The cap is per block because it is what defines the column
+  the panel's fixed width is derived from; the two must stay in step.
+
+**Figures are inline, at the measure.** When the illustrated edition lands, the importer writes a
+`figure` block kind — `{ kind: 'figure', src, caption }`, reviewed per figure the way the TOC table
+is — and the renderer draws it capped at the measure like a paragraph. A margin-float variant was
+designed and dropped on 2026-11-19 with the hugging panel: there is no pane width left beside the
+text for a float to live in, and a figure that widens its panel would make the panel's width
+per-entry. Tables, once reconstructed from the dump's per-cell geometry, need the opposite
+treatment: wider than the measure, inside an `overflow-x-auto` wrapper within the panel.
+
+Two CSS facts the verification harnesses depend on: Tailwind 4 implements `translate-*` through the
+CSS `translate` property, so a harness must measure pane rects (or `computedStyle.translate`) and
+never `transform`, which reads `none`; and an auto cross-axis margin switches off a flex item's
+cross-axis stretch, which is why the capped container carries `lg:w-full` — without a definite
+width, `lg:mx-auto` collapses the box to its fit-content instead of centring it.
+
 ## Where the structure comes from
 
 The importer carries the book's table of contents as a transcribed table (`TOC` in
@@ -122,3 +160,6 @@ text layer does not contain:
   once a pass over STATES and the GLOSSARY shows the guards do not split prose.
 - Reconstruct the book's tables from per-cell x geometry in the dump.
 - Full-text search across blocks; the screen's search currently matches entry and section titles.
+- The army builder shares the full-bleed strip and has no widescreen story either. Its rows
+  tolerate the width, but the `UnitCard`'s rule text has the same measure problem the rulebook
+  fixed on 2026-11-18; deliberately left out of scope then.

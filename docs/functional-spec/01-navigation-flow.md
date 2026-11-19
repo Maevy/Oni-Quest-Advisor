@@ -194,6 +194,22 @@ subtopics, each match naming the section it lives in; clearing it restores the f
 Like the builder, the screen is a full-height one (`h-dvh`, its panes scroll inside themselves) and
 the cave frame rides behind its panels.
 
+**Below `lg` the strip is a phone pattern; from `lg` up it is master–detail.** At 1024 px and wider
+the slide stops: the index stays put as a 20 rem rail on the left and the `^ Index ^` tab does not
+render because the index never left. Both panes are fixed widths up there — the rail, and a
+36.5 rem article panel that hugs its 68-character column so the frosted glass ends exactly at the
+text edge — and the pair caps at 60 rem and centres, the way every other screen centres its column,
+so the reading surface is the same size on every desktop and the cave frames it instead of showing
+through an empty half-panel. **The article panel is that same fixed size from `sm` up, in both
+states of the slide**: below `lg` it centres in its pane rather than stretching to the viewport when
+the index slides away, because hiding the index must not rescale the reading surface; under `sm` a
+36.5 rem panel cannot fit a phone, and there it adjusts to the pane as it always has. Inside the
+panel the prose caps itself at 68 characters (`sm:max-w-[68ch]`, 15 px/28 px against the phone's
+14 px) — full-bleed, a paragraph ran 285 characters on one unbroken line. The cap sits on each block
+because it is what defines the column the panel's width is derived from; illustrated entries draw
+their figures inline at that measure (the contract lives in
+[07-rulebook-content.md](../technical-spec/07-rulebook-content.md)).
+
 ## Screen 2 — Season Select (`season-select`)
 
 One button per season, derived from the bundled missions (`getSeasons()` — distinct `season`
