@@ -354,12 +354,20 @@
 							"text": "Note: unless somehow removed, the Items that are already in the model’s Inventory have to be included when calculating the total Weight and Quantity."
 						},
 						{
-							"kind": "p",
-							"text": "QTY (Quantity): indicates the amount of an Item a model has in its Inventory."
+							"kind": "sub",
+							"text": "QTY (Quantity)"
 						},
 						{
 							"kind": "p",
-							"text": "WGT (Weight): indicates the heaviness of a single Item in the model’s Inventory (or how cumbersome it is to carry around). Note that Weight is multiplied with Quantity when checking the total Weight of Items in the model’s Inventory, unless the Weight of an Item is 0. (Then only Quantity counts towards Total Weight)."
+							"text": "Indicates the amount of an Item a model has in its Inventory."
+						},
+						{
+							"kind": "sub",
+							"text": "WGT (Weight)"
+						},
+						{
+							"kind": "p",
+							"text": "Indicates the heaviness of a single Item in the model’s Inventory (or how cumbersome it is to carry around). Note that Weight is multiplied with Quantity when checking the total Weight of Items in the model’s Inventory, unless the Weight of an Item is 0. (Then only Quantity counts towards Total Weight)."
 						},
 						{
 							"kind": "sub",

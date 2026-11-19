@@ -143,7 +143,10 @@ or after a caps title word. 3's attribute table becomes one `sub` + `p` per row:
 followed by a shortcut, and each row's shortcut and expansion are normalised out of the small-caps
 mangle — shortcut to caps, expansion to Title Case with the dump's stray inner spaces merged
 (`D eFenSe` → `Defense`). The row gate is a reviewed attribute set, so a prose parenthesis like
-`Small (S)` is never read as a row. Where the column order stranded a description away from its key
+`Small (S)` is never read as a row — plus a reviewed per-entry `EXTRA_KEYS` list for the
+attribute-shaped labels that are not stats, which is how 13's `QTY (Quantity)` and `WGT (Weight)`
+got the same subtitle + sentence treatment (their colons go; the eleven stats never had one).
+Where the column order stranded a description away from its key
 — 6: LIMIT's sentence lands two paragraphs below it — a reviewed `MOVES` table puts it back, in
 either direction: a paragraph stranded below its heading moves up to it, and one the columns filed
 _above_ it (15: AFFILIATION's prose, ahead of its own subtitle) moves back down beside it. The

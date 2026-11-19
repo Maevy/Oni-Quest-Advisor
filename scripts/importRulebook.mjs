@@ -478,6 +478,13 @@ const DROPPED_BLOCKS = {
 	]
 };
 
+// Attribute-shaped labels that are not stats: they carry the same `ABC (Word): sentence` shape as
+// the eleven attributes, so they earn the same subtitle treatment. Reviewed per entry, because
+// the shape alone is not safe book-wide — a parenthetical mid-sentence would be cut in two.
+const EXTRA_KEYS = {
+	'rb-1.2': ['QTY', 'WGT']
+};
+
 // The four category labels of 14's example table, stranded as orphan paragraphs: each is the
 // heading of the sentence that follows it two blocks on, so it becomes that sentence's subtitle.
 const CATEGORY_HEADINGS = {
@@ -572,8 +579,9 @@ function titleCase(raw) {
 /** The numbered key of a sample card is a list of subtitles, not prose: "1: NAME The name of the
  *  model." becomes a subtitle plus its sentence, a key can start mid-paragraph where the column
  *  order glued it onto the previous one, and 3's attribute table - header glued to its first row,
- *  two rows glued into one paragraph - becomes one subtitle and sentence per attribute. */
-function structureCardKey(blocks) {
+ *  two rows glued into one paragraph - becomes one subtitle and sentence per attribute. Attribute-
+ *  shaped labels that are not stats (13's QTY and WGT) come in through `keys`. */
+function structureCardKey(blocks, keys = new Set()) {
 	const out = [];
 	for (const block of blocks) {
 		if (block.kind !== 'p') {
@@ -591,9 +599,18 @@ function structureCardKey(blocks) {
 			const body = segment.replace(ATTRIBUTE_HEADER, '');
 			for (const row of body.split(ROW_BOUNDARY)) {
 				const m = row.match(ROW);
-				if (m && ATTRIBUTES.has(m[1].toUpperCase())) {
-					out.push({ kind: 'sub', text: `${m[1].toUpperCase()} (${titleCase(m[2])})` });
-					if (m[3].trim() !== '') out.push({ kind: 'p', text: m[3].trim() });
+				const upper = m ? m[1].toUpperCase() : '';
+				if (m && (ATTRIBUTES.has(upper) || keys.has(upper))) {
+					out.push({ kind: 'sub', text: `${upper} (${titleCase(m[2])})` });
+					// The eleven stats arrive without a colon ("STA (Stamina) Indicates …"); the
+					// inventory's two labels keep theirs ("QTY (Quantity): indicates …"), so the
+					// colon goes and the sentence is capitalised to match the stats' shape.
+					const sentence = m[3].replace(/^:\s*/, '').trim();
+					if (sentence !== '')
+						out.push({
+							kind: 'p',
+							text: sentence.charAt(0).toUpperCase() + sentence.slice(1)
+						});
 				} else {
 					const steps = parseLadder(row);
 					out.push(steps ? { kind: 'ladder', steps } : { kind: 'p', text: row });
@@ -669,7 +686,7 @@ for (const entry of [...result, ...result.flatMap((section) => section.children)
 			if (at < 0) warnings.push(`block not found in ${entry.id}: "${dropped.text}"`);
 			else blocks.splice(at, 1);
 		}
-		entry.blocks = structureCardKey(blocks);
+		entry.blocks = structureCardKey(blocks, new Set(EXTRA_KEYS[entry.id] ?? []));
 		for (const fix of PROSE_FIXES[entry.id] ?? []) {
 			const at = entry.blocks.findIndex(
 				(b) => b.kind === 'p' && norm(b.text).startsWith(norm(fix.cut))

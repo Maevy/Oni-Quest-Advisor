@@ -133,6 +133,21 @@ describe('rulebook content', () => {
 		expect(texts).not.toContain('roll result.');
 	});
 
+	it('gives 13’s inventory labels the subtitle treatment the stats get', async () => {
+		const { sections } = await loadRulebook();
+		const profiles = entry(sections, 'rb-1.2');
+		const labels: [string, string][] = [
+			['QTY (Quantity)', 'Indicates the amount of an Item'],
+			['WGT (Weight)', 'Indicates the heaviness of a single Item']
+		];
+		for (const [label, sentence] of labels) {
+			const at = profiles.blocks.findIndex((b) => b.kind === 'sub' && b.text === label);
+			expect(at, label).toBeGreaterThan(0);
+			const next = profiles.blocks[at + 1];
+			expect(next.kind === 'p' && next.text.startsWith(sentence), label).toBe(true);
+		}
+	});
+
 	it('ships every figure it references under static/rulebook/', async () => {
 		const { sections } = await loadRulebook();
 		const figures = entriesOf(sections).flatMap(figuresOf);

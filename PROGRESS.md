@@ -71,7 +71,10 @@ banner-label soup, the stray `REROLL` / `roll result.` diagram label. The trap w
 `Reaction).` arrives **welded to the front of the 13: INVENTORY paragraph**, so a prefix-drop
 deleted a whole key of the sample card while every test about 12 stayed green; `DROPPED_FRAGMENTS`
 therefore strips a fragment off the paragraph it is glued to and drops only a paragraph left
-holding nothing but debris. **What 1.2 still carries, wanting a directive rather than a guess:**
+holding nothing but debris. **13's two inventory labels then got the same treatment as the eleven
+stats**: `QTY (Quantity)` and `WGT (Weight)` are attribute-shaped but not stats, so a reviewed
+per-entry `EXTRA_KEYS` list admits them to the same `sub` + sentence split (their colons go; the
+stats never had one). **What 1.2 still carries, wanting a directive rather than a guess:**
 the item-example table as run-on prose (it needs a table block kind to render as a table) and the
 stranded `unequipped.` that completes 14's "(or".
 
