@@ -16,6 +16,103 @@ worth knowing before touching the code.
 
 ---
 
+## v0.13.0 — the Rulebook ships, and the visual overhaul lands (2026-11-20, 20 commits)
+
+`git log v0.12.3..v0.13.0`. Three threads: the **Rulebook** becomes a real feature rather than an
+inert menu button, the **visual overhaul** that had been staging for weeks arrives on every screen,
+and the army side gains both a polish pass and its most consequential rules fix to date.
+
+### The Rulebook (`90f9be9`, `5fa13a9`, `1bbd4dc`, `7727996`, `c85cbf7`, `95ed9c5`, `b76a4f4`, `bc7b3e5`, `f2d45ad`, `d49336e`)
+
+The book's own table of contents — 19 sections, 55 subtopics, Core Rules v1.6 — behind the menu
+button that had been inert since the menu restructure. The pipeline is
+`scripts/dumpRulebookLines.mjs` (pdf.js line dump with x/y/height/width) →
+`scripts/importRulebook.mjs` (reviewed repairs, block structuring) → one static
+`content/rulebook/rulebook.json`, which the screen and its component share as a lazy chunk so the
+menu never pays for the book. Reading is a two-pane master–detail strip on a phone and, from `sm`
+up, one **fixed 584 px reading panel** beside a 320 px index rail that never scrolls away — hiding
+the index must not rescale the reading surface, which is why the panel is fixed rather than flexed.
+Prose caps at 68 characters per line, figures enlarge into a lightbox that glides back to its
+thumbnail and never upscales past the picture's own pixels, and the book's block shapes each got a
+block kind: `ladder` (the size chain), `aside` (Hint/Note/Example boxes), `table` (14's eight-column
+item profiles, scrolling sideways in their own box), `list` (Flying's restrictions), `terms` (the
+glossary as one `<dl>`), `figure`.
+
+**The dump is damage, and the repairs are reviewed tables, not heuristics.** A PDF's text layer
+arrives with the book's small-caps as `Front oF thE CArd`, diagram callout numbers glued onto prose,
+and — worst — two-column pages whose columns interleaved. Each repair is therefore an explicit
+reviewed table (`CAPTION_CHROME`, `PROSE_FIXES`, `JOINS`, `DROPPED_FRAGMENTS`, `CATEGORY_HEADINGS`,
+`MOVES`, `TRANSCRIPTIONS`, `TRANSCRIBED_CHAPTERS`, `RUN_IN_HEADINGS`, `EXTRA_KEYS`), every miss
+warns, and `rulebook.spec.ts` pins the result. Three chapters could not be repaired at all and were
+handled differently: **CLASSES, SKILLS, TRAITS and COMBAT ARTS are generated from the app's own
+catalogs** (23/24/69/5 entries, one subtitle each, roman level prefixes only when an entry really
+has several levels), which also gave the rulebook **live cross-references** — a linked word renders
+in the card's orange and opens the same `rulesLinkPopup` the unit card opens, so the book and the
+card cannot quote different text; **14's example item profiles**, **STATES** and the **GLOSSARY** are
+transcribed from the page by the maintainer, because their columns interleaved mid-word.
+
+### The mounted model plays by its mount's rules (`74f10f4`)
+
+Mounting the Lupus Rex under a Slayer Dragoon moved the stats, the size and the points — and left
+everything else the rider's: no Bite & Claws among its weapons, no Hit and Retreat among its Skills,
+no Acute Senses or Vigilance among its Traits, and a rules lookup asking a model that is not on the
+table. `resolveArmyEntries` merged `effectiveMountedStats` and `effectiveUnitSize` only, while every
+`UnitCard` reads Skills, Traits and Inventory from the row's `upgradedUnit`. The row now also
+carries **`effectiveUnit`**: the union of both models' Skills, Traits, Combat Arts, Spellcrafts,
+Stratagems, Special Rules and inventory, a shared leveled reference held at **the higher** level
+(never a sum), a shared trait's dynamic values unioned, and **one inventory slot per item id** —
+the card keys its item rows on the id, so a duplicate would be two rows under one key. On foot it
+_is_ `upgradedUnit`, the same object. All five card call sites and the three summon lookups read it.
+
+### The visual overhaul (`693282c`, `aa9fa9a`, `235ad1a`, `a5a2dc4`) and the builder's polish (`bd9b197`)
+
+The menu became two levels (`main-menu` → `game-mode`) with an SSR'd boot screen whose overlay is in
+the first painted HTML, the cave frame grew from the menu to sit behind the builder's panels, every
+screen gained a choreographed entry and exit, the footer became the fixed `SiteInfo` chrome, and the
+main menu now **arrives in beats** — a flat 200 ms fade read as a pop on a phone, judged on staging.
+The builder gained the copy orb and vertical stepper, the Load Army dialog, swipe anywhere in the
+strip with a warm `›` edge tab, a persistent top bar, and Return landing on the faction select.
+
+### `/lab` (`7b8d572`, `f9565af`)
+
+A rotatable CSS-3D table for rule demos with play/pause/rewind, and a coin that is an actual
+stacked-disc cylinder — the feasibility answer for illustrated rules, not a shipped feature.
+
+**Worth remembering: a mounted model is one model, but the army's _math_ is not.** Upgrade slots and
+cost gates belong to the rider, and `domain/guildhallExport.ts` writes a mounted copy as **two
+unlinked entries** with their own statlines and inventories, so handing the serializer the merged
+model would give Freecompany's builder the mount's Bite & Claws a second time. Both consumers stay
+on `upgradedUnit`, and `guildhallExport.spec.ts` pins it with a row whose `effectiveUnit` carries an
+item the fixture's index cannot resolve — a serializer that reached for it fails the build instead
+of writing one item too many.
+
+**Worth remembering: the importer's fragment rule is strip-or-drop, and getting it wrong loses
+content silently.** `Reaction).` — the closing of "…once per Activation (or Reaction)." — arrives
+_welded to the front of_ the `13: INVENTORY (X) It represents…` paragraph, so a naive prefix-drop
+deleted a whole key of the sample card while every assertion about the neighbouring key stayed
+green. A fragment is now cut off the paragraph it is glued to, and only a paragraph left holding
+nothing but debris is dropped whole.
+
+**Worth remembering: the trait catalog keeps its text in `levels`, not `description`.** Generating
+TRAITS from `description` alone produced 65 empty headings; only the importer's own "catalog entry
+carries no rule text" warning caught it. Text lives in either field depending on the catalog, and a
+lone level reads without a roman prefix.
+
+**Worth remembering: a transformed ancestor traps `fixed`.** The rulebook's strip is translated, so
+both the figure lightbox and the rules-popup stack render at the screen root — the third time this
+class of bug has shipped, and the reason the components layer file states it as a rule.
+
+**No database wipe.** The diff over `domain/online.ts`, `domain/tournamentEvent.ts`, `lib/server`
+and `routes/api` since v0.12.3 is empty: this release is client content, presentation and one derived
+row field, and an army code still decodes identically (`catalogFingerprint()` hashes ids and mount
+pairings, none of which moved). Verified by svelte-check (0 errors, 0 warnings), **959 unit tests
+across 42 files**, eslint and Prettier, `npm run build`, and the throwaway Edge harnesses — rulebook
+figures 44, rulebook draft 112, rulebook wide 111, mounted-card 34, plus the visual and builder
+passes (cave-frame 50, game-mode fade 14, builder entry 22, builder copies 20, builder swipe 13,
+builder fade 13, load-army 17, site-info 23, hero-scale 18, special-rules 17).
+
+---
+
 ## v0.12.3 — the campaign key art takes the background (2026-11-10, 2 commits)
 
 A promotional swap: the fixed background is now the new campaign's key art

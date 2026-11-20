@@ -118,6 +118,22 @@ section.
 
   Specs: `docs/functional-spec/08-army-builder.md`, `docs/technical-spec/05-army-data-format.md`.
 
+- **Rulebook** → generated static content, **never hand-edited**:
+  `scripts/dumpRulebookLines.mjs` (a pdf.js line dump of `data-import/rulebook.pdf`) →
+  `scripts/importRulebook.mjs` → `data/content/rulebook/rulebook.json`, which the screen and its
+  component share as a **lazy chunk** so the menu never pays for the book. Every repair of the PDF's
+  damage (the book's small-caps arriving as `Front oF thE CArd`, diagram callout numbers glued onto
+  prose, two-column pages whose columns interleaved) is a **reviewed table** that warns when it
+  stops matching — and the fragment rule is **strip-or-drop**, because a prefix-drop once deleted a
+  whole sample-card key (`Reaction).` was welded to the front of 13's paragraph). Four reference
+  chapters (CLASSES, SKILLS, TRAITS, COMBAT ARTS) are generated **from the army catalogs** instead
+  of the dump, which is also what gives the book live cross-references through `rulesLinkPopup`;
+  chapters the dump destroyed outright (14's item tables, STATES, GLOSSARY) are transcribed from
+  the page. Blocks are typed (`p`/`h`/`sub`/`list`/`terms`/`ladder`/`aside`/`table`/`figure`), a
+  paragraph may carry `segments` alongside its flat `text`, and its overlays render at the **screen
+  root** because the reading strip is translated.
+  Spec: `docs/technical-spec/07-rulebook-content.md`.
+
 - **GameMode** → `'solo' | 'two-player'`, tracked in `navigationStore.gameMode`. The menu is two
   levels: `main-menu` (**Army Builder**, **Rulebook**, **Start a Game**) → `game-mode`
   (the four ways to play). The third of those, **"Dynamic 2 Player Online Game"**, opens the
@@ -440,16 +456,19 @@ After code changes, verify with `npm run check`, `npm run lint`, and `npm run te
   Releases fast-forward merge `develop` into `main`, tag **`vX.Y.Z`** (annotated),
   and push branch + tag. Commit messages here are detailed by design — they are the
   authoritative record of why a change was made.
-- Current release: **v0.12.3** (2026-11-10 — the **campaign key art** takes the fixed background:
-  `assets/Background2.jpg`, the candlelit hall with the party on the bridge, replaces the
-  snowy-mountain key art to promote the new campaign; one import line, scrim and layers untouched),
-  tagged on `main` with **no database wipe** — the diff over the persisted paths is empty. The rule
-  it leaves behind: **a phone never sees the whole artwork** — `bg-cover bg-center` on a landscape
-  image in a portrait viewport shows its central vertical slice, so a background swap must be judged
-  on that crop (here it is the heroes, which reads as a poster) and on the bare text in the middle
-  band, where the scrim falls to 15% and the new art is bright; both facts live in the theme spec.
-  v0.12.2 (2026-11-09) was the Special Rules panel; v0.12.1 (2026-11-03) the Guildhall-export
-  hotfix. Production stays at `min_machines_running = 1` (since v0.11.0): Discord allows an
+- Current release: **v0.13.0** (2026-11-20 — the **Rulebook** ships as a real feature: the book's
+  own contents (19 sections, 55 subtopics, Core Rules v1.6) behind the menu button that had been
+  inert, plus the visual overhaul that had been staging for weeks (two-level menu, SSR'd boot
+  screen, cave frame behind the builder's panels, choreographed entries) and `effectiveUnit`, the
+  mounted model that finally plays by its mount's rules), tagged on `main` with **no database
+  wipe** — the diff over the persisted paths is empty. The rules it leaves behind: **the rulebook's
+  content is generated** — every repair is a reviewed table in `scripts/importRulebook.mjs` and
+  every miss warns, so hand-editing `rulebook.json` is lost at the next run — its fragment rule is
+  **strip-or-drop**, four reference chapters come **from the app's own catalogs** so the book and
+  the unit card cannot disagree, and a **mounted model is one model for rules but not for army
+  math** (the Guildhall export writes two unlinked entries and would double-count the mount's
+  weapon). v0.12.3 (2026-11-10) was the campaign key art; v0.12.2 the Special Rules panel.
+  Production stays at `min_machines_running = 1` (since v0.11.0): Discord allows an
   interaction 3 s and a cold wake measured 4.71 s, and a dropped interaction is never logged.
 - **The persisted online shape has no migration mechanism** — no `hydrateOnlineGameState`
   exists, so a field added to an online seat or game leaves older rows reading as corrupt (a
@@ -479,8 +498,8 @@ After code changes, verify with `npm run check`, `npm run lint`, and `npm run te
   the score/round controls, hot-seat mode, the online player journey, the army builder, the
   tournament, Chiyo-Bot and the Guildhall export. Entity glossary and screen map in its README.
 - `docs/technical-spec/` — visual theme, mission JSON format, map rendering, faction and
-  Scheme JSON, army content and the import pipeline, and the online architecture (state model,
-  API, SSE, SQLite, lifecycle).
+  Scheme JSON, army content and the import pipeline, the online architecture (state model,
+  API, SSE, SQLite, lifecycle), and the rulebook content pipeline.
 - `src/lib/*/CLAUDE.md` — the binding rules for adding files to a layer. Where a layer file
   and a spec disagree, **the layer file wins**: it is closer to the code and reviewed on every
   change.
