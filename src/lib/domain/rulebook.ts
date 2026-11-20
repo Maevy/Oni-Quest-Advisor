@@ -23,6 +23,7 @@ export type RulebookBlock =
 	| { kind: 'h' | 'sub'; text: string }
 	| { kind: 'p'; text: string; segments?: ArmyTextSegment[] }
 	| { kind: 'list'; items: string[] }
+	| { kind: 'terms'; items: { term: string; text: string }[] }
 	| { kind: 'ladder'; steps: { name: string; letter: string; dimensions: string }[] }
 	| { kind: 'aside'; tone: 'hint' | 'note' | 'example'; text: string }
 	| { kind: 'table'; headers: string[]; rows: string[][] }

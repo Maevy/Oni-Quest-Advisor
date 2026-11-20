@@ -41,8 +41,11 @@ re-extracted, and so the pipeline's output can be diffed against something known
   stays Title Case. A paragraph may also carry `segments` — the same text split at its
   cross-references, in the `ArmyTextSegment` shape the unit card uses — and `text` always holds the
   whole sentence, so the plain render and any text search work without the catalogs being loaded.
-  Five structured kinds join them: `{ kind: 'list', items }` — a bullet run the book prints as one
+  Six structured kinds join them: `{ kind: 'list', items }` — a bullet run the book prints as one
   (Flying's eight restrictions), rendered as a real `<ul>` so the markers are markers —
+  `{ kind: 'terms', items: [{ term, text }] }` — a definition list, rendered as a `<dl>` with the
+  term in sky semibold above its definition, because the glossary is read by walking down its terms
+  and 33 subtitles would drown the page —
   `{ kind: 'ladder', steps: [{ name, letter, dimensions }] }` — the book's one-line
   size chain as one row per size — `{ kind: 'aside', tone: 'hint' | 'note' | 'example', text }` — a
   Hint/Note/Example paragraph, boxed in a dashed border of its tone with the lead-in word as a
@@ -163,7 +166,12 @@ bullet run as one `list` block, and headings in the casing the app already uses 
 `UNIT_STATUS_LABELS`, so a chapter heading matches the name on the Battle Flower's status orb.
 Two obvious print faults were corrected rather than copied (`Melee Meapon Reach`, `againstShrouded`)
 and are pinned by the spec so the decision is visible; the book's own spellings are otherwise kept.
-The GLOSSARY is the last chapter in this state and waits on page screenshots.
+The GLOSSARY was the last such chapter and is transcribed the same way, but as one `terms` block
+rather than as headings: its two columns interleaved _mid-word_ (`can do (Class, Skill, Trait,
+Combat Art, H it A player spends an Activation Point to`), so nothing in the dump corresponds to a
+term any more. Its 33 entries keep the book's order, which is alphabetical only approximately —
+`Activate` follows `Activation Sequence` — so the spec pins the count, the ends and samples rather
+than a sort.
 
 **Four reference chapters are generated from the app's own catalogs, not from the dump.** CLASSES,
 SKILLS, TRAITS and COMBAT ARTS are two-column list pages, and the column order interleaved them

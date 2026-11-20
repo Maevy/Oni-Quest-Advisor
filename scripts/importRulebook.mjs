@@ -828,6 +828,99 @@ const stateEntry = (name, ...blocks) => [{ kind: 'sub', text: name }, ...blocks]
 const para = (text) => ({ kind: 'p', text });
 const bullets = (items) => ({ kind: 'list', items });
 
+/**
+ * The glossary's terms, transcribed from pages 100–101 in the book's own alphabetical order. The
+ * dump interleaved its two columns mid-word — "can do (Class, Skill, Trait, Combat Art, H it A
+ * player spends an Activation Point to" — so the chapter becomes one definition list rather than
+ * 33 competing headings: a glossary is read by walking down its terms.
+ */
+const GLOSSARY = [
+	[
+		'Ability',
+		'An umbrella term for things a model can do (Class, Skill, Trait, Combat Art, Spellcraft, Special).'
+	],
+	[
+		'Activation',
+		'The spending of an Activation Point of a model and the initiation of an Activation Sequence.'
+	],
+	[
+		'Activation Sequence',
+		'One Activation Sequence consists of an Active model activating, performing a Movement, getting reacted to by the Reactive models, performing an Action and resolving the situation.'
+	],
+	['Activate', 'A player spends an Activation Point to activate a model.'],
+	['Activated model', 'A model that declared Activation.'],
+	['Active model', 'A model in its Active Role.'],
+	[
+		'Allied/Friendly Model',
+		'A model that is either in your party or is a model of an ally - an allied player (and not of an opponent).'
+	],
+	['Alive Model', 'A model that is neither Dead nor Incapacitated.'],
+	[
+		'Away',
+		'When a model moves away from an object, the distance between the model and the object must continuously increase.'
+	],
+	['Damage', 'Wounds dealt to a model.'],
+	[
+		'Directly Toward',
+		'When a model moves directly toward an object, it must move along the shortest possible path between itself and the object.'
+	],
+	[
+		'Enemy/Hostile Model',
+		'Describes a model that isn’t an ally or a member of your party; it is the opponent’s/enemy’s/hostile model.'
+	],
+	['Hit', 'A successful Attack Roll is considered as delivering a Hit to the attacked model.'],
+	[
+		'HP VS Wound',
+		'HP (Health Points): The health of a model, representing how many Wounds it can withstand before becoming Incapacitated. A Wound is the Damage a model takes from a Hit.'
+	],
+	[
+		'Model',
+		'A model is an individual entity which has its own profile and is represented by a miniature or a token on the field. Players recruit models into their Parties.'
+	],
+	[
+		'Modified (attribute)',
+		'When various Abilities, Items, Spells etc. modify attributes, the attribute that has been modified is called “modified attribute”. Modifiers are numbers that are added to or subtracted from the model’s default attribute value. Modifiers can also double or halve attribute values.'
+	],
+	['Party', 'The group of models a player has under their control.'],
+	['Passive Effect', 'A continuous effect.'],
+	['Player', 'A person playing the game.'],
+	['React', 'To spend an Activation Point and declare Reaction against an activated model.'],
+	['Reactive model', 'A model in its Reactive Role.'],
+	['Reacting model', 'A model that declared Reaction.'],
+	[
+		'Secret/Private Information',
+		'Information that does not need to be disclosed to other players.'
+	],
+	['Spellcasting', 'Another word for Casting Spells.'],
+	['Spellcraft', 'Knowledge of magic and Spells.'],
+	[
+		'Strike',
+		'The number of rolls a model can perform when targeting either a foe or an ally with the Attack or Assist Actions. Oftentimes, when performing an Attack/Assist, the roll itself can also be called a Strike.'
+	],
+	['Target', 'The model that is targeted.'],
+	[
+		'To declare',
+		'To irrevocably commit or decide something. (For example, to declare an Attack means that the model will perform an Attack no matter what. This cannot be changed after the declaration was clearly set.)'
+	],
+	[
+		'To target',
+		'To designate a certain model to be the target (often of an Attack or other Action). Sometimes a part of terrain or scenery can be targeted instead of a model.'
+	],
+	[
+		'Toward',
+		'When a model moves toward an object, the distance between the model and the object must continuously decrease.'
+	],
+	[
+		'Value (attribute value)',
+		'The number that represents something, commonly a stat (statistic) found in the profiles.'
+	],
+	['Wearer', 'The model with an equipped Item in question.'],
+	[
+		'(X)',
+		'A variable, that can be found with some abilities and effects. Throughout the text of a certain ability or effect, the X is substituted with a word (commonly a number, Trait, Size, Type, etc.) found in the brackets of that ability on the model’s profile.'
+	]
+].map(([term, text]) => ({ term, text }));
+
 const TRANSCRIBED_CHAPTERS = {
 	'rb-8': [
 		...stateEntry(
@@ -983,7 +1076,9 @@ const TRANSCRIBED_CHAPTERS = {
 		),
 		...stateEntry('Slowed', para('A model in this State has halved SPD.')),
 		...stateEntry('Weakened', para('A model in this State has halved Toughness, and -1 Stamina.'))
-	]
+	],
+	// The glossary's two columns interleaved mid-word, so it is one definition list, not headings.
+	'rb-18': [{ kind: 'terms', items: GLOSSARY }]
 };
 
 for (const [id, blocks] of Object.entries(TRANSCRIBED_CHAPTERS)) {

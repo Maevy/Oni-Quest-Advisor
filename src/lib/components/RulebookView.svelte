@@ -374,6 +374,25 @@
 												{block.text}
 											{/if}
 										</p>
+									{:else if block.kind === 'terms'}
+										<!-- The glossary is a definition list, not 33 headings: term and definition
+										     read as one pair, so the eye walks down the terms. -->
+										<dl class="space-y-3.5 sm:max-w-[68ch]">
+											{#each block.items as item, itemIndex (itemIndex)}
+												<div>
+													<dt
+														class="text-[13px] font-semibold tracking-wide text-sky-200 sm:text-sm"
+													>
+														{item.term}
+													</dt>
+													<dd
+														class="mt-0.5 text-sm leading-relaxed text-slate-300 sm:text-[15px] sm:leading-7"
+													>
+														{item.text}
+													</dd>
+												</div>
+											{/each}
+										</dl>
 									{:else if block.kind === 'list'}
 										<ul
 											class="list-disc space-y-1.5 pl-5 text-sm leading-relaxed text-slate-200 marker:text-teal-300/70 sm:max-w-[68ch] sm:text-[15px] sm:leading-7"

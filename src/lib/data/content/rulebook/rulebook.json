@@ -5500,160 +5500,141 @@
 			"title": "GLOSSARY",
 			"blocks": [
 				{
-					"kind": "p",
-					"text": "can do (Class, Skill, Trait, Combat Art, H it A player spends an Activation Point to"
-				},
-				{
-					"kind": "p",
-					"text": "A model that is either in your party or is a model of an ally - an allied player"
-				},
-				{
-					"kind": "p",
-					"text": "When a model moves directly toward Ability An umbrella term for things a model"
-				},
-				{
-					"kind": "p",
-					"text": "Spellcraft, Special)."
-				},
-				{
-					"kind": "p",
-					"text": "ACtivAtion The spending of an Activation Point of a model and the initiation of an Activation Sequence."
-				},
-				{
-					"kind": "p",
-					"text": "ACtivAtion SequenCe One Activation Sequence consists of an Active model activating, performing a Movement, getting reacted to by the Reactive models, performing an Action and resolving the situation."
-				},
-				{
-					"kind": "p",
-					"text": "ACtivAte"
-				},
-				{
-					"kind": "p",
-					"text": "activate a model."
-				},
-				{
-					"kind": "p",
-					"text": "ACtivAteD MoDel A model that declared Activation."
-				},
-				{
-					"kind": "p",
-					"text": "ACtive MoDel A model in its Active Role."
-				},
-				{
-					"kind": "p",
-					"text": "AllieD/F rienDly MoDel"
-				},
-				{
-					"kind": "p",
-					"text": "(and not of an opponent)."
-				},
-				{
-					"kind": "p",
-					"text": "Alive MoDel A model that is neither Dead nor Incapacitated."
-				},
-				{
-					"kind": "p",
-					"text": "AWAy When a model moves away from an object, the distance between the model and the object must continuously increase."
-				},
-				{
-					"kind": "p",
-					"text": "DAMAge Wounds dealt to a model."
-				},
-				{
-					"kind": "p",
-					"text": "D ireCtly toWArD"
-				},
-				{
-					"kind": "p",
-					"text": "an object, it must move along the shortest possible path between itself and the object. eneMy/HoStile MoDel Describes a model that isn’t an ally or a member of your party; it is the opponent’s/enemy’s/hostile model."
-				},
-				{
-					"kind": "p",
-					"text": "A successful Attack Roll is considered as delivering a Hit to the attacked model."
-				},
-				{
-					"kind": "p",
-					"text": "HP vS WounD HP (Health Points): The health of a model, representing how many Wounds it can withstand before becoming Incapacitated. A Wound is the Damage a model takes from a Hit."
-				},
-				{
-					"kind": "p",
-					"text": "MoDel A model is an individual entity which has its own profile and is represented by a miniature or a token on the field. Players recruit models into their Parties."
-				},
-				{
-					"kind": "p",
-					"text": "MoDiFieD (Attribute) When various Abilities, Items, Spells etc. modify attributes, the attribute that has been modified is called “modified attribute”. Modifiers are numbers that are added to or subtracted from the model’s default attribute value. Modifiers can also double or halve attribute values."
-				},
-				{
-					"kind": "p",
-					"text": "PArty The group of models a player has under their control."
-				},
-				{
-					"kind": "p",
-					"text": "PASSive eFFeCt A continuous effect."
-				},
-				{
-					"kind": "p",
-					"text": "PlAyer A person playing the game."
-				},
-				{
-					"kind": "p",
-					"text": "reACt To spend an Activation Point and declare Reaction against an activated model. WeArer"
-				},
-				{
-					"kind": "p",
-					"text": "question."
-				},
-				{
-					"kind": "p",
-					"text": "(x) reACtive MoDel A model in its Reactive Role."
-				},
-				{
-					"kind": "p",
-					"text": "reACting MoDel A model that declared Reaction."
-				},
-				{
-					"kind": "p",
-					"text": "SeCret/PrivAte inForMAtion Information that does not need to be disclosed to other players."
-				},
-				{
-					"kind": "p",
-					"text": "SPellCASting Another word for Casting Spells."
-				},
-				{
-					"kind": "p",
-					"text": "SPellCrAFt Knowledge of magic and Spells."
-				},
-				{
-					"kind": "p",
-					"text": "StriKe The number of rolls a model can perform when targeting either a foe or an ally with the Attack or Assist Actions. Oftentimes, when performing an Attack/Assist, the roll itself can also be called a Strike."
-				},
-				{
-					"kind": "p",
-					"text": "tArget The model that is targeted."
-				},
-				{
-					"kind": "p",
-					"text": "to DeClAre To irrevocably commit or decide something. (For example, to declare an Attack means that the model will perform an Attack no matter what. This cannot be changed after the declaration was clearly set.)"
-				},
-				{
-					"kind": "p",
-					"text": "to tArget To designate a certain model to be the target (often of an Attack or other Action). Sometimes a part of terrain or scenery can be targeted instead of a model."
-				},
-				{
-					"kind": "p",
-					"text": "toWArD When a model moves toward an object, the distance between the model and the object must continuously decrease."
-				},
-				{
-					"kind": "p",
-					"text": "vAlue (Attribute vAlue) The number that represents something, commonly a stat (statistic) found in the profiles."
-				},
-				{
-					"kind": "p",
-					"text": "The model with an equipped Item in"
-				},
-				{
-					"kind": "p",
-					"text": "A variable, that can be found with some abilities and effects. Throughout the text of a certain ability or effect, the X is substituted with a word (commonly a number, Trait, Size, Type, etc.) found in the brackets of that ability on the model’s profile."
+					"kind": "terms",
+					"items": [
+						{
+							"term": "Ability",
+							"text": "An umbrella term for things a model can do (Class, Skill, Trait, Combat Art, Spellcraft, Special)."
+						},
+						{
+							"term": "Activation",
+							"text": "The spending of an Activation Point of a model and the initiation of an Activation Sequence."
+						},
+						{
+							"term": "Activation Sequence",
+							"text": "One Activation Sequence consists of an Active model activating, performing a Movement, getting reacted to by the Reactive models, performing an Action and resolving the situation."
+						},
+						{
+							"term": "Activate",
+							"text": "A player spends an Activation Point to activate a model."
+						},
+						{
+							"term": "Activated model",
+							"text": "A model that declared Activation."
+						},
+						{
+							"term": "Active model",
+							"text": "A model in its Active Role."
+						},
+						{
+							"term": "Allied/Friendly Model",
+							"text": "A model that is either in your party or is a model of an ally - an allied player (and not of an opponent)."
+						},
+						{
+							"term": "Alive Model",
+							"text": "A model that is neither Dead nor Incapacitated."
+						},
+						{
+							"term": "Away",
+							"text": "When a model moves away from an object, the distance between the model and the object must continuously increase."
+						},
+						{
+							"term": "Damage",
+							"text": "Wounds dealt to a model."
+						},
+						{
+							"term": "Directly Toward",
+							"text": "When a model moves directly toward an object, it must move along the shortest possible path between itself and the object."
+						},
+						{
+							"term": "Enemy/Hostile Model",
+							"text": "Describes a model that isn’t an ally or a member of your party; it is the opponent’s/enemy’s/hostile model."
+						},
+						{
+							"term": "Hit",
+							"text": "A successful Attack Roll is considered as delivering a Hit to the attacked model."
+						},
+						{
+							"term": "HP VS Wound",
+							"text": "HP (Health Points): The health of a model, representing how many Wounds it can withstand before becoming Incapacitated. A Wound is the Damage a model takes from a Hit."
+						},
+						{
+							"term": "Model",
+							"text": "A model is an individual entity which has its own profile and is represented by a miniature or a token on the field. Players recruit models into their Parties."
+						},
+						{
+							"term": "Modified (attribute)",
+							"text": "When various Abilities, Items, Spells etc. modify attributes, the attribute that has been modified is called “modified attribute”. Modifiers are numbers that are added to or subtracted from the model’s default attribute value. Modifiers can also double or halve attribute values."
+						},
+						{
+							"term": "Party",
+							"text": "The group of models a player has under their control."
+						},
+						{
+							"term": "Passive Effect",
+							"text": "A continuous effect."
+						},
+						{
+							"term": "Player",
+							"text": "A person playing the game."
+						},
+						{
+							"term": "React",
+							"text": "To spend an Activation Point and declare Reaction against an activated model."
+						},
+						{
+							"term": "Reactive model",
+							"text": "A model in its Reactive Role."
+						},
+						{
+							"term": "Reacting model",
+							"text": "A model that declared Reaction."
+						},
+						{
+							"term": "Secret/Private Information",
+							"text": "Information that does not need to be disclosed to other players."
+						},
+						{
+							"term": "Spellcasting",
+							"text": "Another word for Casting Spells."
+						},
+						{
+							"term": "Spellcraft",
+							"text": "Knowledge of magic and Spells."
+						},
+						{
+							"term": "Strike",
+							"text": "The number of rolls a model can perform when targeting either a foe or an ally with the Attack or Assist Actions. Oftentimes, when performing an Attack/Assist, the roll itself can also be called a Strike."
+						},
+						{
+							"term": "Target",
+							"text": "The model that is targeted."
+						},
+						{
+							"term": "To declare",
+							"text": "To irrevocably commit or decide something. (For example, to declare an Attack means that the model will perform an Attack no matter what. This cannot be changed after the declaration was clearly set.)"
+						},
+						{
+							"term": "To target",
+							"text": "To designate a certain model to be the target (often of an Attack or other Action). Sometimes a part of terrain or scenery can be targeted instead of a model."
+						},
+						{
+							"term": "Toward",
+							"text": "When a model moves toward an object, the distance between the model and the object must continuously decrease."
+						},
+						{
+							"term": "Value (attribute value)",
+							"text": "The number that represents something, commonly a stat (statistic) found in the profiles."
+						},
+						{
+							"term": "Wearer",
+							"text": "The model with an equipped Item in question."
+						},
+						{
+							"term": "(X)",
+							"text": "A variable, that can be found with some abilities and effects. Throughout the text of a certain ability or effect, the X is substituted with a word (commonly a number, Trait, Size, Type, etc.) found in the brackets of that ability on the model’s profile."
+						}
+					]
 				}
 			],
 			"children": []

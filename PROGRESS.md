@@ -48,6 +48,21 @@ persisted online shape needs the same conversation.
 
 ## What's next
 
+**Unreleased: the GLOSSARY is transcribed, and reads as one definition list.** The last scrambled
+chapter is done: the maintainer pasted pages 100–101, whose two columns the dump had interleaved
+_mid-word_ (`can do (Class, Skill, Trait, Combat Art, H it A player spends an Activation Point to`),
+so nothing in it corresponds to a term any more. `TRANSCRIBED_CHAPTERS['rb-18']` is therefore a
+single new block kind — `{ kind: 'terms', items: [{ term, text }] }` — rendered as a `<dl>` with the
+term in sky semibold above its definition, because 33 subtitles would drown a glossary you read by
+walking down its terms. All 33 entries keep the book's order, which is alphabetical only
+approximately (`Activate` follows `Activation Sequence`), so the spec pins the count, the ends
+(`Ability` … `(X)`) and samples rather than a sort. One print fault corrected and pinned:
+`stat(statistic)` → `stat (statistic)`. 959 tests pass; the draft harness grew to 112 assertions
+(one `dl` of 33 pairs, no competing subtitles, terms semibold and brighter than their definitions,
+full-bleed on a phone, the interleave and the missing space gone) and rulebook-wide still passes 111. **Every rulebook chapter now reads as intended** — what is left is only what the book itself
+prints. Harness note: the chapter `h2` lives in the pane's pinned header, _outside_ the scroller, so
+a heading count taken from inside the scroller reads 0.
+
 **Unreleased: STATES is transcribed from the page, and the rulebook grows a `list` block.** The
 maintainer pasted the chapter's sixteen states, so `TRANSCRIBED_CHAPTERS['rb-8']` replaces the
 entry's blocks outright — there was nothing in the dump worth matching: `DEAD BLEEDING A model in

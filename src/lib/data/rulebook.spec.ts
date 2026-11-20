@@ -251,6 +251,30 @@ describe('rulebook content', () => {
 		expect(text.includes('Melee Meapon Reach'), 'the book’s typo, corrected').toBe(false);
 	});
 
+	it('transcribes the glossary as one definition list', async () => {
+		const { sections } = await loadRulebook();
+		const glossary = entry(sections, 'rb-18');
+		// One block, not 33 headings: a glossary is read by walking down its terms.
+		expect(glossary.blocks).toHaveLength(1);
+		const block = glossary.blocks[0];
+		expect(block.kind).toBe('terms');
+		if (block.kind !== 'terms') return;
+		expect(block.items).toHaveLength(33);
+		expect(block.items[0].term).toBe('Ability');
+		expect(block.items[32].term).toBe('(X)');
+		for (const item of block.items) {
+			expect(item.term.length, item.term).toBeGreaterThan(0);
+			expect(item.text.length, item.term).toBeGreaterThan(10);
+		}
+		// The dump interleaved the two columns mid-word; none of that survives.
+		const flat = JSON.stringify(block.items);
+		expect(flat.includes('H it A player spends'), 'mid-word interleave').toBe(false);
+		expect(flat.includes('stat(statistic)'), 'the missing space, corrected').toBe(false);
+		expect(block.items.find((i) => i.term === 'Activate')?.text).toBe(
+			'A player spends an Activation Point to activate a model.'
+		);
+	});
+
 	it('ships every figure it references under static/rulebook/', async () => {
 		const { sections } = await loadRulebook();
 		const figures = entriesOf(sections).flatMap(figuresOf);
