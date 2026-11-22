@@ -1484,6 +1484,11 @@ export function classPopupFor(entry: ArmyRulesSpec | undefined): ArmyRulesPopup 
 	return { title: entry.name, sections: [{ available: true, text: entry.description ?? [] }] };
 }
 
+/** The popup for a picked upgrade: its description as a single section, links intact. */
+export function upgradePopupFor(upgrade: ArmyUpgradeSpec): ArmyRulesPopup {
+	return { title: upgrade.name, sections: [{ available: true, text: upgrade.description }] };
+}
+
 function leveledSections(
 	entry: ArmyRulesSpec,
 	level: number,

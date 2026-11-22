@@ -163,6 +163,8 @@
 		mountName?: string;
 		/** Item index with upgrade item overrides merged in (roster cards only). */
 		itemIndex?: Record<string, ArmyItemSpec>;
+		/** The copy's picked upgrades; absent on a catalog unit nobody has picked yet. */
+		upgrades?: ArmyUpgradeSpec[];
 	} | null>(null);
 	/** The roster row currently choosing an upgrade, while the picker is open. */
 	let pickerRow = $state<ArmyRosterRow | null>(null);
@@ -593,7 +595,8 @@
 															size: row.effectiveSize,
 															mounted: row.mounted,
 															mountName: row.mount?.name,
-															itemIndex: { ...itemIndex, ...row.itemOverrides }
+															itemIndex: { ...itemIndex, ...row.itemOverrides },
+															upgrades: row.upgrades
 														};
 													}}
 												>
@@ -821,6 +824,7 @@
 				size={selectedCard.size}
 				mounted={selectedCard.mounted}
 				mountName={selectedCard.mountName}
+				upgrades={selectedCard.upgrades}
 				onClose={() => (selectedCard = null)}
 			/>
 		{/if}

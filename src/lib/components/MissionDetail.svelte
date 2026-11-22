@@ -511,6 +511,7 @@
 		size={armyCardRow.effectiveSize}
 		mounted={armyCardRow.mounted}
 		mountName={armyCardRow.mount?.name}
+		upgrades={armyCardRow.upgrades}
 		onClose={() => (armyCardRow = null)}
 	/>
 {/if}

@@ -677,6 +677,7 @@
 		size={selfRow.effectiveSize}
 		mounted={selfRow.mounted}
 		mountName={selfRow.mount?.name}
+		upgrades={selfRow.upgrades}
 		onClose={() => (selfInfo = false)}
 	/>
 {/if}

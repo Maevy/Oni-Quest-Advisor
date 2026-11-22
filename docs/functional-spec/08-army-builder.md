@@ -168,9 +168,10 @@ mount's own Skills, Traits and natural weapons among the rider's (see _Mounts_),
 is one model in play.
 
 Below, in this order: **Skills → Traits → Combat Arts → Spellcrafts**, a divider, then
-**Inventory → Stratagems**, a divider, then **Special Rules**. The first divider exists because
-the four above it are the model's own rules while Inventory and Stratagems are its equipment and
-options, and it renders only when equipment exists. **Special Rules carries its own divider** so
+**Upgrades → Inventory → Stratagems**, a divider, then **Special Rules**. The first divider
+exists because the four above it are the model's own rules while everything below it is what
+this copy carries — its picked upgrades, its equipment and its options — and it renders only
+when at least one of those exists. **Special Rules carries its own divider** so
 the panel is visually separated whether or not the model has equipment — which matters most for
 the models that have none: Tomoe, Endless Rain has neither inventory nor stratagems, so hers is
 the only rule on the card and the divider is what sets it apart.
@@ -185,6 +186,11 @@ the only rule on the card and the divider is what sets it apart.
   **PW** and **STK** resolved against _this unit's_ stats (so `INT -3` reads `INT (12) -3`). Only
   spells the unit can actually cast are listed — its group, at or below its level, in its
   Affinity elements. With none: _"No spells at this level for the unit's affinities."_
+- **Upgrades** lists the upgrades picked for this copy as orange pills — the same label the army
+  rows wear, icon included once the catalog carries one — each opening its description as a rules
+  popup, cross-reference links included.
+  Only a copy that has picks carries the section: a catalog unit nobody has picked yet, a summoned
+  creature and a Roster-format copy (whose equipment pool assigns no upgrades to copies) show none.
 - **Inventory** is headed **"INVENTORY ({used}/{total} Space used)"**, grouped
   Weapons / Shields / Accessories / Consumables, each item showing PW, RCH, STK, QTY and WGT.
   Inscribed items (a Glyphscribe choice) show their modified weight and strike here.

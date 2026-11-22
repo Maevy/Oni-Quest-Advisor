@@ -66,6 +66,7 @@
 		size={cardRow.effectiveSize}
 		mounted={cardRow.mounted}
 		mountName={cardRow.mount?.name}
+		upgrades={cardRow.upgrades}
 		onClose={() => (cardRow = null)}
 	/>
 {/if}

@@ -53,6 +53,7 @@ import {
 	upgradeCostInArmy,
 	upgradeItemOverrides,
 	upgradeOptionUsable,
+	upgradePopupFor,
 	upgradeSlotsFor,
 	upgradesForFaction,
 	unitsForFaction,
@@ -612,6 +613,27 @@ describe('classPopupFor', () => {
 
 	it('is null for a missing entry', () => {
 		expect(classPopupFor(undefined)).toBeNull();
+	});
+});
+
+describe('upgradePopupFor', () => {
+	it('wraps the description in a single available section, links intact', () => {
+		const lineage: ArmyUpgradeSpec = {
+			id: 'elemental-lineage',
+			name: 'Elemental Lineage',
+			cost: 4,
+			description: [
+				{ text: 'Choose an Element: the model gains ' },
+				{ text: 'Affinity (Element)', link: { type: 'trait', id: 'affinity--element' } },
+				{ text: ' of that Element.' }
+			],
+			effects: []
+		};
+
+		expect(upgradePopupFor(lineage)).toEqual({
+			title: 'Elemental Lineage',
+			sections: [{ available: true, text: lineage.description }]
+		});
 	});
 });
 

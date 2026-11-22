@@ -14,6 +14,7 @@
 		spellcraftPopupFor,
 		stratagemsFor,
 		traitPopupFor,
+		upgradePopupFor,
 		type ArmyFactionConfig,
 		type ArmyItemCategory,
 		type ArmyItemSpec,
@@ -27,7 +28,8 @@
 		type ArmyStratagemType,
 		type ArmyTextSegment,
 		type ArmyUnitSpec,
-		type ArmyUnitSize
+		type ArmyUnitSize,
+		type ArmyUpgradeSpec
 	} from '$lib/domain';
 	import { onEscapeKey } from './escapeKey';
 
@@ -157,6 +159,9 @@
 		size: ArmyUnitSize;
 		mounted: boolean;
 		mountName?: string;
+		/** The upgrades picked for this copy, resolved. Absent on a summoned creature and on a
+		 * catalog unit nobody has picked yet - neither carries any. */
+		upgrades?: ArmyUpgradeSpec[];
 		onClose: () => void;
 	};
 
@@ -175,6 +180,7 @@
 		size,
 		mounted,
 		mountName,
+		upgrades,
 		onClose
 	}: Props = $props();
 
@@ -226,6 +232,9 @@
 	let inventoryRows = $derived(unit.inventory ? resolveInventory(unit.inventory, itemIndex) : []);
 	let usedSpace = $derived(unit.inventory ? inventorySpaceUsed(unit.inventory, itemIndex) : 0);
 	let specialRules = $derived(unit.specialRules ?? []);
+	let upgradeTags = $derived(
+		(upgrades ?? []).map((upgrade) => ({ upgrade, popup: upgradePopupFor(upgrade) }))
+	);
 
 	function openPopup(popup: ArmyRulesPopup): void {
 		popupStack = [...popupStack, popup];
@@ -392,8 +401,36 @@
 					</div>
 				</div>
 			{/if}
-			{#if inventoryRows.length > 0 || stratagems.length > 0}
+			{#if upgradeTags.length > 0 || inventoryRows.length > 0 || stratagems.length > 0}
 				<hr class="border-slate-700/50" />
+			{/if}
+			{#if upgradeTags.length > 0}
+				<div>
+					<h3 class="mb-1.5 text-xs font-semibold tracking-wide text-sky-300 uppercase">
+						Upgrades
+					</h3>
+					<div class="flex flex-wrap gap-1.5">
+						{#each upgradeTags as tag (tag.upgrade.id)}
+							<button
+								type="button"
+								class="flex items-center gap-1.5 rounded-full bg-orange-400 py-0.5 pr-2.5 text-xs font-semibold text-slate-950 transition hover:bg-orange-300 active:bg-orange-300 {tag
+									.upgrade.icon
+									? 'pl-0.5'
+									: 'pl-3'}"
+								onclick={() => openPopup(tag.popup)}
+							>
+								{#if tag.upgrade.icon}
+									<img
+										src={tag.upgrade.icon}
+										alt=""
+										class="h-5 w-5 shrink-0 rounded-full border border-slate-950/30 object-cover"
+									/>
+								{/if}
+								{tag.popup.title}
+							</button>
+						{/each}
+					</div>
+				</div>
 			{/if}
 			{#if inventoryRows.length > 0}
 				<div>
