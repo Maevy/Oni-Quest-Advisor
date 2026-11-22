@@ -22,7 +22,9 @@ class TwoPlayerProgressStore {
 	progress = $state<TwoPlayerMissionProgress | null>(null);
 	drawnSchemesP1 = $state<SchemeCard[]>([]);
 	drawnSchemesP2 = $state<SchemeCard[]>([]);
-	activePlayer = $state<PlayerKey>('player1');
+	// Read from the record, not kept beside it: a reload must resume on the seat that held
+	// the phone, or the resume prompt hands Player 1's hidden scheme to whoever refreshed.
+	activePlayer = $derived(this.progress?.activePlayer ?? 'player1');
 
 	loadForMission(missionId: string): void {
 		const loaded = loadTwoPlayerProgress(missionId);
@@ -31,7 +33,6 @@ class TwoPlayerProgressStore {
 		this.progress = domain.hydrateTwoPlayerProgress(missionId, loaded ?? {});
 		this.drawnSchemesP1 = [];
 		this.drawnSchemesP2 = [];
-		this.activePlayer = 'player1';
 	}
 
 	private persist(): void {
@@ -67,7 +68,6 @@ class TwoPlayerProgressStore {
 		this.progress = null;
 		this.drawnSchemesP1 = [];
 		this.drawnSchemesP2 = [];
-		this.activePlayer = 'player1';
 	}
 
 	setObjectiveChecked(
@@ -198,7 +198,9 @@ class TwoPlayerProgressStore {
 	}
 
 	swapPlayer(): void {
-		this.activePlayer = this.activePlayer === 'player1' ? 'player2' : 'player1';
+		if (!this.progress) return;
+		this.progress = domain.swapTwoPlayerActivePlayer(this.progress);
+		this.persist();
 	}
 
 	setRound(round: number): void {

@@ -43,10 +43,11 @@ each `src/lib/` folder.
 - **Mission progress** (solo) — checked objective counts, the chosen Scheme, the Scheme draft
   (faction + intelligence) and the current round, persisted per mission in `localStorage`.
 - **Two-player progress** (hot-seat) — a `PlayerProgress` per seat (checked objectives, scheme,
-  draft, `schemeRevealed`, the seat's picked army and its vitality) plus a shared round, persisted
-  under a separate key prefix.
-- **Active player** (hot-seat only) — whose sheet, schemes and army are currently editable. In
-  memory only; switched by the Swap Player countdown.
+  draft, `schemeRevealed`, the seat's picked army and its vitality) plus a shared round and the
+  active player, persisted under a separate key prefix.
+- **Active player** (hot-seat only) — whose sheet, schemes and army are currently editable.
+  Persisted with the progress record, so a reload resumes on the seat that held the phone;
+  switched by the Swap Player countdown.
 - **Reveal** — making a hidden Scheme visible. Permanent and one-press in hot-seat; online it is
   the seat's own **one-way act at any moment of a running round**, behind a confirmation, and a
   hidden scheme **cannot be scored at all**.

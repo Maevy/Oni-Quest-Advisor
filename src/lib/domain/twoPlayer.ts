@@ -44,6 +44,8 @@ export type TwoPlayerMissionProgress = {
 	player1: PlayerProgress;
 	player2: PlayerProgress;
 	currentRound: number;
+	/** The seat holding the phone; persisted so a reload resumes on it, not on Player 1. */
+	activePlayer: PlayerKey;
 };
 
 function createEmptyPlayerProgress(): PlayerProgress {
@@ -64,7 +66,8 @@ export function createEmptyTwoPlayerProgress(missionId: string): TwoPlayerMissio
 		gameMode: 'two-player',
 		player1: createEmptyPlayerProgress(),
 		player2: createEmptyPlayerProgress(),
-		currentRound: MIN_ROUND
+		currentRound: MIN_ROUND,
+		activePlayer: 'player1'
 	};
 }
 
@@ -99,7 +102,9 @@ export function hydrateTwoPlayerProgress(
 		gameMode: 'two-player',
 		player1: { ...empty.player1, ...loaded.player1 },
 		player2: { ...empty.player2, ...loaded.player2 },
-		currentRound: Math.max(MIN_ROUND, Math.min(loaded.currentRound ?? MIN_ROUND, MAX_ROUND))
+		currentRound: Math.max(MIN_ROUND, Math.min(loaded.currentRound ?? MIN_ROUND, MAX_ROUND)),
+		// Saves written before the seat was persisted (and any corrupted value) read as Player 1.
+		activePlayer: loaded.activePlayer === 'player2' ? 'player2' : 'player1'
 	};
 }
 
@@ -235,6 +240,16 @@ export function setTwoPlayerRound(
 	round: number
 ): TwoPlayerMissionProgress {
 	return { ...progress, currentRound: Math.max(MIN_ROUND, Math.min(round, MAX_ROUND)) };
+}
+
+/** Hands the phone to the other seat; nothing else about the run moves. */
+export function swapTwoPlayerActivePlayer(
+	progress: TwoPlayerMissionProgress
+): TwoPlayerMissionProgress {
+	return {
+		...progress,
+		activePlayer: progress.activePlayer === 'player1' ? 'player2' : 'player1'
+	};
 }
 
 export function calculateTwoPlayerVP(

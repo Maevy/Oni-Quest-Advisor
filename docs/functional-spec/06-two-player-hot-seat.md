@@ -30,7 +30,7 @@ tracker's army panes are read-only and a run fields what it started with.
 `TwoPlayerMissionProgress` — one record per mission:
 
 ```
-{ missionId, gameMode: 'two-player', currentRound, player1: PlayerProgress, player2: PlayerProgress }
+{ missionId, gameMode: 'two-player', currentRound, activePlayer, player1: PlayerProgress, player2: PlayerProgress }
 ```
 
 Each `PlayerProgress` is the shared `SeatProgress` (`checkedObjectiveCounts`, `scheme`,
@@ -44,8 +44,10 @@ hot-seat states. Loaded through `hydrateTwoPlayerProgress()`, which merges **eac
 own empty defaults — a shallow spread over the whole record would replace both seats and leave a
 field added later as `undefined`.
 
-`activePlayer` is **not** part of it — it lives only in the store, starts at `player1` on every
-load, and is never written to disk. See Open questions.
+`activePlayer` **is** part of it: the seat holding the phone is written to disk on every swap, so
+a reload resumes on that seat rather than silently handing Player 1's hidden scheme to whoever
+refreshed. The store reads it from the record (`$derived`), never keeps a copy beside it. A save
+written before the field existed — or holding a corrupted value — hydrates as `player1`.
 
 ## Player colours
 
@@ -275,7 +277,8 @@ That delay is the whole privacy mechanism: the outgoing player looks away, the i
 takes the phone. `activePlayer` then flips and the Scoring sheet rebinds to the new seat's
 objectives; the Army view is shared reference and does not change hands.
 
-The swap does **not** touch progress — objectives, schemes, vitality and the round all survive it.
+The swap writes **only** `activePlayer` — objectives, schemes, vitality and the round all survive
+it, and the new seat is persisted, so a reload resumes on the player who took the phone.
 
 ## Return means abandon
 
@@ -308,10 +311,6 @@ to.
 
 ## Open questions
 
-- **`activePlayer` is not persisted.** A reload mid-game silently returns control to P1 — which
-  can put P1's hidden scheme in front of whoever is holding the phone, defeating the swap
-  mechanic. Now that a reload resumes the run through the open-game prompt, the hole is one
-  accidental refresh wide. Persisting it, or forcing a countdown on load, would close it.
 - **The swap countdown is skippable**, which means the privacy guarantee is opt-in at the exact
   moment it matters. Is Skip worth keeping (it is genuinely useful when the same person is
   playing both seats for a test), or should it go?

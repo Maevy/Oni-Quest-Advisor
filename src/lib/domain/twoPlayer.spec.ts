@@ -11,7 +11,9 @@ import {
 	setTwoPlayerRound,
 	setTwoPlayerSchemeChecked,
 	setTwoPlayerSchemeDraft,
-	setTwoPlayerVitality
+	setTwoPlayerVitality,
+	type StoredTwoPlayerProgress,
+	swapTwoPlayerActivePlayer
 } from './twoPlayer';
 import { CEASEFIRE_OBJECTIVE, CEASEFIRE_OBJECTIVE_ID, type Mission } from './mission';
 import { MAX_TOTAL_VP, MIN_ROUND, MAX_ROUND } from './progress';
@@ -50,6 +52,7 @@ describe('createEmptyTwoPlayerProgress', () => {
 		expect(progress.missionId).toBe('test-mission');
 		expect(progress.gameMode).toBe('two-player');
 		expect(progress.currentRound).toBe(MIN_ROUND);
+		expect(progress.activePlayer).toBe('player1');
 		expect(progress.player1.checkedObjectiveCounts).toEqual({});
 		expect(progress.player1.scheme).toBeNull();
 		expect(progress.player1.schemeDraft).toEqual({ factionId: null, intelligence: null });
@@ -68,12 +71,14 @@ describe('hydrateTwoPlayerProgress', () => {
 	it('keeps everything a saved record carries', () => {
 		const saved = createEmptyTwoPlayerProgress(mission.id);
 		saved.currentRound = 4;
+		saved.activePlayer = 'player2';
 		saved.player1.schemeRevealed = true;
 		saved.player2.checkedObjectiveCounts = { 'unlock-cache': 1 };
 
 		const hydrated = hydrateTwoPlayerProgress(mission.id, saved);
 
 		expect(hydrated.currentRound).toBe(4);
+		expect(hydrated.activePlayer).toBe('player2');
 		expect(hydrated.player1.schemeRevealed).toBe(true);
 		expect(hydrated.player2.checkedObjectiveCounts).toEqual({ 'unlock-cache': 1 });
 	});
@@ -107,12 +112,19 @@ describe('hydrateTwoPlayerProgress', () => {
 		expect(hydrated.player2.vitality).toEqual({});
 		// ...without dropping what the legacy seat did carry.
 		expect(hydrated.player1.schemeDraft).toEqual({ factionId: 'helian-league', intelligence: 14 });
+		// A save written before the active seat was persisted resumes on Player 1.
+		expect(hydrated.activePlayer).toBe('player1');
 	});
 
 	it('clamps a persisted round into range', () => {
 		expect(hydrateTwoPlayerProgress(mission.id, { currentRound: 9 }).currentRound).toBe(MAX_ROUND);
 		expect(hydrateTwoPlayerProgress(mission.id, { currentRound: 0 }).currentRound).toBe(MIN_ROUND);
 		expect(hydrateTwoPlayerProgress(mission.id, {}).currentRound).toBe(MIN_ROUND);
+	});
+
+	it('reads a corrupted active seat as Player 1', () => {
+		const corrupted = { activePlayer: 'player3' } as unknown as StoredTwoPlayerProgress;
+		expect(hydrateTwoPlayerProgress(mission.id, corrupted).activePlayer).toBe('player1');
 	});
 
 	it('pins the mission id and mode to the record being loaded', () => {
@@ -305,6 +317,37 @@ describe('setTwoPlayerRound', () => {
 
 		progress = setTwoPlayerRound(progress, 99);
 		expect(progress.currentRound).toBe(MAX_ROUND);
+	});
+});
+
+describe('swapTwoPlayerActivePlayer', () => {
+	it('hands the phone to the other seat and back', () => {
+		let progress = createEmptyTwoPlayerProgress(mission.id);
+		progress = swapTwoPlayerActivePlayer(progress);
+		expect(progress.activePlayer).toBe('player2');
+		progress = swapTwoPlayerActivePlayer(progress);
+		expect(progress.activePlayer).toBe('player1');
+	});
+
+	it('touches nothing else about the run', () => {
+		let progress = createEmptyTwoPlayerProgress(mission.id);
+		progress = setTwoPlayerRound(progress, 3);
+		progress = setTwoPlayerObjectiveChecked(progress, 'player2', 'unlock-cache', 1, 1);
+		progress = chooseTwoPlayerScheme(progress, 'player1', 'head-hunt', 'empire-of-soga', 14);
+
+		const swapped = swapTwoPlayerActivePlayer(progress);
+
+		expect(swapped.currentRound).toBe(3);
+		expect(swapped.player1).toEqual(progress.player1);
+		expect(swapped.player2).toEqual(progress.player2);
+	});
+
+	it('returns a new record rather than mutating the old one', () => {
+		const progress = createEmptyTwoPlayerProgress(mission.id);
+		const swapped = swapTwoPlayerActivePlayer(progress);
+
+		expect(swapped).not.toBe(progress);
+		expect(progress.activePlayer).toBe('player1');
 	});
 });
 

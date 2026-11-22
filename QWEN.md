@@ -189,8 +189,10 @@ section.
   lifecycle carry no mode and read as solo**. Abandoning deletes it **and** that run's saved
   progress, so a run either resumes whole or is gone. Online has no equivalent — its state
   lives on the server.
-- **TwoPlayerMissionProgress** → a `PlayerProgress` per seat plus a shared `currentRound`. Each
-  seat is the shared `SeatProgress` (checked objectives, scheme, schemeDraft,
+- **TwoPlayerMissionProgress** → a `PlayerProgress` per seat plus a shared `currentRound` and
+  `activePlayer` — the seat holding the phone, **persisted on every swap** so a reload resumes
+  on it rather than leaking Player 1's hidden scheme (saves written before the field read as
+  `player1`). Each seat is the shared `SeatProgress` (checked objectives, scheme, schemeDraft,
   `schemeRevealed` — the same shape online's seats use) plus two local-only fields:
   `pickedArmy` and `vitality`. Loaded through `hydrateTwoPlayerProgress()`, never by spreading
   a stored record — a shallow spread would leave a field added later as `undefined`.

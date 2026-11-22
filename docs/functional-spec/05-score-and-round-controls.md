@@ -85,8 +85,9 @@ every 1000 ms, with a **Skip** button. Finishing the countdown and pressing Skip
 swap.
 
 That delay is hot-seat's entire privacy mechanism: the outgoing player looks away before their
-hidden Scheme is on screen. The swap flips `activePlayer` and touches no progress; the Scoring
-sheet rebinds to the new seat's objectives and the two army panes trade editable for frozen. See
+hidden Scheme is on screen. The swap flips `activePlayer` — the only field it writes — and
+persists it, so a reload resumes on the incoming seat; the Scoring sheet rebinds to the new
+seat's objectives and the two army panes trade editable for frozen. See
 [06-two-player-hot-seat.md](./06-two-player-hot-seat.md).
 
 ## Online: no such control
@@ -112,9 +113,6 @@ the top of the Scoring view instead of floating over a phone screen.
 - **Hot-seat has no fresh-play shortcut at all now.** Its Reset went with the drawer, so starting
   the same mission over means abandoning the run and re-picking it. Is that friction acceptable,
   or does hot-seat want a guarded "start over" somewhere?
-- **`activePlayer` is not persisted**, so a reload mid-hot-seat game silently returns control to
-  P1 — possibly revealing P1's hidden scheme. The run now resumes through the open-game prompt,
-  but the prompt restores the seats' state, not whose turn it was.
 - Online's absence of any shared control surface means the three modes put the round and VP in
   three different places. Once the shared header component happens (see
   [../technical-spec/01-visual-theme.md](../technical-spec/01-visual-theme.md)), is a unified

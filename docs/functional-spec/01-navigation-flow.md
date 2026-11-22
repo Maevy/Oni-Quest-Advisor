@@ -541,9 +541,9 @@ mode select's own ← Return and the army builder's exits use the former; the se
   progress record only appears once the run actually mutates.
 - **Hot-seat is session-scoped like solo.** Its run is an open game too: Return abandons it, a
   reload offers to resume it, and the record's `mode` sends the resume into the hot-seat tracker
-  with both seats' state restored. `activePlayer` is still in-memory only, so a resumed run hands
-  the device back to Player 1 — see
-  [06-two-player-hot-seat.md](./06-two-player-hot-seat.md).
+  with both seats' state restored **on the seat that held the phone** — `activePlayer` is
+  persisted with the record, so a resume cannot hand Player 1's hidden scheme to whoever
+  refreshed. See [06-two-player-hot-seat.md](./06-two-player-hot-seat.md).
 - The scheme **draft** (faction + intelligence inputs) is part of that persisted progress and
   survives a scheme delete/reset, so the player only re-presses Draw.
 - Online state lives on the **server**; the seat (game code + seat + token) is in `localStorage`

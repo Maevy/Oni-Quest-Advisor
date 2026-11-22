@@ -180,11 +180,6 @@ Smaller open threads:
   ruling (2026-10-06), to be revisited; if not, `healableTargetsFor` gains a `current > 0` guard.
 - **The initiative roll** (rulebook step 8) is unmodelled; its formula and prize are rulebook
   text we do not have. The exposure it exists for (the Leader's M and INT) is already in place.
-- **`activePlayer` is not persisted** in hot-seat. `twoPlayerProgress.svelte.ts` keeps it as
-  store-only `$state` and `loadForMission()` resets it to `player1`, so now that a reload
-  resumes a run through the open-game prompt the hole is one accidental refresh wide: whoever
-  holds the phone after the reload sees Player 1's hidden scheme. Persist it, or force a
-  countdown on load.
 - **The picked army is display-only.** `pickFormatFor()` in `+page.svelte` filters mission-flow
   slots to `'standard'`, so Roster saves cannot be picked there at all, and nothing validates
   an attached list against the mission (points, faction, required units). Both deliberate for
