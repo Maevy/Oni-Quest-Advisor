@@ -126,6 +126,17 @@ order:
 - **Start a Game** → `openGameModeSelect()`: goes to `game-mode`, the four ways to play. Sky, the
   app's primary accent.
 
+The emergency exit for storage a sleeping phone left unstable is a **circular trashcan button
+above the bottom-right info button** — main-menu chrome like the info button and version pill,
+fading in one frame late and out with the menu, at `z-[45]` so dialogs dim it. It is deliberately
+not a fourth feature button. It opens a confirmation (_"Reset all game data on this device? Every
+solo and hot-seat run will be deleted. Your saved armies are kept. Online and tournament games
+are not affected."_, **Reset** / **Keep**) and on confirm calls `resetLocalRuns()`: every
+`mission-progress:*` and `2p-progress:*` record plus the open-game marker go, and both progress
+stores drop their in-memory state. Saved armies and notices stay; the online and tournament
+sessions stay too — those seats are freed only through their own abandon flows, never by a local
+wipe. A resume prompt on screen when the reset is confirmed goes with the records it was offering.
+
 The dismissible server-side notice banner (a tournament cancelled while the app was shut) renders
 here, because every terminal exit lands on this screen — see
 [09-tournament.md](./09-tournament.md).
@@ -405,6 +416,7 @@ lifecycle carry no mode and are read as solo.
 | **Reload or reopen the app**      | the record is still there → the resume prompt appears                                                                                          |
 | **Resume Game**                   | `resumeOpenGame(mission)` restores season, mission and progress and enters the tracker **directly** — not the briefing, that decision was made |
 | **Abandon** from the prompt       | deletes the record and the progress, stays on the main menu                                                                                    |
+| **Reset Game Data** on the menu   | deletes _every_ local run record and the open-game marker; armies, notices and the server-backed sessions stay                                 |
 
 The prompt reads _"You have an open game: {mission name}. Abandoning it loses all progress."_ and
 deliberately makes **Resume Game** the prominent button _and_ the Escape branch — losing a run is
@@ -413,7 +425,10 @@ first, a held tournament seat next (into its own prompt, below), and only when n
 local game offered. The solo record survives a skipped prompt and is offered on a later start.
 
 A record pointing at a mission the bundled content no longer has is **stale**:
-`findResumableGame()` drops it silently rather than offering a game that cannot render.
+`findResumableGame()` drops it silently rather than offering a game that cannot render. A
+progress record the phone left **half-written** reads as absent — both progress loads tolerate a
+corrupt parse like every other storage wrapper — so Resume starts a fresh run instead of
+throwing; the menu's Reset Game Data link is the explicit escape hatch for whatever remains.
 
 Progress written before this feature existed has no open-game record. It is not discarded — it is
 picked up when that mission is next started, so no one loses an old run to the upgrade.

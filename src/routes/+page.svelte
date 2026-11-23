@@ -99,6 +99,20 @@
 
 	/** A local game left open by a previous visit, awaiting the resume-or-abandon choice. */
 	let resumableGame = $state<{ game: OpenGame; mission: Mission } | null>(null);
+	/** The main menu's emergency reset, awaiting its confirmation. */
+	let showResetConfirm = $state(false);
+	// The reset trigger is main-menu chrome like the info button it sits above, so it fades in
+	// one frame late and out with the menu — SiteInfo's chromeIn, mirrored here because the
+	// confirmation and the resume prompt it may dismiss belong to this page.
+	let resetChromeIn = $state(false);
+	$effect(() => {
+		if (navigationStore.screen !== 'main-menu') {
+			resetChromeIn = false;
+			return;
+		}
+		const frame = requestAnimationFrame(() => (resetChromeIn = true));
+		return () => cancelAnimationFrame(frame);
+	});
 	/** A tournament seat held by this device, awaiting the same choice. */
 	let resumableTournament = $state(false);
 	/** The lobby's own ← asked whether to abandon; same dialog, same server call. */
@@ -245,6 +259,13 @@
 	function resumeOpenGame(): void {
 		if (resumableGame) navigationStore.resumeOpenGame(resumableGame.game, resumableGame.mission);
 		resumableGame = null;
+	}
+
+	/** The emergency reset, once confirmed: local runs go, armies and server-backed seats stay. */
+	function confirmResetGameData(): void {
+		navigationStore.resetLocalRuns();
+		resumableGame = null;
+		showResetConfirm = false;
 	}
 
 	/**
@@ -1728,6 +1749,38 @@
 	/>
 {/if}
 
+<!-- The emergency reset for storage a sleeping phone left unstable: a circular trashcan above
+     the info button, main-menu chrome that fades with the menu. z-[45] like the version pill —
+     above the cave frame, below dialogs, so the confirmation dims it like everything else. -->
+{#if navigationStore.screen === 'main-menu'}
+	<button
+		type="button"
+		class="fixed right-3 bottom-15 z-[45] flex h-10 w-10 items-center justify-center rounded-full border border-slate-600/60 bg-slate-900/70 text-slate-300 backdrop-blur transition duration-200 hover:border-red-400/60 hover:text-red-300 active:bg-slate-800 {navigationStore.menuLeaving ||
+		!resetChromeIn
+			? 'opacity-0'
+			: 'opacity-100'}"
+		aria-label="Reset Game Data"
+		title="Reset Game Data"
+		onclick={() => (showResetConfirm = true)}
+	>
+		<svg
+			xmlns="http://www.w3.org/2000/svg"
+			fill="none"
+			viewBox="0 0 24 24"
+			stroke-width="1.5"
+			stroke="currentColor"
+			class="h-5 w-5"
+			aria-hidden="true"
+		>
+			<path
+				stroke-linecap="round"
+				stroke-linejoin="round"
+				d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0"
+			/>
+		</svg>
+	</button>
+{/if}
+
 <!-- Escape and the prominent button both resume: abandoning a run is never the accidental choice. -->
 {#if resumableGame}
 	<ConfirmDialog
@@ -1738,6 +1791,18 @@
 		cancelLabel="Resume Game"
 		onConfirm={abandonResumableGame}
 		onCancel={resumeOpenGame}
+	/>
+{/if}
+
+<!-- After the resume prompt so its backdrop is the layer an outside click meets first; a reset
+     confirmed while the prompt is up drops the prompt with the records it was offering. -->
+{#if showResetConfirm}
+	<ConfirmDialog
+		text="Reset all game data on this device? Every solo and hot-seat run will be deleted. Your saved armies are kept. Online and tournament games are not affected."
+		confirmLabel="Reset"
+		cancelLabel="Keep"
+		onConfirm={confirmResetGameData}
+		onCancel={() => (showResetConfirm = false)}
 	/>
 {/if}
 

@@ -1,5 +1,5 @@
 import * as domain from '$lib/domain';
-import { clearOpenGame, loadOpenGame } from '$lib/data';
+import { clearAllLocalRuns, clearOpenGame, loadOpenGame } from '$lib/data';
 import {
 	acknowledgePrivacyNotice,
 	isOnlineIntroSeen,
@@ -321,6 +321,18 @@ class NavigationStore {
 		if (this.gameMode === 'two-player') twoPlayerProgressStore.abandonGame();
 		else missionProgressStore.abandonGame();
 		this.returnToMissionSelect();
+	}
+
+	/**
+	 * The main menu's emergency exit, for storage a sleeping phone left unstable: every local run
+	 * record and the open-game marker go, and both progress stores drop what they hold (their
+	 * abandon methods degrade to that once no open game exists). Armies, notices and the
+	 * server-backed sessions stay — those seats are freed only through their own abandon flows.
+	 */
+	resetLocalRuns(): void {
+		clearAllLocalRuns();
+		missionProgressStore.abandonGame();
+		twoPlayerProgressStore.abandonGame();
 	}
 
 	returnToMissionSelect(): void {
