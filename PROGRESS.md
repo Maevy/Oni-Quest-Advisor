@@ -6,16 +6,15 @@ for behaviour see `docs/`. Released history lives in [`ARCHIVE.md`](./ARCHIVE.md
 
 ## Where things stand
 
-- Live at https://oni-quest-advisor.fly.dev/ — latest release **v0.13.0** (tagged on `main`,
-  2026-11-20): the **Rulebook** ships — the book’s own contents behind the menu button that had
-  been inert, generated from the v1.6 PDF through reviewed repair tables — together with the
-  visual overhaul (two-level menu, SSR’d boot screen, cave frame, choreographed entries) and
-  `effectiveUnit`, the mounted model that finally plays by its mount’s rules. **No database
-  wipe** — the diff over the persisted paths is empty. v0.12.3 (2026-11-10) was the campaign
-  key art. Day-to-day work happens on **`develop`**, pushed to
+- Live at https://oni-quest-advisor.fly.dev/ — latest release **v0.13.1** (tagged on `main`,
+  2026-11-23): the phone-sleep hotfix train — hot-seat’s active seat survives a reload, the unit
+  card lists the copy’s picked upgrades above Inventory, and the main menu’s **Reset Game Data**
+  trashcan clears local runs (armies kept) while corrupt progress records now heal into fresh
+  runs. **No database wipe** — the diff over the persisted paths is empty. v0.13.0 (2026-11-20)
+  was the Rulebook and the visual overhaul. Day-to-day work happens on **`develop`**, pushed to
   `git@github.com:Maevy/Oni-Quest-Advisor.git`.
-- `develop` carries unreleased work past the tag — the bullets under **What's next** are it. Count
-  what is past it with `git rev-list --count v0.13.0..develop` rather than trusting a number here;
+- `develop` is level with the tag after a release and pulls ahead as work lands. Count
+  what is past it with `git rev-list --count v0.13.1..develop` rather than trusting a number here;
   this bullet went stale inside the session that wrote it four times, most recently as "level with
   the tag", which the rulebook-width session of 2026-11-18 found eleven commits wrong. That is why
   it carries neither a count nor a feature name — the diff is the only version of this claim that
@@ -48,6 +47,12 @@ would read `undefined !== null` as combat-ready with no army behind it. Any futu
 persisted online shape needs the same conversation.
 
 ## What's next
+
+v0.13.1 (2026-11-23) was the phone-sleep hotfix train, three commits released together: the
+hot-seat active seat persists (a reload can no longer leak Player 1’s hidden scheme), the unit
+card lists the copy’s picked upgrades above Inventory, and the main menu’s Reset Game Data
+trashcan clears local runs while both progress loads tolerate a corrupt record. The open threads
+below are what remains.
 
 v0.13.0 (2026-11-20) shipped the **Rulebook** as a real feature and the visual overhaul that had
 been staging for weeks: the book’s own contents — 19 sections, 55 subtopics, Core Rules v1.6 —

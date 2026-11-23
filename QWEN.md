@@ -458,18 +458,19 @@ After code changes, verify with `npm run check`, `npm run lint`, and `npm run te
   Releases fast-forward merge `develop` into `main`, tag **`vX.Y.Z`** (annotated),
   and push branch + tag. Commit messages here are detailed by design — they are the
   authoritative record of why a change was made.
-- Current release: **v0.13.0** (2026-11-20 — the **Rulebook** ships as a real feature: the book's
-  own contents (19 sections, 55 subtopics, Core Rules v1.6) behind the menu button that had been
-  inert, plus the visual overhaul that had been staging for weeks (two-level menu, SSR'd boot
-  screen, cave frame behind the builder's panels, choreographed entries) and `effectiveUnit`, the
-  mounted model that finally plays by its mount's rules), tagged on `main` with **no database
-  wipe** — the diff over the persisted paths is empty. The rules it leaves behind: **the rulebook's
-  content is generated** — every repair is a reviewed table in `scripts/importRulebook.mjs` and
-  every miss warns, so hand-editing `rulebook.json` is lost at the next run — its fragment rule is
-  **strip-or-drop**, four reference chapters come **from the app's own catalogs** so the book and
-  the unit card cannot disagree, and a **mounted model is one model for rules but not for army
-  math** (the Guildhall export writes two unlinked entries and would double-count the mount's
-  weapon). v0.12.3 (2026-11-10) was the campaign key art; v0.12.2 the Special Rules panel.
+- Current release: **v0.13.1** (2026-11-23 — the phone-sleep hotfix train: hot-seat's
+  `activePlayer` persists so a reload resumes on the seat that held the phone, the unit card lists
+  the copy's picked upgrades above Inventory, and the main menu's **Reset Game Data** trashcan
+  clears local runs — armies, notices and server-backed sessions kept — while both progress loads
+  tolerate a corrupt record), tagged on `main` with **no database wipe** — the diff over the
+  persisted paths is empty. v0.13.0 (2026-11-20) shipped the **Rulebook** and the visual overhaul;
+  the rules it leaves behind: **the rulebook's content is generated** — every repair is a reviewed
+  table in `scripts/importRulebook.mjs` and every miss warns, so hand-editing `rulebook.json` is
+  lost at the next run — its fragment rule is **strip-or-drop**, four reference chapters come
+  **from the app's own catalogs** so the book and the unit card cannot disagree, and a **mounted
+  model is one model for rules but not for army math** (the Guildhall export writes two unlinked
+  entries and would double-count the mount's weapon). v0.12.3 (2026-11-10) was the campaign key
+  art; v0.12.2 the Special Rules panel.
   Production stays at `min_machines_running = 1` (since v0.11.0): Discord allows an
   interaction 3 s and a cold wake measured 4.71 s, and a dropped interaction is never logged.
 - **The persisted online shape has no migration mechanism** — no `hydrateOnlineGameState`

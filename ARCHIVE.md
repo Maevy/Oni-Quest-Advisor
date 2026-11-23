@@ -16,6 +16,45 @@ worth knowing before touching the code.
 
 ---
 
+## v0.13.1 — the phone-sleep hotfix train (2026-11-23, 3 commits)
+
+`git log v0.13.0..v0.13.1`. Three fixes from the 2026-11-22 tournament and the reports that
+followed it, released together because players on v0.13.0 were still meeting all three. **No
+database wipe** — the diff over the persisted paths is empty; nothing server-side changed.
+
+### The active seat survives a reload (`8d07fc0`)
+
+Hot-seat's `activePlayer` lived only in the store and reset to `player1` on every load, so a
+phone that slept and reloaded resumed through the open-game prompt on Player 1 — putting P1's
+hidden scheme in front of whoever held the phone. The seat now lives in the persisted record
+(`TwoPlayerMissionProgress.activePlayer`), hydrates as `player1` for pre-field saves, and the
+store reads it as `$derived` — no copy beside the record to fall out of sync. The fact worth
+carrying: this is a localStorage record **with** a hydrate mechanism, unlike the online shape —
+a field added here needs no wipe conversation.
+
+### The unit card names the copy's upgrades (`58ac0b3`)
+
+Tournament feedback: the army rows wear an orange label per picked upgrade, but the unit card —
+the screen a player opens to ask what a model does — never named the picks. An **Upgrades**
+section now sits above Inventory, one pill per pick, opening the description in the card's own
+popup stack so cross-reference links resolve (the builder's detail window joins segments as plain
+text and drops them). `ArmyRosterRow.upgrades` already carried the resolved picks; five row-based
+call sites pass them through, and a catalog unit, a summon or a Roster-format copy shows none.
+Harness traps: a fresh copy has **one** upgrade slot (Pouch grants the second), picker rows carry
+leading whitespace, and no upgrade in content has an icon yet.
+
+### Reset Game Data, and reads that survive a sleeping phone (`060106d`)
+
+Players reported the cache going unstable after turning the phone off and on. The mechanism:
+Safari evicts or half-writes localStorage under pressure; the open-game marker still validates,
+so the resume prompt offered a run whose progress record threw on parse — the two progress loads
+were the only storage wrappers parsing raw. They now degrade a corrupt record to absent like
+every other wrapper, so Resume starts a fresh run. The explicit escape hatch is a **circular
+trashcan above the info button** — main-menu chrome, fading with the menu — behind a
+confirmation: every local run record and the open-game marker go; **armies, notices and the
+server-backed sessions stay** (clearing a tournament session locally is the stranded-seat bug
+the lifecycle prevents). The scope was a confirmed ruling: local runs only.
+
 ## v0.13.0 — the Rulebook ships, and the visual overhaul lands (2026-11-20, 20 commits)
 
 `git log v0.12.3..v0.13.0`. Three threads: the **Rulebook** becomes a real feature rather than an
