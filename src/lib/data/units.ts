@@ -41,11 +41,16 @@ const upgradeModules = import.meta.glob('./content/units/upgrades.json') as Reco
 	() => Promise<{ default: ArmyUpgradeSpec[] }>
 >;
 
+// `?no-inline` forces a URL export: the prod SSR build otherwise inlines a globbed asset as a
+// base64 data URI - fine for a browser <img>, but tens of KB of malformed URL for anything
+// handing the string to a third party (the Discord card's thumbnails, refused by Discord).
 const upgradeIconModules = import.meta.glob('../assets/upgrades/*/*.jpg', {
+	query: '?no-inline',
 	import: 'default'
 }) as Record<string, () => Promise<string>>;
 
 const iconModules = import.meta.glob('../assets/uniticons/*/*.jpg', {
+	query: '?no-inline',
 	import: 'default'
 }) as Record<string, () => Promise<string>>;
 
@@ -57,6 +62,7 @@ async function iconUrlByName(): Promise<Record<string, string>> {
 	return Object.fromEntries(
 		loaded.map(([path, url]) => [
 			(path.split('/').pop() ?? '')
+				.replace(/\?.*$/, '')
 				.replace(/\.jpg$/, '')
 				.toLowerCase()
 				.replace(/[^a-z0-9]/g, ''),
@@ -181,6 +187,7 @@ async function upgradeIconUrlByName(): Promise<Record<string, string>> {
 	return Object.fromEntries(
 		loaded.map(([path, url]) => [
 			(path.split('/').pop() ?? '')
+				.replace(/\?.*$/, '')
 				.replace(/\.jpg$/, '')
 				.toLowerCase()
 				.replace(/[^a-z0-9]/g, ''),
