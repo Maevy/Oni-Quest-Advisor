@@ -6,13 +6,12 @@ for behaviour see `docs/`. Released history lives in [`ARCHIVE.md`](./ARCHIVE.md
 
 ## Where things stand
 
-- Live at https://oni-quest-advisor.fly.dev/ — latest release **v0.13.1** (tagged on `main`,
-  2026-11-23): the phone-sleep hotfix train — hot-seat’s active seat survives a reload, the unit
-  card lists the copy’s picked upgrades above Inventory, and the main menu’s **Reset Game Data**
-  trashcan clears local runs (armies kept) while corrupt progress records now heal into fresh
-  runs. **No database wipe** — the diff over the persisted paths is empty. v0.13.0 (2026-11-20)
-  was the Rulebook and the visual overhaul. Day-to-day work happens on **`develop`**, pushed to
-  `git@github.com:Maevy/Oni-Quest-Advisor.git`.
+- Live at https://oni-quest-advisor.fly.dev/ — latest release **v0.14.0** (tagged on `main`,
+  2026-11-28): the Chiyo-Bot card redesign (one box, ruled unit blocks, bright ansi colours) and
+  the builder’s **Share Army** dialog (code, Chiyo command text, scannable QR), on a QR encoder
+  extended to versions 7–13. **No database wipe** — the diff over the persisted paths is empty.
+  v0.13.1 (2026-11-23) was the phone-sleep hotfix train. Day-to-day work happens on **`develop`**,
+  pushed to `git@github.com:Maevy/Oni-Quest-Advisor.git`.
 - `develop` is level with the tag after a release and pulls ahead as work lands. Count
   what is past it with `git rev-list --count v0.13.1..develop` rather than trusting a number here;
   this bullet went stale inside the session that wrote it four times, most recently as "level with
@@ -48,11 +47,20 @@ persisted online shape needs the same conversation.
 
 ## What's next
 
-v0.13.1 (2026-11-23) was the phone-sleep hotfix train, three commits released together: the
-hot-seat active seat persists (a reload can no longer leak Player 1’s hidden scheme), the unit
-card lists the copy’s picked upgrades above Inventory, and the main menu’s Reset Game Data
-trashcan clears local runs while both progress loads tolerate a corrupt record. The open threads
-below are what remains.
+v0.14.0 (2026-11-28) shipped the **Chiyo-Bot card redesign** and **Share Army**: the card is one
+embed with ruled unit blocks and bright ansi colours (the per-unit-portrait layout rendered as
+separate boxes and was ruled out; portraits stay in the app), the follow-up log carries Discord’s
+refusal body, the icon globs carry `?no-inline` because the prod SSR build inlines globbed assets
+as data URIs, and the builder’s Share Army dialog offers code, Chiyo command text and a QR of the
+deep link on an encoder extended to versions 7–13. `ARCHIVE.md` carries the decisions and traps;
+the three that will bite a future change are that **a rendered Discord card is a third-party API**
+(embed caps, eight-colour ansi palette, bold = bright — none visible locally, so the staging
+`/chiyo` run is the only eyes-on check), that **the prod SSR build inlines globbed asset imports**
+while dev SSR serves plain paths (no local preview shows the difference; `?no-inline` is the rule,
+written in `src/lib/data/CLAUDE.md`), and that **the QR byte count is 16 bits from version 10** —
+the mirrored spec reader shared the encoder’s 8-bit assumption and stayed green on a non-standard
+symbol until a payload long enough to truncate the count exposed it. The open threads below are
+what remains.
 
 v0.13.0 (2026-11-20) shipped the **Rulebook** as a real feature and the visual overhaul that had
 been staging for weeks: the book’s own contents — 19 sections, 55 subtopics, Core Rules v1.6 —

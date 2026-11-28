@@ -16,6 +16,58 @@ worth knowing before touching the code.
 
 ---
 
+## v0.14.0 — the Chiyo-Bot card redesign and Share Army (2026-11-28, 8 commits)
+
+`git log v0.13.1..v0.14.0`. Two threads: the Discord card became a designed object instead of a
+text dump, and the builder's share path grew from one clipboard button into a dialog with three
+ways to hand a list to someone. **No database wipe** — nothing touched the persisted online shape.
+
+### The card: portraits, then one box, then colour (`33d9da9`, `63a335f`, `6f3164c`, `7e22ef4`)
+
+The first cut gave every unit pick its own embed with its portrait as thumbnail, on the assumption
+that same-colour embeds group into one card. **They do not** — the client rendered a stack of
+separate boxes, and the maintainer ruled one box with separation lines between models. One box
+means one embed and one embed means one thumbnail, so per-model portraits and a single card cannot
+coexist under Discord's limits; the portraits stay in the app behind the deep-link button, and
+`ArmySheetLine.icon` keeps carrying them as the seam a future rendered-image card would read. The
+ruled layout: unit blocks separated by a line of `─` characters (embed descriptions render no
+horizontal rule), upgrades as attached `↳` sub-lines instead of a comma tail.
+
+Colour came next: embed prose renders none, so the unit list lives in one ` ```ansi ` code block —
+the only text colour Discord has. The maintainer's light blue / green / orange reads as **bold cyan
+/ green / yellow**, because the ANSI palette is eight basic colours with no orange, and **bold
+(`1;3x`) selects Discord's bright variant** — the plain `0;3x` shades read dark and were rejected on
+sight. Escape bytes and the fence count against the 4096 description budget as the bytes they are.
+
+### Two failures that taught the module to speak (`6a1b252`, `b5126a3`)
+
+The first staging run of the portrait card deferred correctly and lost every follow-up to
+`Discord answered 400` — and the transport discarded the response body, the only place Discord
+names the broken field. The body now rides into the log line, and it named
+`embeds[1].thumbnail.url`: **the prod SSR build inlines globbed asset imports as base64 data URIs**
+(static imports resolve to hashed client URLs; dev SSR serves plain paths, so no local preview can
+show the difference). `?no-inline` on the icon globs forces the URL export; the rule lives in
+`src/lib/data/CLAUDE.md` so the next asset glob does not rediscover it.
+
+### Share Army and the QR ceiling (`61e9254`, `edb304f`)
+
+**Share Army** replaces Copy Army Code: a dialog with **Copy Army Code**, **Copy Chiyo Bot Link**
+(the `/chiyo army code:<code>` line ready to paste, `chiyoArmyCommand()`) and **Generate QR Code** —
+the deep link `<origin>/?army=<code>` as an in-app symbol, code raw because its alphabet is
+query-safe and every escaped colon costs the symbol two bytes. Escape unwinds QR→menu→close; the
+house fade contract holds; a link past the encoder's ceiling degrades to a note plus Copy Army Link.
+
+The ceiling itself moved: **QR versions 7–13** (level M, ~331 bytes) — version-information blocks,
+multi-pattern alignment tables, and the **16-bit byte-mode count from version 10**, a standard rule
+the old 1–6 range never exercised. The mirrored spec reader shared the 8-bit assumption and stayed
+green on a non-standard v10 symbol; the 332-byte case exposed it by truncating the count to a byte.
+Verified by the independent reader and by real jsQR decodes of v7/v8/v10/v13 symbols.
+
+**Worth remembering:** a rendered Discord card is a third-party API with hard caps and its own
+colour system — the embed limits, the ansi palette and the SSR asset inlining are all invisible
+locally, so the staging `/chiyo` run is the only eyes-on check, and the refusal body is the only
+witness when it says no.
+
 ## v0.13.1 — the phone-sleep hotfix train (2026-11-23, 3 commits)
 
 `git log v0.13.0..v0.13.1`. Three fixes from the 2026-11-22 tournament and the reports that

@@ -460,12 +460,14 @@ After code changes, verify with `npm run check`, `npm run lint`, and `npm run te
   Releases fast-forward merge `develop` into `main`, tag **`vX.Y.Z`** (annotated),
   and push branch + tag. Commit messages here are detailed by design — they are the
   authoritative record of why a change was made.
-- Current release: **v0.13.1** (2026-11-23 — the phone-sleep hotfix train: hot-seat's
-  `activePlayer` persists so a reload resumes on the seat that held the phone, the unit card lists
-  the copy's picked upgrades above Inventory, and the main menu's **Reset Game Data** trashcan
-  clears local runs — armies, notices and server-backed sessions kept — while both progress loads
-  tolerate a corrupt record), tagged on `main` with **no database wipe** — the diff over the
-  persisted paths is empty. v0.13.0 (2026-11-20) shipped the **Rulebook** and the visual overhaul;
+- Current release: **v0.14.0** (2026-11-28 — the Chiyo-Bot card redesign and Share Army: the card
+  is one embed with ruled unit blocks and bright ansi colours, the follow-up log carries Discord's
+  refusal body, the icon globs carry `?no-inline` against the SSR build's data-URI inlining, and
+  the builder's **Share Army** dialog offers code, Chiyo command text and a QR of the deep link on
+  an encoder extended to versions 7–13), tagged on `main` with **no database wipe** — the diff over
+  the persisted paths is empty. v0.13.1 (2026-11-23) was the phone-sleep hotfix train (active seat
+  persists, unit-card upgrade pills, Reset Game Data, tolerant progress reads).
+  v0.13.0 (2026-11-20) shipped the **Rulebook** and the visual overhaul;
   the rules it leaves behind: **the rulebook's content is generated** — every repair is a reviewed
   table in `scripts/importRulebook.mjs` and every miss warns, so hand-editing `rulebook.json` is
   lost at the next run — its fragment rule is **strip-or-drop**, four reference chapters come
