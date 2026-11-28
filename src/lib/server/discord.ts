@@ -139,9 +139,10 @@ export function verifyInteractionSignature(signed: InteractionSignature): boolea
  * cyan / green / yellow: orange does not exist in it.
  */
 const ANSI_RESET = '\u001b[0m';
+// Bold selects Discord's BRIGHT variant of an ansi colour; the plain 0;3x shades read dark.
 const ANSI_NAME = '\u001b[1;36m';
-const ANSI_COST = '\u001b[0;32m';
-const ANSI_UPGRADE = '\u001b[0;33m';
+const ANSI_COST = '\u001b[1;32m';
+const ANSI_UPGRADE = '\u001b[1;33m';
 /** The fence around the unit list; its bytes count against the description budget. */
 const ANSI_FENCE_OPEN = '```ansi\n';
 const ANSI_FENCE_CLOSE = '\n```';

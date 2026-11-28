@@ -59,7 +59,9 @@ always-on process. See _Architecture decisions_.
   descriptions render no horizontal rule), inside **one ` ```ansi ` code block** — the only text
   colour Discord renders. The maintainer's ruling (2026-11-28) is light-blue names, green costs,
   orange upgrades; the ANSI palette carries eight basic colours and no orange, so it reads as
-  **bold cyan names, green costs, yellow upgrades**, monospace. Copies of the same unit are
+  **bright cyan names, bright green costs, bright yellow upgrades**, monospace — bold (`1;3x`)
+  selects Discord's bright ANSI variants, the plain `0;3x` shades read dark (ruled 2026-11-28).
+  Copies of the same unit are
   **collapsed into one block** (`3× Bonewalker`) because a 125-point Roster list can be thirty rows
   and Discord caps a description at 4096 characters — escape sequences and the fence count against
   that budget as the bytes they are. Each block's first line carries the name, the per-copy cost
