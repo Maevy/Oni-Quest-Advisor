@@ -382,6 +382,17 @@ describe('postInteractionFollowUp', () => {
 		expect(result).toEqual({ delivered: false, reason: 'Discord answered 400', attempts: 1 });
 	});
 
+	it("carries Discord's own refusal reason into the result, not just the status", async () => {
+		const result = await postInteractionFollowUp('app-1', 'token-1', {}, () =>
+			Promise.resolve({ ok: false, status: 400, body: '{"embeds":["0: Invalid"]}' })
+		);
+		expect(result).toEqual({
+			delivered: false,
+			reason: 'Discord answered 400 {"embeds":["0: Invalid"]}',
+			attempts: 1
+		});
+	});
+
 	it('retries a rate limit and a server-side failure once', async () => {
 		for (const status of [429, 503]) {
 			let called = 0;

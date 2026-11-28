@@ -87,7 +87,7 @@ Every failure is a _message_, never a stack trace and never silence:
 - **A list too long for one card.** Past nine picks (the tenth embed slot belongs to the overflow)
   or past the 6000-character message budget, the remaining picks become plain text lines in one
   closing embed, truncated whole at a fixed line budget with a closing `…and 4 more — open the list
-  to see them` pointing at the deep link. The rule is deterministic and tested, not an accident of
+to see them` pointing at the deep link. The rule is deterministic and tested, not an accident of
   whatever fit.
 - **The app is cold.** Deferred, so a slow decode or a busy machine cannot time the interaction out.
   The residual case is the machine still booting when Discord calls: right after a deploy the first

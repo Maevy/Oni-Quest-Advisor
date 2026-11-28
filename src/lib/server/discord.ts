@@ -311,11 +311,25 @@ export function armyCard({ sheet, origin, code }: ArmyCardRequest): DiscordMessa
 	};
 }
 
-/** Discord's answer to a webhook post; `status` is what separates its refusals from a call that never landed. */
+/**
+ * Discord's answer to a webhook post; `status` is what separates its refusals from a call that
+ * never landed, and `body` carries Discord's own reason on a refusal - a 400 says which field
+ * broke, and discarding it leaves the failure undiagnosable (the cold-start lesson, again).
+ */
 export type DiscordTransport = (
 	url: string,
 	init: RequestInit
-) => Promise<{ ok: boolean; status?: number }>;
+) => Promise<{ ok: boolean; status?: number; body?: string }>;
+
+/** The real transport: reads the refusal body, which is the only place Discord says why. */
+const fetchTransport: DiscordTransport = async (url, init) => {
+	const response = await fetch(url, init);
+	return {
+		ok: response.ok,
+		status: response.status,
+		body: response.ok ? undefined : await response.text()
+	};
+};
 
 /** How the card's delivery ended, and how many times it was tried. */
 export type FollowUpResult =
@@ -343,9 +357,11 @@ async function attemptFollowUp(
 		const status = response.status ?? 0;
 		// A rate limit or a server-side failure is Discord's problem and worth another try; any
 		// other 4xx means our payload is wrong and the same bytes are refused identically.
+		// The body is Discord's own account of which field broke - the only trace a 400 leaves.
+		const detail = response.body ? ` ${response.body.slice(0, 400)}` : '';
 		return {
 			delivered: false,
-			reason: `Discord answered ${status}`,
+			reason: `Discord answered ${status}${detail}`,
 			retryable: status === 429 || status >= 500
 		};
 	} catch (error) {
@@ -380,7 +396,7 @@ export async function postInteractionFollowUp(
 	applicationId: string,
 	interactionToken: string,
 	message: DiscordMessage,
-	transport: DiscordTransport = fetch
+	transport: DiscordTransport = fetchTransport
 ): Promise<FollowUpResult> {
 	const webhook = `https://discord.com/api/v10/webhooks/${applicationId}/${interactionToken}`;
 	const init: RequestInit = {
