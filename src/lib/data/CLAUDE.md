@@ -14,6 +14,13 @@
   don't know _how_ it was fetched or persisted.
 - No business/domain logic here. Deciding _which_ Scheme to draw or _validating_ a
   selection belongs in `lib/domain`, not here.
+- Asset URLs that **leave the app** (the Discord card's thumbnails) must come from a
+  glob with `query: '?no-inline'`: the prod SSR build inlines a globbed asset import
+  as a base64 data URI — fine for a browser `<img>`, tens of KB of malformed URL for
+  any third party — while static imports resolve to the client's hashed asset URLs.
+  Dev SSR serves plain paths, so no local preview shows the difference; only a
+  production build does. The glob keys carry the query suffix: strip it before
+  normalizing file names.
 - The static dataset is loaded here so the source can be swapped later (e.g. for a
   real backend) without touching domain, stores, or components.
 - Server seams: `onlineApi.ts` (fetch wrapper for `/api/games/...`, no business

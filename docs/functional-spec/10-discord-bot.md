@@ -44,33 +44,37 @@ always-on process. See _Architecture decisions_.
 
 ### What comes back
 
-One card in the channel the command was run in, built as **a header embed plus one embed per unit
-pick**. Discord renders adjacent same-colour embeds grouped as a single card, so the faction stripe
-runs down the whole list while every unit keeps its own portrait. Discord allows no inline images
-and one thumbnail per embed — a portrait per unit therefore means an embed per unit.
+**One embed — one box** in the channel the command was run in:
 
-- **Header embed** — the list's faction name as title, the faction's own accent as the colour
-  stripe (`ArmyFactionConfig.color`, each army faction's dominant RAL Classic colour — no new
-  palette), the faction logo as thumbnail (a root-relative, per-deploy hashed asset URL prefixed
-  with the app's `ORIGIN` at send time), and the format (**Standard** / **Roster**) with the point
-  total against that format's cap (`81/85`, `120/125`).
-- **One embed per pick** — copies of the same unit are **collapsed into one pick** (`3× Bonewalker`
-  as the embed title), because a 125-point Roster list can be thirty rows. The unit's portrait is
-  the embed's thumbnail (`ArmySheetLine.icon`, the same asset URL the builder renders, absolutized
-  with `ORIGIN`; omitted when content carries no portrait). The description carries the per-copy
-  cost, the mount when mounted, and the picked upgrades as **attached sub-lines** (`↳ Pouch`), one
+- **Title** — the list's faction name.
+- **Colour stripe** — the faction's own accent, so two lists in one thread are distinguishable at a
+  glance. `ArmyFactionConfig.color` already carries it as a hex string (each army faction's dominant
+  RAL Classic colour), which is exactly the integer an embed wants — no new palette.
+- **Thumbnail** — the faction's logo, from the same config's `logo`. Vite gives that as a
+  root-relative, per-deploy hashed asset URL, so it is prefixed with the app's `ORIGIN` at send
+  time. It is the card's **only** image: Discord allows one thumbnail per embed.
+- **Header line** — format (**Standard** / **Roster**) and the point total against that format's cap
+  (`81/85`, `120/125`).
+- **Body** — the units as **blocks separated by a rule** (a line of `─` characters; embed
+  descriptions render no horizontal rule). Copies of the same unit are **collapsed into one block**
+  (`3× Bonewalker`) because a 125-point Roster list can be thirty rows and Discord caps a
+  description at 4096 characters. Each block's first line carries the bold name, the per-copy cost
+  and the mount when mounted; the picked upgrades follow as **attached sub-lines** (`↳ Pouch`), one
   per line, rather than a comma tail on the cost line.
-- **Roster equipment pool** — for a Roster list, the shared upgrades and their quantities as a field
-  on the header embed, since they belong to no single unit.
-- **Footer** — Chiyo's voice, plus the roster fingerprint the code was read against. It rides the
-  **last** embed: in a grouped card Discord shows the footer once, at the bottom.
+- **Roster equipment pool** — for a Roster list, the shared upgrades and their quantities as their
+  own field, since they belong to no single unit.
+- **Footer** — Chiyo's voice, plus the roster fingerprint the code was read against.
 - **Buttons** — _Open in Army Builder_, the deep link; and _Download for Guildhall_, which serves
   the same list as a file Freecompany's own builder imports, because theirs cannot be deep-linked.
   Spec 11 covers that second path.
 
-Two Discord hard caps bound the layout: **ten embeds per message** and **6000 characters summed
-across all embeds**. Picks that fit neither — past the ninth, or past the character budget — fall
-back to plain text lines in one closing embed, with the deterministic truncation rule below.
+**The layout is a ruling, not an accident (2026-11-28).** A per-unit-embed layout with a portrait
+thumbnail per model shipped first and rendered in the client as a stack of **separate boxes**, not
+one grouped card; the maintainer ruled one box with separation lines between models. One box means
+one embed, and one embed means one thumbnail — so per-model portraits and a single card cannot
+coexist under Discord's limits, and the portraits stay in the app behind the deep-link button.
+`ArmySheetLine.icon` still carries each portrait's asset URL: the sheet is the seam a future
+rendered-image card would read.
 
 The persona, the footer text and the wording of every message the bot sends are the maintainer's to
 write — they are community-facing voice, not implementation detail. They live in one module so they
@@ -84,11 +88,9 @@ Every failure is a _message_, never a stack trace and never silence:
 - **A code from older content.** The fingerprint no longer matches, which happens on every content
   re-import. This is the message that matters most, because a whole Discord will hit it at once the
   day the units change: _"That list was built against an older roster — re-export it from the app."_
-- **A list too long for one card.** Past nine picks (the tenth embed slot belongs to the overflow)
-  or past the 6000-character message budget, the remaining picks become plain text lines in one
-  closing embed, truncated whole at a fixed line budget with a closing `…and 4 more — open the list
-to see them` pointing at the deep link. The rule is deterministic and tested, not an accident of
-  whatever fit.
+- **A list too long for one card.** Truncated whole blocks at a fixed description budget with a
+  closing `…and 4 more — open the list to see them` pointing at the deep link. The rule is
+  deterministic and tested, not an accident of whatever fit.
 - **The app is cold.** Deferred, so a slow decode or a busy machine cannot time the interaction out.
   The residual case is the machine still booting when Discord calls: right after a deploy the first
   command may show _"The application did not respond"_. Warm wakes are 1–2 s and fit inside
@@ -103,6 +105,13 @@ to see them` pointing at the deep link. The rule is deterministic and tested, no
   refused the payload itself, and the same bytes are refused identically a moment later. **The
   original cause is still unknown and the retry is a mitigation, not a fix** — the next occurrence
   will say which it was.
+- **The card is refused whole (400).** Happened once, 2026-11-28, on the first staging run of the
+  per-unit-embed card: every unit thumbnail was a base64 **data URI**, because the prod SSR build
+  inlines globbed asset imports (see `src/lib/data/CLAUDE.md`), and Discord answers
+  `BASE_TYPE_MAX_LENGTH` + `URL_TYPE_INVALID_URL` on a thumbnail URL over 2048 characters. The
+  refusal reason lives only in the webhook response body, which the transport used to discard —
+  it now rides into the log line, so a 400 names the field that broke instead of leaving a guess.
+  A 400 is never retried: the same bytes are refused identically.
 
 ## Architecture decisions
 
@@ -266,11 +275,10 @@ verification. Nothing above requires it.
   spec signs `timestamp + body`; the check accepts it and refuses a tampered body, a signature
   carried onto another timestamp, a stale replay and malformed keys. The security-critical piece is
   covered without Discord at all.
-- **vitest for the card** — _done, 16 tests._ Colour, logo and portrait absolutization, the header,
-  one embed per pick with upgrades attached, the roster field, the fingerprint footer on the last
-  embed, the encoded deep links, the nine-pick layout and the tenth-slot overflow, and truncation
-  held under both Discord caps — the 4096-character description limit at 400 rows and the
-  6000-character message sum when bulky upgrade lists exhaust the budget before the embed slots.
+- **vitest for the card** — _done, 13 tests._ Colour, logo absolutization, the header, one embed
+  with ruled unit blocks and attached upgrades, the "each" cost rule, the roster field, the
+  fingerprint footer, the encoded deep links, and truncation held under both Discord caps — the
+  4096-character description limit at 400 rows and the 6000-character message sum.
 - **A throwaway Edge harness** — _done, 22 assertions_ (`~/.qwen/tmp/oni-verify/deep-link.mjs`,
   outside the project root so the dev server does not full-page-reload every browser): a valid code
   reaching the builder with all four decoded units present and the param consumed, both decode
@@ -316,10 +324,13 @@ verification. Nothing above requires it.
   belong there too, or make the card noise. Depends on what a list discussion on Discord actually
   needs, which is a question for the community rather than for the code. _Partly resolved
   2026-11-28:_ upgrades are no longer a comma tail but attached `↳` sub-lines under their unit's
-  cost, one embed per pick with the unit's portrait as thumbnail.
-- **The truncation budget.** _Resolved 2026-11-28:_ one card, never two messages — nine picks as
-  embeds plus a closing text embed for the rest, bounded by Discord's ten-embed and 6000-character
-  message caps, with the deterministic `…and N more` line leaning on the deep link.
+  cost, in ruled blocks inside the single embed.
+- **The truncation budget.** _Resolved 2026-11-28:_ one card, never two messages — whole blocks
+  under the 4096-character description budget, with the deterministic `…and N more` line leaning
+  on the deep link.
+- **Portraits on the card.** _Ruled 2026-11-28:_ no. The per-unit-embed layout that carried them
+  rendered as separate boxes in the client, and the maintainer chose one box with separation lines
+  over portraits. They return only with a rendered image (the deferred _image_ thread above).
 - **Faction accents.** _Resolved 2026-10-25:_ no new palette is needed. `ArmyFactionConfig` already
   carries each army faction's dominant RAL Classic colour as a hex string and its logo as an asset
   URL (`data/armyFactions.ts`), which covers both the embed's colour stripe and its thumbnail. The
