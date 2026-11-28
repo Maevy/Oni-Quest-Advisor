@@ -133,18 +133,31 @@ export function verifyInteractionSignature(signed: InteractionSignature): boolea
 	}
 }
 
-/** One line of the card: how many of what, at what cost, on what, carrying what. */
-function unitLine(line: ArmySheetLine): string {
+/**
+ * ANSI colours for the unit list's code block - the only text colour Discord renders. The palette
+ * is the eight basic ANSI colours, so the maintainer's light blue / green / orange reads as
+ * cyan / green / yellow: orange does not exist in it.
+ */
+const ANSI_RESET = '\u001b[0m';
+const ANSI_NAME = '\u001b[1;36m';
+const ANSI_COST = '\u001b[0;32m';
+const ANSI_UPGRADE = '\u001b[0;33m';
+/** The fence around the unit list; its bytes count against the description budget. */
+const ANSI_FENCE_OPEN = '```ansi\n';
+const ANSI_FENCE_CLOSE = '\n```';
+
+/** One pick as a block: the coloured name and cost on top, its upgrades attached below. */
+function unitBlock(line: ArmySheetLine): string {
 	// "each" only earns its place when there is more than one copy to divide the cost between.
 	const cost = line.copies === 1 ? `${line.pointsEach} pts` : `${line.pointsEach} pts each`;
-	const parts = [`**${line.copies}\u00d7 ${line.name}**`, cost];
-	if (line.mount) parts.push(`on ${line.mount}`);
-	return parts.join(' \u00b7 ');
-}
-
-/** One pick as a block: the bold name and cost on top, its upgrades attached below. */
-function unitBlock(line: ArmySheetLine): string {
-	return [unitLine(line), ...line.upgrades.map((upgrade) => `\u21b3 ${upgrade}`)].join('\n');
+	const head =
+		`${ANSI_NAME}${line.copies}\u00d7 ${line.name}${ANSI_RESET} \u00b7 ` +
+		`${ANSI_COST}${cost}${ANSI_RESET}` +
+		(line.mount ? ` \u00b7 on ${line.mount}` : '');
+	return [
+		head,
+		...line.upgrades.map((upgrade) => `\u21b3 ${ANSI_UPGRADE}${upgrade}${ANSI_RESET}`)
+	].join('\n');
 }
 
 /**
@@ -154,10 +167,11 @@ function unitBlock(line: ArmySheetLine): string {
 const UNIT_SEPARATOR = '\u2500'.repeat(14);
 
 /**
- * The units as description blocks separated by rules, stopping whole before the budget rather
- * than clipping mid-block. Everything past the break is counted into one closing line, so the
- * card always says it is incomplete instead of looking like the full list. The reserve
- * guarantees the closing line fits even when no unit block does.
+ * The units as one ansi code block of blocks separated by rules, stopping whole before the budget
+ * rather than clipping mid-block. Everything past the break is counted into one closing line, so
+ * the card always says it is incomplete instead of looking like the full list. The reserve
+ * guarantees the closing line fits even when no unit block does. The budget arrives already
+ * net of the fence, and the escape sequences count as the bytes they are.
  */
 function describeUnits(lines: ArmySheetLine[], budget: number): string {
 	const kept: string[] = [];
@@ -175,7 +189,7 @@ function describeUnits(lines: ArmySheetLine[], budget: number): string {
 	if (shown < lines.length) {
 		kept.push(`\u2026and ${lines.length - shown} more \u2014 open the list to see them`);
 	}
-	return kept.join('\n' + UNIT_SEPARATOR + '\n');
+	return ANSI_FENCE_OPEN + kept.join('\n' + UNIT_SEPARATOR + '\n') + ANSI_FENCE_CLOSE;
 }
 
 /** The Roster equipment pool, whole entries only, under the field's own limit. */
@@ -211,8 +225,9 @@ export type ArmyCardRequest = {
 /**
  * The card itself: one embed plus the buttons into the app. One embed is one box in Discord -
  * ruled 2026-11-28 after the per-unit-embed layout rendered as a stack of separate boxes - so
- * the units are description blocks separated by rules, with their upgrades attached below, and
- * the faction logo is the card's single thumbnail. Portraits per model would need an embed per
+ * the units are blocks separated by rules inside one ansi code block (the only text colour
+ * Discord renders: cyan names, green costs, yellow upgrades), with their upgrades attached
+ * below, and the faction logo is the card's single thumbnail. Portraits per model would need an embed per
  * model (one thumbnail per embed), which is the layout the ruling rejected; they stay in the app
  * behind the deep-link button. The faction supplies both the colour stripe and the logo from
  * content that already exists, so two lists in one thread are distinguishable without any
@@ -235,7 +250,11 @@ export function armyCard({ sheet, origin, code }: ArmyCardRequest): DiscordMessa
 						? `${header}\n\n_This list has no units the current content knows._`
 						: `${header}\n\n${describeUnits(
 								sheet.lines,
-								EMBED_DESCRIPTION_MAX - header.length - 2
+								EMBED_DESCRIPTION_MAX -
+									header.length -
+									2 -
+									ANSI_FENCE_OPEN.length -
+									ANSI_FENCE_CLOSE.length
 							)}`,
 				...(color === null ? {} : { color }),
 				thumbnail: { url: origin + sheet.factionLogo },

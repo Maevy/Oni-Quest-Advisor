@@ -56,9 +56,13 @@ always-on process. See _Architecture decisions_.
 - **Header line** — format (**Standard** / **Roster**) and the point total against that format's cap
   (`81/85`, `120/125`).
 - **Body** — the units as **blocks separated by a rule** (a line of `─` characters; embed
-  descriptions render no horizontal rule). Copies of the same unit are **collapsed into one block**
-  (`3× Bonewalker`) because a 125-point Roster list can be thirty rows and Discord caps a
-  description at 4096 characters. Each block's first line carries the bold name, the per-copy cost
+  descriptions render no horizontal rule), inside **one ` ```ansi ` code block** — the only text
+  colour Discord renders. The maintainer's ruling (2026-11-28) is light-blue names, green costs,
+  orange upgrades; the ANSI palette carries eight basic colours and no orange, so it reads as
+  **bold cyan names, green costs, yellow upgrades**, monospace. Copies of the same unit are
+  **collapsed into one block** (`3× Bonewalker`) because a 125-point Roster list can be thirty rows
+  and Discord caps a description at 4096 characters — escape sequences and the fence count against
+  that budget as the bytes they are. Each block's first line carries the name, the per-copy cost
   and the mount when mounted; the picked upgrades follow as **attached sub-lines** (`↳ Pouch`), one
   per line, rather than a comma tail on the cost line.
 - **Roster equipment pool** — for a Roster list, the shared upgrades and their quantities as their
@@ -276,9 +280,10 @@ verification. Nothing above requires it.
   carried onto another timestamp, a stale replay and malformed keys. The security-critical piece is
   covered without Discord at all.
 - **vitest for the card** — _done, 13 tests._ Colour, logo absolutization, the header, one embed
-  with ruled unit blocks and attached upgrades, the "each" cost rule, the roster field, the
-  fingerprint footer, the encoded deep links, and truncation held under both Discord caps — the
-  4096-character description limit at 400 rows and the 6000-character message sum.
+  with the coloured ansi block, ruled unit blocks and attached upgrades, the "each" cost rule, the
+  roster field, the fingerprint footer, the encoded deep links, and truncation held under both
+  Discord caps — the 4096-character description limit at 400 rows and the 6000-character message
+  sum.
 - **A throwaway Edge harness** — _done, 22 assertions_ (`~/.qwen/tmp/oni-verify/deep-link.mjs`,
   outside the project root so the dev server does not full-page-reload every browser): a valid code
   reaching the builder with all four decoded units present and the param consumed, both decode

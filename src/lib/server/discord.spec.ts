@@ -191,14 +191,19 @@ describe('armyCard', () => {
 		expect(cardOf().embed.description).toContain('**Standard** \u00b7 61/85 points');
 	});
 
-	it('is one embed - one box - with a rule between the unit blocks', () => {
+	it('is one embed - one box - with a coloured ansi block and rules between units', () => {
 		const { message } = cardOf();
 		expect(message.embeds).toHaveLength(1);
 		const description = message.embeds?.[0].description ?? '';
+		expect(description).toContain('```ansi\n');
+		expect(description).toContain('\n```');
+		// Cyan bold name, green cost, yellow upgrade - the eight-colour ANSI palette.
+		expect(description).toContain('\u001b[1;36m2\u00d7 Alpha\u001b[0m');
+		expect(description).toContain('\u001b[0;32m12 pts each\u001b[0m');
+		expect(description).toContain('\u21b3 \u001b[0;33mAdditional Protection\u001b[0m');
 		expect(description).toContain(
-			'**2\u00d7 Alpha** \u00b7 12 pts each\n\u21b3 Additional Protection'
+			'1\u00d7 Bravo\u001b[0m \u00b7 \u001b[0;32m17 pts\u001b[0m \u00b7 on Lupus'
 		);
-		expect(description).toContain('**1\u00d7 Bravo** \u00b7 17 pts \u00b7 on Lupus');
 		expect(description).toContain('\n' + '\u2500'.repeat(14) + '\n');
 	});
 
@@ -213,9 +218,9 @@ describe('armyCard', () => {
 		};
 		const one = cardOf({ ...SHEET, lines: [solo] }).embed.description ?? '';
 		const many = cardOf({ ...SHEET, lines: [{ ...solo, copies: 3 }] }).embed.description ?? '';
-		expect(one).toContain('**1\u00d7 Solo** \u00b7 19 pts');
+		expect(one).toContain('1\u00d7 Solo\u001b[0m \u00b7 \u001b[0;32m19 pts\u001b[0m');
 		expect(one).not.toContain('pts each');
-		expect(many).toContain('**3\u00d7 Solo** \u00b7 19 pts each');
+		expect(many).toContain('3\u00d7 Solo\u001b[0m \u00b7 \u001b[0;32m19 pts each\u001b[0m');
 	});
 
 	it('puts a Roster equipment pool in its own field on the header', () => {
