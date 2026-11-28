@@ -40,14 +40,37 @@ function functionMask(size: number, version: number): boolean[][] {
 	region(0, 0, 9, 9);
 	region(size - 8, 0, 8, 9);
 	region(0, size - 8, 9, 8);
-	if (version >= 2) {
-		const last = size - 7;
-		region(last - 2, last - 2, 5, 5);
+	for (const row of CENTERS[version] ?? []) {
+		for (const col of CENTERS[version] ?? []) {
+			if ((row === 6 && col === 6) || (row === 6 && col === size - 7) || (row === size - 7 && col === 6))
+				continue;
+			region(col - 2, row - 2, 5, 5);
+		}
+	}
+	if (version >= 7) {
+		region(0, size - 11, 6, 3);
+		region(size - 11, 0, 3, 6);
 	}
 	region(6, 9, 1, size - 17);
 	region(9, 6, size - 17, 1);
 	return reserved;
 }
+
+/** Alignment centres per version, transcribed from the standard's table (not the encoder's). */
+const CENTERS: Record<number, number[]> = {
+	2: [6, 18],
+	3: [6, 22],
+	4: [6, 26],
+	5: [6, 30],
+	6: [6, 34],
+	7: [6, 22, 38],
+	8: [6, 24, 42],
+	9: [6, 26, 46],
+	10: [6, 28, 50],
+	11: [6, 30, 54],
+	12: [6, 32, 58],
+	13: [6, 34, 62]
+};
 
 function readCodewords(matrix: boolean[][], mask: number): number[] {
 	const size = matrix.length;
@@ -112,7 +135,7 @@ function readBack(text: string): string {
 		return value;
 	};
 	expect(take(4)).toBe(0b0100); // byte mode
-	const length = take(8);
+	const length = take(version <= 9 ? 8 : 16);
 	const bytes = new Uint8Array(length);
 	for (let i = 0; i < length; i++) bytes[i] = take(8);
 	return new TextDecoder().decode(bytes);
@@ -125,7 +148,32 @@ const BLOCKS: Record<number, [number, number][]> = {
 	3: [[1, 44]],
 	4: [[2, 32]],
 	5: [[2, 43]],
-	6: [[4, 27]]
+	6: [[4, 27]],
+	7: [[4, 31]],
+	8: [
+		[2, 38],
+		[2, 39]
+	],
+	9: [
+		[3, 36],
+		[2, 37]
+	],
+	10: [
+		[4, 43],
+		[1, 44]
+	],
+	11: [
+		[1, 50],
+		[4, 51]
+	],
+	12: [
+		[6, 36],
+		[2, 37]
+	],
+	13: [
+		[8, 37],
+		[1, 38]
+	]
 };
 
 describe('qrCodeMatrix', () => {
@@ -134,16 +182,44 @@ describe('qrCodeMatrix', () => {
 		expect(qrCodeSize('https://oni-quest-advisor.fly.dev/tournament-join/ABC234')).toBe(33);
 	});
 
-	it('refuses text beyond version 6', () => {
-		expect(() => qrCodeMatrix('x'.repeat(107))).toThrow();
+	it('refuses text beyond version 13', () => {
+		expect(() => qrCodeMatrix('x'.repeat(333))).toThrow();
 	});
 
-	it.each(['A', 'HELLO', 'http://localhost:5173/tournament-join/ABC234', 'x'.repeat(100)])(
-		'round-trips %s through an independent standard-order reader',
-		(text) => {
-			expect(readBack(text)).toBe(text);
+	it.each([
+		'A',
+		'HELLO',
+		'http://localhost:5173/tournament-join/ABC234',
+		'x'.repeat(100),
+		'x'.repeat(122),
+		'x'.repeat(152),
+		'x'.repeat(213),
+		'x'.repeat(331),
+		'https://oni-quest-advisor.fly.dev/?army=' + 'afwh:0s:' + '2-11-0_a-11_e_g_h_i_'.repeat(8)
+	])('round-trips %s through an independent standard-order reader', (text) => {
+		expect(readBack(text)).toBe(text);
+	});
+
+	it('carries the version information in both blocks, agreeing with the symbol size', () => {
+		for (const length of [122, 213, 331]) {
+			const matrix = qrCodeMatrix('x'.repeat(length));
+			const size = matrix.length;
+			const version = (size - 17) / 4;
+			const read = (transpose: boolean) => {
+				let bits = 0;
+				for (let i = 17; i >= 0; i--) {
+					const row = Math.floor(i / 3);
+					const col = size - 11 + (i % 3);
+					const dark = transpose ? matrix[row][col] : matrix[col][row];
+					bits = (bits << 1) | (dark ? 1 : 0);
+				}
+				return bits;
+			};
+			const word = read(false);
+			expect(word).toBe(read(true));
+			expect(word >>> 12).toBe(version);
 		}
-	);
+	});
 
 	it('draws the three finder patterns with their separators', () => {
 		const matrix = qrCodeMatrix('HELLO');

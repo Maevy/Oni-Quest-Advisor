@@ -1,9 +1,12 @@
 /**
- * A minimal QR Code model 2 encoder: byte mode, error correction level M, versions 1–6, mask
- * pattern 0. Small on purpose — the app only ever encodes one join URL, and no dependency can
- * be installed on this machine. Mask 0 is a legal choice for any symbol (the mask is signalled
- * in the format information, not chosen by fitness), so the penalty rules are deliberately not
- * implemented; decoders read the format and undo whichever mask the symbol declares.
+ * A minimal QR Code model 2 encoder: byte mode, error correction level M, versions 1–13, mask
+ * pattern 0. Small on purpose — the app encodes join URLs and army share links, and no
+ * dependency can be installed on this machine. Mask 0 is a legal choice for any symbol (the
+ * mask is signalled in the format information, not chosen by fitness), so the penalty rules are
+ * deliberately not implemented; decoders read the format and undo whichever mask the symbol
+ * declares. Versions 7+ carry version-information blocks and several alignment patterns; the
+ * remainder bits those versions define need no special case, because drawCodewords leaves them
+ * light and the mask then treats them like any other encoding-region module.
  */
 
 type VersionSpec = {
@@ -21,12 +24,88 @@ const VERSIONS: VersionSpec[] = [
 	{ version: 3, dataCodewords: 44, ecPerBlock: 26, groups: [[1, 44]] },
 	{ version: 4, dataCodewords: 64, ecPerBlock: 18, groups: [[2, 32]] },
 	{ version: 5, dataCodewords: 86, ecPerBlock: 24, groups: [[2, 43]] },
-	{ version: 6, dataCodewords: 108, ecPerBlock: 16, groups: [[4, 27]] }
+	{ version: 6, dataCodewords: 108, ecPerBlock: 16, groups: [[4, 27]] },
+	{ version: 7, dataCodewords: 124, ecPerBlock: 18, groups: [[4, 31]] },
+	{
+		version: 8,
+		dataCodewords: 154,
+		ecPerBlock: 22,
+		groups: [
+			[2, 38],
+			[2, 39]
+		]
+	},
+	{
+		version: 9,
+		dataCodewords: 182,
+		ecPerBlock: 22,
+		groups: [
+			[3, 36],
+			[2, 37]
+		]
+	},
+	{
+		version: 10,
+		dataCodewords: 216,
+		ecPerBlock: 26,
+		groups: [
+			[4, 43],
+			[1, 44]
+		]
+	},
+	{
+		version: 11,
+		dataCodewords: 254,
+		ecPerBlock: 30,
+		groups: [
+			[1, 50],
+			[4, 51]
+		]
+	},
+	{
+		version: 12,
+		dataCodewords: 290,
+		ecPerBlock: 22,
+		groups: [
+			[6, 36],
+			[2, 37]
+		]
+	},
+	{
+		version: 13,
+		dataCodewords: 334,
+		ecPerBlock: 22,
+		groups: [
+			[8, 37],
+			[1, 38]
+		]
+	}
 ];
 
-/** Byte-mode payload bits left after the 4-bit mode and 8-bit count headers. */
+/** Alignment-pattern centre coordinates per version; version 1 has none. */
+const ALIGNMENT_CENTERS: Record<number, number[]> = {
+	2: [6, 18],
+	3: [6, 22],
+	4: [6, 26],
+	5: [6, 30],
+	6: [6, 34],
+	7: [6, 22, 38],
+	8: [6, 24, 42],
+	9: [6, 26, 46],
+	10: [6, 28, 50],
+	11: [6, 30, 54],
+	12: [6, 32, 58],
+	13: [6, 34, 62]
+};
+
+/** Byte-mode count indicator: 8 bits through version 9, 16 bits from version 10 up. */
+function countBits(version: number): number {
+	return version <= 9 ? 8 : 16;
+}
+
+/** Byte-mode payload bits left after the 4-bit mode and the count header. */
 function byteCapacity(spec: VersionSpec): number {
-	return Math.floor((spec.dataCodewords * 8 - 4 - 8) / 8);
+	return Math.floor((spec.dataCodewords * 8 - 4 - countBits(spec.version)) / 8);
 }
 
 /** GF(256) with the QR primitive polynomial 0x11d, as log/exp tables. */
@@ -83,7 +162,7 @@ function encodeBits(text: string, spec: VersionSpec): number[] {
 		for (let i = length - 1; i >= 0; i--) bits.push((value >>> i) & 1);
 	};
 	push(0b0100, 4); // byte mode
-	push(bytes.length, 8);
+	push(bytes.length, countBits(spec.version));
 	for (const byte of bytes) push(byte, 8);
 	push(0, Math.min(4, spec.dataCodewords * 8 - bits.length)); // terminator
 	while (bits.length % 8 !== 0) bits.push(0);
@@ -165,6 +244,24 @@ function formatCoordinates(size: number): [number, number][][] {
 	return [first, second];
 }
 
+/**
+ * The 18-bit version information (6 version bits + 12 BCH bits, generator 0x1F25), drawn as two
+ * 6×3 blocks: above the bottom-left finder and left of the top-right one. Bit i lands at
+ * (size-11 + i%3, i/3) and its transpose, LSB first.
+ */
+function drawVersionInfo(matrix: Matrix, version: number): void {
+	let rem = version;
+	for (let i = 0; i < 12; i++) rem = (rem << 1) ^ ((rem >>> 11) * 0x1f25);
+	const bits = (version << 12) | rem;
+	for (let i = 0; i < 18; i++) {
+		const dark = ((bits >>> i) & 1) !== 0;
+		const row = Math.floor(i / 3);
+		const col = matrix.size - 11 + (i % 3);
+		setFunction(matrix, col, row, dark);
+		setFunction(matrix, row, col, dark);
+	}
+}
+
 function drawFunctionPatterns(matrix: Matrix, version: number): void {
 	const { size } = matrix;
 	// Timing first: the finder patterns drawn afterwards overwrite its ends, which is exactly
@@ -176,16 +273,25 @@ function drawFunctionPatterns(matrix: Matrix, version: number): void {
 	drawFinder(matrix, 0, 0);
 	drawFinder(matrix, 0, size - 7);
 	drawFinder(matrix, size - 7, 0);
-	if (version >= 2) {
-		// Of the four alignment-pattern centres only the bottom-right one survives — the other
-		// three fall inside finder patterns and are never drawn.
-		const last = size - 7;
-		for (let r = -2; r <= 2; r++) {
-			for (let c = -2; c <= 2; c++) {
-				setFunction(matrix, last + r, last + c, Math.max(Math.abs(r), Math.abs(c)) !== 1);
+	// Every centre pair carries an alignment pattern except the three that fall inside finder
+	// patterns. On row/column 6 the pattern's alternating ring coincides with the timing run,
+	// so overwriting those modules changes nothing.
+	const centers = ALIGNMENT_CENTERS[version] ?? [];
+	for (const row of centers) {
+		for (const col of centers) {
+			const inFinder =
+				(row === 6 && col === 6) ||
+				(row === 6 && col === size - 7) ||
+				(row === size - 7 && col === 6);
+			if (inFinder) continue;
+			for (let r = -2; r <= 2; r++) {
+				for (let c = -2; c <= 2; c++) {
+					setFunction(matrix, row + r, col + c, Math.max(Math.abs(r), Math.abs(c)) !== 1);
+				}
 			}
 		}
 	}
+	if (version >= 7) drawVersionInfo(matrix, version);
 	// Reserve the format strips (filled after masking) and the always-dark module.
 	for (const copy of formatCoordinates(size)) {
 		for (const [row, col] of copy) setFunction(matrix, row, col, false);
