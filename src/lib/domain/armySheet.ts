@@ -30,6 +30,8 @@ export type ArmySheetLine = {
 	pointsEach: number;
 	/** The size a copy counts as — the mount's while mounted. */
 	size: ArmyUnitSize;
+	/** The unit's portrait as a root-relative asset URL, when content carries one. */
+	icon?: string;
 	/** The mount's name, when these copies are mounted. */
 	mount?: string;
 	/** Picked upgrade names, in the order the group's first copy carries them. */
@@ -106,6 +108,7 @@ function collapse(rows: ArmyRosterRow[], entries: ArmyEntry[]): ArmySheetLine[] 
 			copies: 1,
 			pointsEach: row.points,
 			size: row.effectiveSize,
+			...(row.icon ? { icon: row.icon } : {}),
 			...(row.mounted && row.mount ? { mount: row.mount.name } : {}),
 			upgrades: row.upgrades.map((upgrade) => upgrade.name)
 		});

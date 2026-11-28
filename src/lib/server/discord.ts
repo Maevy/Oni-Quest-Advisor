@@ -23,6 +23,9 @@ export const RESPONSE_DEFERRED = 5;
 /** Discord's hard embed limits; a payload over one is rejected whole, not clipped by Discord. */
 const EMBED_DESCRIPTION_MAX = 4096;
 const EMBED_FIELD_VALUE_MAX = 1024;
+/** Ten embeds per message, and 6000 characters summed across all of them - both hard caps. */
+const EMBED_COUNT_MAX = 10;
+const EMBED_TOTAL_MAX = 6000;
 /** Left free in the description so the "and N more" line always fits. */
 const TRUNCATION_RESERVE = 64;
 
@@ -146,7 +149,8 @@ function unitLine(line: ArmySheetLine): string {
 /**
  * The units as description lines, stopping whole before the budget rather than clipping mid-line.
  * Everything past the break is counted into one closing line, so the card always says it is
- * incomplete instead of looking like the full list.
+ * incomplete instead of looking like the full list. The reserve guarantees the closing line fits
+ * even when no unit line does.
  */
 function describeUnits(lines: ArmySheetLine[], budget: number): string {
 	const kept: string[] = [];
@@ -159,11 +163,38 @@ function describeUnits(lines: ArmySheetLine[], budget: number): string {
 		used += text.length + 1;
 		shown += 1;
 	}
-	if (shown === 0) return '_This list has no units the current content knows._';
 	if (shown < lines.length) {
 		kept.push(`\u2026and ${lines.length - shown} more \u2014 open the list to see them`);
 	}
 	return kept.join('\n');
+}
+
+/**
+ * One pick as its own embed: the portrait as thumbnail, the pick as title, and the upgrades as
+ * attached sub-lines rather than a comma tail on the cost line. Discord renders no inline images
+ * and allows one thumbnail per embed, so a portrait per unit means an embed per unit.
+ */
+function unitEmbed(line: ArmySheetLine, origin: string, color: number | null): DiscordEmbed {
+	// "each" only earns its place when there is more than one copy to divide the cost between.
+	const cost = line.copies === 1 ? `${line.pointsEach} pts` : `${line.pointsEach} pts each`;
+	const head = line.mount ? `${cost} \u00b7 on ${line.mount}` : cost;
+	const description = [head, ...line.upgrades.map((upgrade) => `\u21b3 ${upgrade}`)].join('\n');
+	return {
+		title: `${line.copies}\u00d7 ${line.name}`,
+		description,
+		...(color === null ? {} : { color }),
+		...(line.icon ? { thumbnail: { url: origin + line.icon } } : {})
+	};
+}
+
+/** What an embed counts against Discord's 6000-character budget for the whole message. */
+function embedCost(embed: DiscordEmbed): number {
+	return (
+		(embed.title?.length ?? 0) +
+		(embed.description?.length ?? 0) +
+		(embed.fields ?? []).reduce((sum, field) => sum + field.name.length + field.value.length, 0) +
+		(embed.footer?.text.length ?? 0)
+	);
 }
 
 /** The Roster equipment pool, whole entries only, under the field's own limit. */
@@ -197,9 +228,16 @@ export type ArmyCardRequest = {
 };
 
 /**
- * The card itself: one embed plus the button into the app. The faction supplies both the colour
- * stripe and the thumbnail from content that already exists, so two lists in one thread are
- * distinguishable without any palette of our own.
+ * The card itself: a header embed plus one embed per unit pick, and the buttons into the app.
+ * Adjacent same-colour embeds render grouped as one card in Discord, so the faction stripe runs
+ * down the whole list while every unit keeps its own portrait thumbnail. The faction supplies
+ * both the colour and the header logo from content that already exists, so two lists in one
+ * thread are distinguishable without any palette of our own.
+ *
+ * Two budgets bound the layout, both Discord hard caps: ten embeds per message and 6000
+ * characters summed across them. Picks that fit neither - past the ninth, or past the character
+ * budget - fall back to plain text lines in one closing embed, with the same deterministic
+ * "…and N more" rule the single-embed card used.
  */
 export function armyCard({ sheet, origin, code }: ArmyCardRequest): DiscordMessage {
 	const format = sheet.format === 'standard' ? 'Standard' : 'Roster';
@@ -207,26 +245,46 @@ export function armyCard({ sheet, origin, code }: ArmyCardRequest): DiscordMessa
 	const color = embedColor(sheet.factionColor);
 	// The code's own fingerprint characters, so a stale list is diagnosable from the card alone.
 	const fingerprint = code.trim().toLowerCase().slice(1, 4);
+	const footer = { text: `Chiyo-Bot \u00b7 roster ${fingerprint}` };
+	const headerEmbed: DiscordEmbed = {
+		title: sheet.factionName,
+		description:
+			sheet.lines.length === 0
+				? `${header}\n\n_This list has no units the current content knows._`
+				: header,
+		...(color === null ? {} : { color }),
+		thumbnail: { url: origin + sheet.factionLogo },
+		...(sheet.picks.length === 0
+			? {}
+			: {
+					fields: [{ name: 'Equipment pool', value: describePicks(sheet.picks), inline: false }]
+				})
+	};
+	const embeds: DiscordEmbed[] = [headerEmbed];
+	// The footer rides the last embed - in a grouped card Discord shows it once, at the bottom -
+	// so its length is reserved against the total budget from the start.
+	let used = embedCost(headerEmbed) + footer.text.length;
+	let shown = 0;
+	for (const line of sheet.lines) {
+		// With picks still to come, the last embed slot stays free for the overflow text.
+		if (EMBED_COUNT_MAX - embeds.length <= 1 && sheet.lines.length - shown > 1) break;
+		const embed = unitEmbed(line, origin, color);
+		const cost = embedCost(embed);
+		if (used + cost + TRUNCATION_RESERVE > EMBED_TOTAL_MAX) break;
+		embeds.push(embed);
+		used += cost;
+		shown += 1;
+	}
+	if (shown < sheet.lines.length) {
+		const budget = Math.min(EMBED_DESCRIPTION_MAX, EMBED_TOTAL_MAX - used - TRUNCATION_RESERVE);
+		embeds.push({
+			...(color === null ? {} : { color }),
+			description: describeUnits(sheet.lines.slice(shown), budget)
+		});
+	}
+	embeds[embeds.length - 1].footer = footer;
 	return {
-		embeds: [
-			{
-				title: sheet.factionName,
-				// The header is measured rather than estimated, so the units get exactly what is
-				// left of the limit and the total cannot drift over it.
-				description: `${header}\n\n${describeUnits(
-					sheet.lines,
-					EMBED_DESCRIPTION_MAX - header.length - 2
-				)}`,
-				...(color === null ? {} : { color }),
-				thumbnail: { url: origin + sheet.factionLogo },
-				...(sheet.picks.length === 0
-					? {}
-					: {
-							fields: [{ name: 'Equipment pool', value: describePicks(sheet.picks), inline: false }]
-						}),
-				footer: { text: `Chiyo-Bot \u00b7 roster ${fingerprint}` }
-			}
-		],
+		embeds,
 		components: [
 			{
 				type: 1,

@@ -137,6 +137,7 @@ const SHEET: ArmySheet = {
 			copies: 2,
 			pointsEach: 12,
 			size: 'medium',
+			icon: '/_app/immutable/assets/alpha-abc123.jpg',
 			upgrades: ['Additional Protection']
 		},
 		{
@@ -162,6 +163,31 @@ function cardOf(sheet: ArmySheet = SHEET, code: string = CODE) {
 	return { message, embed };
 }
 
+/** The sum Discord caps at 6000 per message: every embed's title, description, fields and footer. */
+function totalEmbedText(message: ReturnType<typeof armyCard>): number {
+	return (message.embeds ?? []).reduce(
+		(sum, embed) =>
+			sum +
+			(embed.title?.length ?? 0) +
+			(embed.description?.length ?? 0) +
+			(embed.fields ?? []).reduce((n, field) => n + field.name.length + field.value.length, 0) +
+			(embed.footer?.text.length ?? 0),
+		0
+	);
+}
+
+/** One bare pick for the layout tests. */
+function pickLine(index: number) {
+	return {
+		unitId: 'unit-' + index,
+		name: 'Unit ' + index,
+		copies: 1,
+		pointsEach: 10,
+		size: 'medium' as const,
+		upgrades: [] as string[]
+	};
+}
+
 describe('armyCard', () => {
 	it('names the faction and stripes it with the faction colour', () => {
 		const { embed } = cardOf();
@@ -173,13 +199,29 @@ describe('armyCard', () => {
 		expect(cardOf().embed.thumbnail?.url).toBe(ORIGIN + SHEET.factionLogo);
 	});
 
-	it('reports the format, the total and the cap, then one line per pick', () => {
-		const description = cardOf().embed.description ?? '';
-		expect(description).toContain('**Standard** \u00b7 61/85 points');
-		expect(description).toContain(
-			'**2\u00d7 Alpha** \u00b7 12 pts each \u00b7 Additional Protection'
+	it('reports the format, the total and the cap in the header', () => {
+		expect(cardOf().embed.description).toBe('**Standard** \u00b7 61/85 points');
+	});
+
+	it('gives every pick its own embed, upgrades attached below the cost', () => {
+		const { message } = cardOf();
+		expect(message.embeds).toHaveLength(3);
+		const alpha = message.embeds?.[1];
+		expect(alpha?.title).toBe('2\u00d7 Alpha');
+		expect(alpha?.description).toBe('12 pts each\n\u21b3 Additional Protection');
+		// Same colour as the header, so Discord renders the stack as one grouped card.
+		expect(alpha?.color).toBe(0xfdf4e3);
+		const bravo = message.embeds?.[2];
+		expect(bravo?.title).toBe('1\u00d7 Bravo');
+		expect(bravo?.description).toBe('17 pts \u00b7 on Lupus');
+	});
+
+	it('absolutizes a unit portrait, and omits the thumbnail when content has none', () => {
+		const { message } = cardOf();
+		expect(message.embeds?.[1].thumbnail?.url).toBe(
+			ORIGIN + '/_app/immutable/assets/alpha-abc123.jpg'
 		);
-		expect(description).toContain('**1\u00d7 Bravo** \u00b7 17 pts \u00b7 on Lupus');
+		expect(message.embeds?.[2].thumbnail).toBeUndefined();
 	});
 
 	it('says "each" only when there is more than one copy to divide the cost between', () => {
@@ -191,14 +233,15 @@ describe('armyCard', () => {
 			size: 'medium' as const,
 			upgrades: [] as string[]
 		};
-		const one = cardOf({ ...SHEET, lines: [solo] }).embed.description ?? '';
-		const many = cardOf({ ...SHEET, lines: [{ ...solo, copies: 3 }] }).embed.description ?? '';
-		expect(one).toContain('**1\u00d7 Solo** \u00b7 19 pts');
-		expect(one).not.toContain('pts each');
-		expect(many).toContain('**3\u00d7 Solo** \u00b7 19 pts each');
+		const one = cardOf({ ...SHEET, lines: [solo] }).message.embeds?.[1];
+		const many = cardOf({ ...SHEET, lines: [{ ...solo, copies: 3 }] }).message.embeds?.[1];
+		expect(one?.title).toBe('1\u00d7 Solo');
+		expect(one?.description).toBe('19 pts');
+		expect(many?.title).toBe('3\u00d7 Solo');
+		expect(many?.description).toBe('19 pts each');
 	});
 
-	it('puts a Roster equipment pool in its own field', () => {
+	it('puts a Roster equipment pool in its own field on the header', () => {
 		const { embed } = cardOf({
 			...SHEET,
 			format: 'roster',
@@ -222,8 +265,10 @@ describe('armyCard', () => {
 		expect(cardOf().embed.fields).toBeUndefined();
 	});
 
-	it('echoes the code fingerprint in the footer, so a stale list is diagnosable', () => {
-		expect(cardOf().embed.footer?.text).toBe('Chiyo-Bot \u00b7 roster fwh');
+	it('echoes the code fingerprint in the footer of the last embed', () => {
+		const { message } = cardOf();
+		const last = message.embeds?.[(message.embeds?.length ?? 1) - 1];
+		expect(last?.footer?.text).toBe('Chiyo-Bot \u00b7 roster fwh');
 	});
 
 	it('links into the app with the code encoded', () => {
@@ -243,7 +288,27 @@ describe('armyCard', () => {
 	});
 
 	it('omits the colour rather than send a wrong one', () => {
-		expect(cardOf({ ...SHEET, factionColor: 'rebecca-purple' }).embed.color).toBeUndefined();
+		const { message } = cardOf({ ...SHEET, factionColor: 'rebecca-purple' });
+		expect(message.embeds?.every((embed) => embed.color === undefined)).toBe(true);
+	});
+
+	it('fits nine picks as embeds, and spills the tenth into a closing text embed', () => {
+		const nine = cardOf({
+			...SHEET,
+			lines: Array.from({ length: 9 }, (_, i) => pickLine(i))
+		}).message;
+		expect(nine.embeds).toHaveLength(10);
+		expect(nine.embeds?.[9].title).toBe('1\u00d7 Unit 8');
+		const ten = cardOf({
+			...SHEET,
+			lines: Array.from({ length: 10 }, (_, i) => pickLine(i))
+		}).message;
+		expect(ten.embeds).toHaveLength(10);
+		// Eight portraits, then the last two picks as text - the tenth slot is the overflow's.
+		expect(ten.embeds?.[8].title).toBe('1\u00d7 Unit 7');
+		expect(ten.embeds?.[9].title).toBeUndefined();
+		expect(ten.embeds?.[9].description).toContain('**1\u00d7 Unit 8**');
+		expect(ten.embeds?.[9].description).toContain('**1\u00d7 Unit 9**');
 	});
 
 	it('truncates whole lines and says the card is incomplete', () => {
@@ -255,16 +320,37 @@ describe('armyCard', () => {
 			size: 'medium' as const,
 			upgrades: ['Additional Protection', 'Something Else Entirely']
 		}));
-		const { embed } = cardOf({ ...SHEET, lines: many });
-		const description = embed.description ?? '';
-		// Discord rejects a payload over the limit wholesale, so this must hold, not approximate.
+		const { message } = cardOf({ ...SHEET, lines: many });
+		expect(message.embeds).toHaveLength(10);
+		const last = message.embeds?.[9];
+		const description = last?.description ?? '';
+		// Discord rejects a payload over either limit wholesale, so both must hold, not approximate.
 		expect(description.length).toBeLessThanOrEqual(4096);
 		expect(description).toMatch(/\u2026and \d+ more/);
 		expect(description.split('\n').length).toBeLessThan(400);
+		expect(totalEmbedText(message)).toBeLessThanOrEqual(6000);
+	});
+
+	it('spills early when the character budget runs out before the embed slots do', () => {
+		const bulky = Array.from({ length: 9 }, (_, index) => ({
+			...pickLine(index),
+			upgrades: Array.from(
+				{ length: 16 },
+				(_, u) => 'A very long upgrade name that goes on and on number ' + u
+			)
+		}));
+		const { message } = cardOf({ ...SHEET, lines: bulky });
+		expect(message.embeds?.length).toBeLessThan(10);
+		expect(totalEmbedText(message)).toBeLessThanOrEqual(6000);
+		const last = message.embeds?.[(message.embeds?.length ?? 1) - 1];
+		expect(last?.description).toMatch(/\u2026and \d+ more/);
 	});
 
 	it('says so when nothing in the list resolves', () => {
-		expect(cardOf({ ...SHEET, lines: [] }).embed.description).toContain('no units');
+		const { message } = cardOf({ ...SHEET, lines: [] });
+		expect(message.embeds).toHaveLength(1);
+		expect(message.embeds?.[0].description).toContain('no units');
+		expect(message.embeds?.[0].footer?.text).toBe('Chiyo-Bot \u00b7 roster fwh');
 	});
 });
 

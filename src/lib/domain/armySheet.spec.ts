@@ -44,7 +44,8 @@ const UNITS: ArmyUnitContent = {
 				limit: 3,
 				stats: STATS,
 				size: 'medium',
-				classes: ['warrior']
+				classes: ['warrior'],
+				icon: 'alpha.jpg'
 			},
 			{
 				id: 'bravo',
@@ -170,6 +171,12 @@ describe('armySheet', () => {
 		expect(alphas[0].upgrades).toEqual(['Additional Protection']);
 		// 10 for the unit plus 2 for its upgrade.
 		expect(alphas[0].pointsEach).toBe(12);
+	});
+
+	it('carries the portrait when content has one, and omits it otherwise', () => {
+		const sheet = sheetOf(STANDARD_ARMY);
+		expect(sheet.lines.find((line) => line.unitId === 'alpha')?.icon).toBe('alpha.jpg');
+		expect(sheet.lines.find((line) => line.unitId === 'nomad')?.icon).toBeUndefined();
 	});
 
 	it('keeps a mounted copy out of an unmounted one, at the mount size', () => {
