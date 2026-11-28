@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { qrCodeMatrix, qrCodeSize } from './qr';
+import { qrCodeFits, qrCodeMatrix, qrCodeSize } from './qr';
 
 /**
  * An independent reader, written against the ISO/IEC 18004 reading order (the same order
@@ -42,7 +42,11 @@ function functionMask(size: number, version: number): boolean[][] {
 	region(0, size - 8, 9, 8);
 	for (const row of CENTERS[version] ?? []) {
 		for (const col of CENTERS[version] ?? []) {
-			if ((row === 6 && col === 6) || (row === 6 && col === size - 7) || (row === size - 7 && col === 6))
+			if (
+				(row === 6 && col === 6) ||
+				(row === 6 && col === size - 7) ||
+				(row === size - 7 && col === 6)
+			)
 				continue;
 			region(col - 2, row - 2, 5, 5);
 		}
@@ -184,6 +188,11 @@ describe('qrCodeMatrix', () => {
 
 	it('refuses text beyond version 13', () => {
 		expect(() => qrCodeMatrix('x'.repeat(333))).toThrow();
+	});
+
+	it('reports whether a payload fits before encoding it', () => {
+		expect(qrCodeFits('x'.repeat(331))).toBe(true);
+		expect(qrCodeFits('x'.repeat(332))).toBe(false);
 	});
 
 	it.each([

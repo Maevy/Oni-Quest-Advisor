@@ -364,3 +364,17 @@ export function decodeArmy(code: string, catalog: ArmyCodeCatalog): ArmyCodeDeco
 		}
 	};
 }
+
+/**
+ * The deep link a share QR encodes: opening it lands in the builder with the list imported.
+ * The code travels raw, not percent-encoded — its whole alphabet (base36 and `:_-*=.`) is
+ * query-safe, and every escaped colon would cost the QR two bytes of its capacity.
+ */
+export function armyShareUrl(origin: string, code: string): string {
+	return `${origin}/?army=${code}`;
+}
+
+/** The Discord command text that makes Chiyo-Bot answer with this army's card. */
+export function chiyoArmyCommand(code: string): string {
+	return `/chiyo army code:${code}`;
+}

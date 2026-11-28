@@ -70,7 +70,7 @@
 		onAccept?: () => void;
 		onReturn: () => void;
 		onSetFormat: (format: ArmyFormat) => void;
-		onCopyCode: () => Promise<{ code: string; copied: boolean } | null>;
+		onShareArmy: () => void;
 		onSaveArmy: () => void;
 		onAddUnit: (unitId: string) => void;
 		onRemoveUnit: (unitId: string) => void;
@@ -113,7 +113,7 @@
 		onAccept,
 		onReturn,
 		onSetFormat,
-		onCopyCode,
+		onShareArmy,
 		onSaveArmy,
 		onAddUnit,
 		onRemoveUnit,
@@ -148,12 +148,6 @@
 	// Import flow: the store flags a code import, open on the Your-Army panel.
 	$effect(() => {
 		if (startOnArmyPanel) showArmy = true;
-	});
-	/** Outcome of the last copy attempt, shown until the army changes. */
-	let copyResult = $state<{ code: string; copied: boolean } | null>(null);
-	// A stale code is worse than none - drop the panel on any army change.
-	$effect(() => {
-		if (entries && format) copyResult = null;
 	});
 	let selectedCard = $state<{
 		unit: ArmyUnitSpec;
@@ -277,10 +271,6 @@
 			? 'bg-orange-300 hover:bg-orange-200 active:bg-orange-200'
 			: 'bg-sky-300 hover:bg-sky-200 active:bg-sky-200';
 	}
-
-	async function copyArmyCode(): Promise<void> {
-		copyResult = await onCopyCode();
-	}
 </script>
 
 <svelte:window onpointermove={onSwipeMove} onpointerup={onSwipeEnd} onpointercancel={onSwipeEnd} />
@@ -329,16 +319,12 @@
 				{:else if !constrained}
 					<button
 						type="button"
-						aria-label="Copy Army Code to Clipboard"
+						aria-label="Share Army"
 						disabled={entries.length === 0}
-						class={'rounded-xl px-3 py-2 text-xs font-semibold whitespace-nowrap transition ' +
-							(copyResult?.copied
-								? 'bg-emerald-300 text-slate-950 hover:bg-emerald-200 active:bg-emerald-200'
-								: 'bg-sky-300 text-slate-950 hover:bg-sky-200 active:bg-sky-200') +
-							' disabled:cursor-not-allowed disabled:opacity-50'}
-						onclick={copyArmyCode}
+						class="rounded-xl bg-sky-300 px-3 py-2 text-xs font-semibold whitespace-nowrap text-slate-950 transition hover:bg-sky-200 active:bg-sky-200 disabled:cursor-not-allowed disabled:opacity-50"
+						onclick={onShareArmy}
 					>
-						{copyResult?.copied ? 'Copied ✓' : 'Copy Army Code'}
+						Share Army
 					</button>
 					<button
 						type="button"
@@ -362,19 +348,6 @@
 
 		{#if constrained && onAccept && !canAccept}
 			<p class="-mt-2 text-xs text-slate-200">{acceptHint}</p>
-		{/if}
-
-		{#if copyResult}
-			<div class="rounded-xl border border-slate-600/60 bg-slate-900/60 px-3 py-2">
-				{#if copyResult.copied}
-					<p class="text-xs font-semibold text-emerald-300">Army code copied to clipboard ✓</p>
-				{:else}
-					<p class="text-xs font-semibold text-orange-300">
-						Clipboard unavailable — long-press the code below to copy it.
-					</p>
-				{/if}
-				<p class="mt-1 font-mono text-xs break-all text-sky-100 select-all">{copyResult.code}</p>
-			</div>
 		{/if}
 
 		<div

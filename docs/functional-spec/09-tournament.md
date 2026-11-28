@@ -167,9 +167,10 @@ Decisions taken here:
   participants panel.
 - **A device that already holds a seat goes straight to the lobby** when it opens its own invite
   link again, instead of being offered a second seat.
-- **The QR symbol is encoded in the app** (a small byte-mode, level-M, versions 1–6 encoder in
-  `domain/qr.ts`, rendered as an SVG). Nothing is sent to a third-party generator, because the link
-  _is_ the credential to join.
+- **The QR symbol is encoded in the app** (a small byte-mode, level-M, versions 1–13 encoder in
+  `domain/qr.ts`, rendered as an SVG; versions 7–13 arrived with the army share QR, whose deep
+  links outgrow the join URL's old 106-byte ceiling). Nothing is sent to a third-party generator,
+  because the link _is_ the credential to join.
 
 ## Joining a tournament
 

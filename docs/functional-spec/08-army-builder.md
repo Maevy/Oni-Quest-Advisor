@@ -86,15 +86,20 @@ The app's only **full-height screen**: a pinned header, and two panels that slid
 each scrolling independently. (Why this screen alone is `h-dvh overflow-hidden` is explained in
 [../technical-spec/01-visual-theme.md](../technical-spec/01-visual-theme.md#scrolling-model).)
 
-**Header** — row 1: **← Return** and the Standard/Roster tabs. Row 2: **Copy Army Code**
-(turning emerald **"Copied ✓"** on success) and **Save Army**, both disabled while the army is
-empty, plus the points badge at the right edge.
+**Header** — row 1: **← Return** and the Standard/Roster tabs. Row 2: **Share Army** and
+**Save Army**, both disabled while the army is empty, plus the points badge at the right edge.
 
-After a copy attempt a result panel appears under the header: **"Army code copied to clipboard
-✓"**, or **"Clipboard unavailable — long-press the code below to copy it."** — in both cases the
-code itself is shown, selectable. The panel clears on any change to the list. (The persistent
-panel replaced a two-second label flash plus a `window.prompt` fallback, which on phones looked
-exactly like the button doing nothing.)
+**Share Army** opens the share dialog (ruled 2026-11-28, replacing the old direct Copy Army Code
+button): three actions — **Copy Army Code**, **Copy Chiyo Bot Link** (the Discord command text
+`/chiyo army code:<code>` that makes Chiyo-Bot answer with the card, see
+[10-discord-bot.md](./10-discord-bot.md)) and **Generate QR Code**. A copy attempt shows a result
+panel inside the dialog: **"Copied to clipboard ✓"**, or **"Clipboard unavailable — long-press the
+text below to copy it."** — in both cases the text itself is shown, selectable. The QR view renders
+the army's deep link (`<origin>/?army=<code>`, raw code — its alphabet is query-safe) as an in-app
+QR symbol with the link selectable below it; scanning opens the builder with the list imported.
+A link too long for the encoder's ceiling (version 13, level M) shows a note and a **Copy Army
+Link** button instead of a symbol. Escape unwinds the QR view to the menu first and closes the
+dialog on a second press; the dialog follows the house fade contract.
 
 **Panels** — **Available Units** (left) and **Your Army** (right), moved between by the fixed edge
 tabs (`‹` / `›`), by swipe (a mostly-horizontal drag of ≥ 50 px), or implicitly when a code or
@@ -339,7 +344,7 @@ replays through an import unchanged.
 
 While borrowed the builder looks different: the top bar's **← Return** goes back to the match
 instead of the main menu, a _"Cut down from your roster"_ tag sits in the bar's action slot where
-the Standard/Roster tabs were (there is no format to choose), **Accept** replaces Copy Army Code
+the Standard/Roster tabs were (there is no format to choose), **Accept** replaces Share Army
 and Save Army, and a **Still in your roster** chip list in Your Army shows what the pool has left
 unassigned. The point badge keeps its normal behaviour — the builder never blocks an over-cap pick,
 it shows the total in red — and **Accept refuses** instead, naming what is wrong: _"Add at least
@@ -353,9 +358,11 @@ screen borrowed it rather than the faction select the un-borrowed builder return
 An entire list — faction, format, every copy, mounts, upgrades with all their selections, and the
 Roster equipment pool — serializes to a short share code.
 
-**Export**: **Copy Army Code** writes it to the clipboard and shows the persistent result panel
-described above. When the clipboard API is unavailable (common in mobile browsers outside a
-secure context) the code is still displayed for manual copying.
+**Export**: the **Share Army** dialog's **Copy Army Code** writes it to the clipboard and shows
+the result panel described above; **Copy Chiyo Bot Link** copies the Discord command text and
+**Generate QR Code** renders the deep link as a scannable symbol. When the clipboard API is
+unavailable (common in mobile browsers outside a secure context) the text is still displayed for
+manual copying.
 
 **Import**: paste a code on the faction select. Decoding is **strict** — malformed input in any
 way is rejected — but tolerant of case and surrounding whitespace. Before anything is applied, the

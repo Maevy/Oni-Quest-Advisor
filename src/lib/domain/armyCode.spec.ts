@@ -8,7 +8,14 @@ import type {
 	ArmyUnitContent,
 	ArmyUpgradeSpec
 } from './army';
-import { decodeArmy, encodeArmy, type ArmyCodeCatalog, type ArmyList } from './armyCode';
+import {
+	armyShareUrl,
+	chiyoArmyCommand,
+	decodeArmy,
+	encodeArmy,
+	type ArmyCodeCatalog,
+	type ArmyList
+} from './armyCode';
 // Lives in savedArmy.ts because it produces a PickedArmy, but tested against the code fixtures:
 // everything it does is decode, gate on format and re-encode.
 import { pickedArmyFromCode } from './savedArmy';
@@ -581,5 +588,23 @@ describe('pickedArmyFromCode', () => {
 			expect(decoded.list.factionId).toBe('helian-league');
 			expect(semantic(decoded.list.entries)).toEqual(semantic(HELIAN_ARMY.entries));
 		}
+	});
+});
+
+describe('share formats', () => {
+	it('builds the deep link with the raw code, every character of it query-safe', () => {
+		const code = encodeArmy(HELIAN_ARMY, CATALOG);
+		expect(armyShareUrl('https://oni-quest-advisor.fly.dev', code)).toBe(
+			'https://oni-quest-advisor.fly.dev/?army=' + code
+		);
+		// The link must survive a URLSearchParams round-trip without percent-encoding.
+		const parsed = new URLSearchParams(armyShareUrl('https://x.fly.dev', code).split('?')[1]).get(
+			'army'
+		);
+		expect(parsed).toBe(code);
+	});
+
+	it('builds the Discord command text Chiyo-Bot answers', () => {
+		expect(chiyoArmyCommand('afwh:0s:a_a')).toBe('/chiyo army code:afwh:0s:a_a');
 	});
 });

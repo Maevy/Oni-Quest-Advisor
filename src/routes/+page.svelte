@@ -71,6 +71,7 @@
 	import ConfirmDialog from '$lib/components/ConfirmDialog.svelte';
 	import LoadArmyDialog from '$lib/components/LoadArmyDialog.svelte';
 	import SaveArmyDialog from '$lib/components/SaveArmyDialog.svelte';
+	import ShareArmyDialog from '$lib/components/ShareArmyDialog.svelte';
 	import SeasonSelect from '$lib/components/SeasonSelect.svelte';
 	import MissionSelect from '$lib/components/MissionSelect.svelte';
 	import MissionBriefing from '$lib/components/MissionBriefing.svelte';
@@ -1101,6 +1102,7 @@
 
 	// Save/Load Army dialogs
 	let showSaveArmy = $state(false);
+	let showShareArmy = $state(false);
 	let showLoadArmy = $state(false);
 	let loadFilter = $state<ArmyFormat>('standard');
 	let savedArmyGroups = $derived(
@@ -1131,18 +1133,6 @@
 			mountConflict = { entryId, names: conflicts.map((upgrade) => upgrade.name) };
 		} else {
 			armyBuilderStore.toggleMount(entryId);
-		}
-	}
-
-	/** Copies the army share code; returns it so the UI can show it either way. */
-	async function copyArmyCode(): Promise<{ code: string; copied: boolean } | null> {
-		const code = armyBuilderStore.exportArmyCode();
-		if (!code) return null;
-		try {
-			await navigator.clipboard.writeText(code);
-			return { code, copied: true };
-		} catch {
-			return { code, copied: false };
 		}
 	}
 
@@ -1268,7 +1258,7 @@
 		onAccept={acceptRosterCut}
 		onReturn={() => navigationStore.leaveArmyBuilder()}
 		onSetFormat={requestFormat}
-		onCopyCode={copyArmyCode}
+		onShareArmy={() => (showShareArmy = true)}
 		onSaveArmy={() => (showSaveArmy = true)}
 		rosterPicks={armyBuilderStore.rosterPicks}
 		onAddPick={(upgradeId) => armyBuilderStore.addRosterPick(upgradeId)}
@@ -1831,6 +1821,14 @@
 			return error;
 		}}
 		onCancel={() => (showSaveArmy = false)}
+	/>
+{/if}
+
+{#if showShareArmy}
+	<ShareArmyDialog
+		code={armyBuilderStore.exportArmyCode() ?? ''}
+		origin={window.location.origin}
+		onClose={() => (showShareArmy = false)}
 	/>
 {/if}
 

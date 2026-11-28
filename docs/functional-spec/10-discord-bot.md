@@ -32,11 +32,12 @@ exists for one reason: **so nobody has to screenshot their phone to show a list 
 
 ### Invoking it
 
-`/army code:<paste>`. Discord command names are lowercase and cannot carry the bot's name, so the
-invocation is not `--list`-style: the bot is **Chiyo-Bot** as an application and a member, and
-`/army` is the command it registers. The code is the command's single required option, which means
-Discord itself enforces "you must give me a code" and the bot never has to answer a bare mention
-with a usage lecture.
+`/chiyo army code:<paste>`. The bot is **Chiyo-Bot** as an application and a member, `chiyo` is the
+command it registers and `army` the subcommand; the code is the subcommand's single required
+option, which means Discord itself enforces "you must give me a code" and the bot never has to
+answer a bare mention with a usage lecture. The app hands players the whole line ready to paste:
+the builder's **Share Army** dialog, **Copy Chiyo Bot Link**, copies
+`/chiyo army code:<code>` (`chiyoArmyCommand()` in `domain/armyCode.ts`).
 
 Replying to a mention, or noticing a code pasted with no command at all, is **not** in this
 iteration — it needs the gateway and the privileged message-content intent, and therefore an

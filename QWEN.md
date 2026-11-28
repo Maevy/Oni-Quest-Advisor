@@ -312,9 +312,11 @@ section.
     persisted; a table nobody entered reports an empty log rather than failing.
   - The roadmap (`tournamentRoadmap`) is **derived, not stored**: three steps per configured
     mission plus a final conclusion.
-  - **The QR symbol is encoded in-app** (`domain/qr.ts`: byte mode, EC level M, versions 1–6,
+  - **The QR symbol is encoded in-app** (`domain/qr.ts`: byte mode, EC level M, versions 1–13,
     mask 0, rendered as SVG) — no third-party generator, because the link is the credential to
-    join.
+    join. Versions 7–13 (version-info blocks, alignment tables, 16-bit byte counts from v10)
+    arrived with the army share QR; the builder's **Share Army** dialog offers code, Chiyo
+    command text and that QR.
 
   Spec: `docs/functional-spec/09-tournament.md`.
 

@@ -364,3 +364,9 @@ export function qrCodeMatrix(text: string): boolean[][] {
 export function qrCodeSize(text: string): number {
 	return qrCodeMatrix(text).length;
 }
+
+/** Whether the text fits a supported symbol — lets a caller offer a fallback instead of a throw. */
+export function qrCodeFits(text: string): boolean {
+	const bytes = new TextEncoder().encode(text);
+	return VERSIONS.some((candidate) => bytes.length <= byteCapacity(candidate));
+}

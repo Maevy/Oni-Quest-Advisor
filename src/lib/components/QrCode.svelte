@@ -2,13 +2,15 @@
 	import { qrCodeMatrix } from '$lib/domain';
 
 	type Props = {
-		/** The text to encode — here always a tournament join URL. */
+		/** The text to encode — a tournament join URL or an army share link. */
 		value: string;
 		/** Light modules of quiet zone around the symbol; scanners want at least four. */
 		quietZone?: number;
+		/** What the symbol is for, read out by screen readers. */
+		label?: string;
 	};
 
-	let { value, quietZone = 4 }: Props = $props();
+	let { value, quietZone = 4, label }: Props = $props();
 
 	let matrix = $derived(qrCodeMatrix(value));
 	let side = $derived(matrix.length + quietZone * 2);
@@ -17,7 +19,7 @@
 <svg
 	viewBox="0 0 {side} {side}"
 	role="img"
-	aria-label={'QR code joining ' + value}
+	aria-label={label ?? 'QR code joining ' + value}
 	class="mx-auto w-full max-w-64 rounded-xl bg-white p-3"
 	shape-rendering="crispEdges"
 >
