@@ -50,7 +50,7 @@ persisted online shape needs the same conversation.
 **Unreleased on `develop`: the Chiyo-Bot card is a box per model again, at equal widths.**
 Player feedback preferred the first portrait draft's stack of boxes over v0.14.0's single ruled
 box, so the 2026-11-28 one-box ruling was reversed (2026-12-01, `5424df4`): a faction box (name,
-format/points, logo thumbnail — the army code is **not** printed, the deep link carries it) plus one embed per
+format/points, the army code as a code span, logo thumbnail) plus one embed per
 collapsed pick (portrait right, name + cost left, `↳` upgrade sub-lines), under the ten-embed /
 6000-character caps with a plain-text overflow box. The first staging eyes-on read almost perfect
 on a phone but ragged on desktop — Discord shrink-wraps each embed to its content and offers no

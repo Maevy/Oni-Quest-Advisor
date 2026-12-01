@@ -20,7 +20,7 @@ exists for one reason: **so nobody has to screenshot their phone to show a list 
 1. **Paste a code** — a player runs the slash command in any channel the bot can see, with an army
    code as its argument.
 2. **Read the card** — the bot answers with a stack of Discord embeds: a faction box carrying the
-   format and the point total against the format's cap, then one box per
+   format, the point total against the format's cap and the army code, then one box per
    distinct pick — its portrait, name, cost and upgrades — rather than one per copy, and for a
    Roster list one text box for the shared equipment closing the card.
 3. **Open it** — the card's _Open in Army Builder_ button deep-links into the app with the list
@@ -54,8 +54,9 @@ faction's colour:
   (**Standard** / **Roster**) and the point total against that format's cap (`81/85`, `120/125`).
   **Thumbnail** — the faction's logo on the right, from `ArmyFactionConfig.logo`. Vite gives that
   as a root-relative, per-deploy hashed asset URL, so it is prefixed with the app's `ORIGIN` at
-  send time. The **army code is not printed anywhere on the card** (ruled 2026-12-01, after a
-  same-day draft put it here as a code span): the _Open in Army Builder_ link carries it.
+  send time. Below the format line, the **army code itself** as a monospace code span — copyable
+  in one tap. It was removed and **restored the same day** (2026-12-01): the link carries it too,
+  but the eyes-on missed it on the card once it was gone.
 - **One box per distinct pick** — copies of the same unit **collapsed into one box**
   (`3× Bonewalker`), because a 125-point Roster list can be thirty rows and Discord caps a message
   at ten embeds. The unit's **portrait as thumbnail on the right** (`ArmySheetLine.icon`, the same
@@ -90,8 +91,9 @@ faction's colour:
 first (2026-11-28) and rendered in the client as a stack of **separate boxes**, not one grouped
 card; the maintainer ruled one box with separation lines, and that single-box ansi card shipped in
 v0.14.0. Player feedback then preferred the boxes-per-model layout, and on **2026-12-01** the
-maintainer reversed the ruling: the card is a faction box plus one box per pick again. The army
-code briefly rode in the faction box and was removed the same day — the deep link carries it.
+maintainer reversed the ruling: the card is a faction box plus one box per pick again, with the
+army code as a code span in the faction box (removed and restored the same day — the eyes-on
+missed it once gone).
 The ansi colour block went with the single box — embed
 descriptions render markdown, not ansi — and the separate boxes are now the intent, not the
 disappointment. `ArmySheetLine.icon` carries each portrait's asset URL: the sheet remains the seam
@@ -301,7 +303,7 @@ verification. Nothing above requires it.
   carried onto another timestamp, a stale replay and malformed keys. The security-critical piece is
   covered without Discord at all.
 - **vitest for the card** — _done, 17 tests._ Colour, logo absolutization, the format/points
-  header, the absence of the army code from every box (the link carries it), one box per pick
+  header, the army code line below it, one box per pick
   with its portrait and attached upgrades,
   the width spacer on every box, the "each" cost rule, the Roster pool as one picture-less bottom
   box, the fingerprint footer on the top box only, the encoded deep links, the overflow box sitting

@@ -245,10 +245,9 @@ export type ArmyCardRequest = {
  * better than the single ruled box that replaced it in v0.14.0, so each pick keeps its own
  * embed with its portrait as thumbnail - Discord allows one thumbnail per embed, so a portrait
  * per unit means an embed per unit. The faction box leads with the faction name, the format and
- * point total; its logo is the thumbnail, and the army code travels only in the deep-link
- * button, never as card text. The faction supplies both the colour stripe and the logo from
- * content that already exists, so two lists in one thread are distinguishable without any
- * palette of our own.
+ * point total, and the army code as a monospace code span; its logo is the thumbnail. The faction
+ * supplies both the colour stripe and the logo from content that already exists, so two lists in
+ * one thread are distinguishable without any palette of our own.
  *
  * A Roster list's shared equipment closes the card as ONE text box below the models - ruled
  * 2026-12-01 after per-entry picture boxes met the ten-embed cap: the slots belong to the
@@ -268,14 +267,15 @@ export function armyCard({ sheet, origin, code }: ArmyCardRequest): DiscordMessa
 	// The code's own fingerprint characters, so a stale list is diagnosable from the card alone.
 	const fingerprint = trimmed.toLowerCase().slice(1, 4);
 	const footer = { text: `Chiyo-Bot \u00b7 roster ${fingerprint}` };
-	// The code itself is deliberately NOT printed: the Open in Army Builder link carries it
-	// (ruled 2026-12-01), so the faction box stays name, format and points only.
+	// The code rides in the faction box as a code span - monospace, and copyable in one tap.
+	// Removed and restored the same day (2026-12-01): the eyes-on missed it once it was gone.
+	const codeLine = '`' + trimmed + '`';
 	const headerEmbed: DiscordEmbed = {
 		title: sheet.factionName,
 		description:
 			sheet.lines.length === 0
-				? `${header}\n\n_This list has no units the current content knows._`
-				: header,
+				? `${header}\n${codeLine}\n\n_This list has no units the current content knows._`
+				: `${header}\n${codeLine}`,
 		...(color === null ? {} : { color }),
 		thumbnail: { url: origin + sheet.factionLogo },
 		image: { url: origin + WIDTH_SPACER },

@@ -191,10 +191,12 @@ describe('armyCard', () => {
 		expect(cardOf().embed.description).toContain('**Standard** \u00b7 61/85 points');
 	});
 
-	it('prints no army code on the card - the deep link carries it', () => {
-		const { message } = cardOf();
-		expect(message.embeds?.every((embed) => !(embed.description ?? '').includes(CODE))).toBe(true);
-		expect(message.components?.[0].components?.[0].url).toContain(encodeURIComponent(CODE));
+	it('carries the army code in the faction box, below the format line', () => {
+		const description = cardOf().embed.description ?? '';
+		expect(description).toContain('`' + CODE + '`');
+		expect(description.indexOf('`' + CODE + '`')).toBeGreaterThan(
+			description.indexOf('61/85 points')
+		);
 	});
 
 	it('is one box per pick plus the faction box, each portrait on the right', () => {
