@@ -6,13 +6,13 @@ for behaviour see `docs/`. Released history lives in [`ARCHIVE.md`](./ARCHIVE.md
 
 ## Where things stand
 
-- Live at https://oni-quest-advisor.fly.dev/ — latest release **v0.14.1** (tagged on `main`,
-  2026-12-01): the Chiyo-Bot card hotfix — a box per model with its portrait, equal widths via a
-  transparent spacer image, the Roster pool as one picture-less bottom box under the ten-embed
-  cap, footer fingerprint on the top box, army code as a code span. **No database wipe** — the
-  diff over the persisted paths touches only the card builder. v0.14.0 (2026-11-28) was the
-  Share Army dialog and the first card redesign; v0.13.1 (2026-11-23) was the phone-sleep hotfix
-  train. Day-to-day work happens on **`develop`**, pushed to
+- Live at https://oni-quest-advisor.fly.dev/ — latest release **v0.14.2** (tagged on `main`,
+  2026-12-01): Chiyo's waiting line replaces Discord's "thinking" — the handler answers with a
+  random joke from the maintainer's pool and the card edits that same message. **No database
+  wipe** — the diff over the persisted paths touches only the Discord delivery path. v0.14.1
+  (2026-12-01) was the card hotfix (box per model, equal widths, pool text box); v0.14.0
+  (2026-11-28) was the Share Army dialog and the first card redesign; v0.13.1 (2026-11-23) was
+  the phone-sleep hotfix train. Day-to-day work happens on **`develop`**, pushed to
   `git@github.com:Maevy/Oni-Quest-Advisor.git`.
 - `develop` is level with the tag after a release and pulls ahead as work lands. Count
   what is past it with `git rev-list --count v0.13.1..develop` rather than trusting a number here;
@@ -58,12 +58,12 @@ as a code span in the faction box. Every shape had its staging `/chiyo` eyes-on 
 spec 10 and `ARCHIVE.md` carry the rulings and the traps. **No database wipe** — the diff over
 the persisted paths touches only the card builder.
 
-**Unreleased on `develop`: Chiyo's waiting line replaces Discord's "thinking".** The handler now
-answers `{type:4}` with a random line from the maintainer's joke pool (`WAITING_LINES` in
-`server/discord.ts`, verbatim) and the card **edits that same message**
-(`PATCH .../messages/@original`) instead of posting a follow-up — one message, Chiyo's voice, no
-Discord placeholder. Same retry and refusal-body rules; the cold-start window is unchanged.
-Needs a staging eyes-on before release. The open threads below are what remains.
+v0.14.2 (2026-12-01) shipped **Chiyo's waiting line**: the handler answers `{type:4}` with a
+random line from the maintainer's joke pool (`WAITING_LINES` in `server/discord.ts`, verbatim)
+and the card **edits that same message** (`PATCH .../messages/@original`) instead of posting a
+follow-up — one message, Chiyo's voice, no Discord placeholder. Same retry and refusal-body
+rules; the cold-start window is unchanged. The staging eyes-on passed before release. The open
+threads below are what remains.
 
 v0.14.0 (2026-11-28) shipped the **Chiyo-Bot card redesign** and **Share Army**: the card is one
 embed with ruled unit blocks and bright ansi colours (the per-unit-portrait layout rendered as

@@ -16,6 +16,25 @@ worth knowing before touching the code.
 
 ---
 
+## v0.14.2 — Chiyo's waiting line replaces Discord's "thinking" (2026-12-01, 1 commit)
+
+`git log v0.14.1..v0.14.2`. **No database wipe** — the diff over the persisted paths touches only
+the Discord delivery path (`server/discord.ts`, its spec, the interactions route).
+
+Deferring a command (`{type:5}`) makes Discord render its own "_Chiyo-Bot is thinking…_"
+placeholder, and no API field changes that text. The handler now answers `{type:4}` immediately
+with a random line from `WAITING_LINES` — the maintainer's pool of nine jokes, verbatim — and the
+card **edits that same message** (`PATCH .../messages/@original`, `editOriginalResponse`) instead
+of posting a follow-up: one message, Chiyo's voice, no placeholder. The static line always fits
+the 3 s, so the cold-start calculus is unchanged; a failed edit leaves the player on the waiting
+line, the same worst outcome in a new costume, with the same retry-once and refusal-body logging.
+`content: null` clears the line for an embed-only card; an error message's content replaces it.
+
+**What will bite:** the waiting pool is maintainer voice like every other string — rewrite it in
+`server/discord.ts` and nowhere else; `waitingLine` takes the rng as a parameter so the draw stays
+testable; and the signed-interaction harness (`endpoint.mjs`) asserts the type-4 first response
+and pool membership, so a future return to deferring fails it loudly.
+
 ## v0.14.1 — the Chiyo-Bot card hotfix: a box per model, at equal widths (2026-12-01, 6 commits)
 
 `git log v0.14.0..v0.14.1`. No new feature — the community looked at v0.14.0's single ruled box
