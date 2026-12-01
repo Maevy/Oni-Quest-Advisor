@@ -260,19 +260,6 @@ describe('armySheet', () => {
 		expect(sheetOf(STANDARD_ARMY).picks).toEqual([]);
 	});
 
-	it('carries the pool artwork when the upgrade catalog has one', () => {
-		const catalog: ArmyCodeCatalog = {
-			...CATALOG,
-			upgrades: UPGRADES.map((upgrade) =>
-				upgrade.id === 'additional-protection' ? { ...upgrade, icon: 'prot.jpg' } : upgrade
-			)
-		};
-		const result = armySheet(encodeArmy(ROSTER_ARMY, catalog), catalog);
-		if (!result.ok) throw new Error(result.error);
-		expect(result.sheet.picks[0].icon).toBe('prot.jpg');
-		expect(result.sheet.picks[1].icon).toBeUndefined();
-	});
-
 	it('totals exactly what the builder totals, cap included', () => {
 		for (const list of [STANDARD_ARMY, ROSTER_ARMY]) {
 			const sheet = sheetOf(list);

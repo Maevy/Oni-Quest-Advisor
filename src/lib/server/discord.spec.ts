@@ -191,12 +191,10 @@ describe('armyCard', () => {
 		expect(cardOf().embed.description).toContain('**Standard** \u00b7 61/85 points');
 	});
 
-	it('carries the army code in the faction box, below the format line', () => {
-		const description = cardOf().embed.description ?? '';
-		expect(description).toContain('`' + CODE + '`');
-		expect(description.indexOf('`' + CODE + '`')).toBeGreaterThan(
-			description.indexOf('61/85 points')
-		);
+	it('prints no army code on the card - the deep link carries it', () => {
+		const { message } = cardOf();
+		expect(message.embeds?.every((embed) => !(embed.description ?? '').includes(CODE))).toBe(true);
+		expect(message.components?.[0].components?.[0].url).toContain(encodeURIComponent(CODE));
 	});
 
 	it('is one box per pick plus the faction box, each portrait on the right', () => {
@@ -238,37 +236,34 @@ describe('armyCard', () => {
 		expect(many?.description).toContain('19 pts each');
 	});
 
-	it('gives each Roster pool entry its own box below the units, with a small icon', () => {
+	it('keeps the Roster pool as one bottom box, without pictures', () => {
 		const { message } = cardOf({
 			...SHEET,
 			format: 'roster',
 			pointCap: 125,
 			picks: [
-				{ id: 'a', name: 'Additional Protection', qty: 2, pointsEach: 2, icon: '/art/a.jpg' },
+				{ id: 'a', name: 'Additional Protection', qty: 2, pointsEach: 2 },
 				{ id: 'b', name: 'Adept Shaper', qty: 1, pointsEach: 3 }
 			]
 		});
-		// Faction box + two unit boxes + two pool boxes; the pool no longer rides as a field.
-		expect(message.embeds).toHaveLength(5);
+		// Faction box + two unit boxes + ONE pool box: the ten slots belong to the models.
+		expect(message.embeds).toHaveLength(4);
 		expect(message.embeds?.[0].fields).toBeUndefined();
 		expect(message.embeds?.[0].description).toContain('**Roster**');
-		const item = message.embeds?.[3];
-		expect(item?.title).toBe('2\u00d7 Additional Protection');
-		expect(item?.description).toBe('2 pts each');
-		// The downscaled variant, not the full artwork - that is what keeps the box short.
-		expect(item?.thumbnail?.url).toBe(ORIGIN + '/item-thumbs/a.png');
-		expect(item?.image?.url).toBe(ORIGIN + '/embed-spacer.png');
-		const bare = message.embeds?.[4];
-		expect(bare?.title).toBe('1\u00d7 Adept Shaper');
-		expect(bare?.description).toBe('3 pts');
-		expect(bare?.thumbnail).toBeUndefined();
+		const pool = message.embeds?.[3];
+		expect(pool?.title).toBe('Equipment pool');
+		expect(pool?.description).toBe(
+			'**2\u00d7 Additional Protection** \u00b7 2 pts each\n**1\u00d7 Adept Shaper** \u00b7 3 pts'
+		);
+		expect(pool?.thumbnail).toBeUndefined();
+		expect(pool?.image?.url).toBe(ORIGIN + '/embed-spacer.png');
 	});
 
 	it('carries no equipment field on the faction box of a Standard list', () => {
 		expect(cardOf().embed.fields).toBeUndefined();
 	});
 
-	it('overflows units and pool entries together into the closing box', () => {
+	it('overflows the units above the pool box, which stays bottom', () => {
 		const many = Array.from({ length: 12 }, (_, index) => ({
 			unitId: 'unit-' + index,
 			name: 'Unit ' + index,
@@ -287,22 +282,20 @@ describe('armyCard', () => {
 				{ id: 'b', name: 'Adept Shaper', qty: 1, pointsEach: 3 }
 			]
 		});
+		// Faction + seven unit boxes + overflow + pool: the pool keeps the last slot.
 		expect(message.embeds).toHaveLength(10);
-		const overflow = message.embeds?.[9].description ?? '';
-		// Four units and both pool entries remain; all fit as whole lines, units first.
-		expect(overflow).toContain('**1\u00d7 Unit 8**');
-		expect(overflow).toContain('**2\u00d7 Additional Protection**');
-		expect(overflow).toContain('**1\u00d7 Adept Shaper**');
-		expect(overflow.split('\n')).toHaveLength(6);
-		expect(overflow.indexOf('Unit 8')).toBeLessThan(overflow.indexOf('Additional Protection'));
+		const overflow = message.embeds?.[8].description ?? '';
+		expect(overflow).toContain('**1\u00d7 Unit 7**');
+		expect(overflow).toContain('**1\u00d7 Unit 11**');
+		expect(overflow.split('\n')).toHaveLength(5);
+		expect(message.embeds?.[9].title).toBe('Equipment pool');
+		expect(message.embeds?.[9].description).toContain('**2\u00d7 Additional Protection**');
 	});
 
-	it('echoes the code fingerprint in the footer of the last box only', () => {
+	it('echoes the code fingerprint in the footer of the top box only', () => {
 		const { message } = cardOf();
-		expect(message.embeds?.[0].footer).toBeUndefined();
-		expect(message.embeds?.[message.embeds.length - 1].footer?.text).toBe(
-			'Chiyo-Bot \u00b7 roster fwh'
-		);
+		expect(message.embeds?.[0].footer?.text).toBe('Chiyo-Bot \u00b7 roster fwh');
+		expect(message.embeds?.slice(1).every((embed) => embed.footer === undefined)).toBe(true);
 	});
 
 	it('links into the app with the code encoded', () => {
@@ -344,7 +337,7 @@ describe('armyCard', () => {
 		expect(overflow).toContain('**1\u00d7 Unit 8**');
 		expect(overflow).toContain('**1\u00d7 Unit 11**');
 		expect(overflow.split('\n')).toHaveLength(4);
-		expect(message.embeds?.[9].footer?.text).toBe('Chiyo-Bot \u00b7 roster fwh');
+		expect(message.embeds?.[0].footer?.text).toBe('Chiyo-Bot \u00b7 roster fwh');
 	});
 
 	it('truncates whole lines under both Discord caps and says the card is incomplete', () => {

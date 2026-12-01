@@ -44,8 +44,6 @@ export type ArmySheetPick = {
 	name: string;
 	qty: number;
 	pointsEach: number;
-	/** The upgrade's artwork as a root-relative asset URL, when content carries one. */
-	icon?: string;
 };
 
 /** A whole army list, resolved and ready to be shown. */
@@ -158,8 +156,7 @@ export function armySheet(code: string, catalog: ArmyCodeCatalog): ArmySheetResu
 				id: pick.id,
 				name: upgradeIndex[pick.id]?.name ?? pick.id,
 				qty: pick.qty,
-				pointsEach: upgradeIndex[pick.id]?.cost ?? 0,
-				...(upgradeIndex[pick.id]?.icon ? { icon: upgradeIndex[pick.id].icon } : {})
+				pointsEach: upgradeIndex[pick.id]?.cost ?? 0
 			}))
 		}
 	};
