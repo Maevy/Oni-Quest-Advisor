@@ -187,24 +187,31 @@ describe('armyCard', () => {
 		expect(cardOf().embed.thumbnail?.url).toBe(ORIGIN + SHEET.factionLogo);
 	});
 
-	it('reports the format, the total and the cap in the header', () => {
+	it('reports the format, the total and the cap in the faction box', () => {
 		expect(cardOf().embed.description).toContain('**Standard** \u00b7 61/85 points');
 	});
 
-	it('is one embed - one box - with a coloured ansi block and rules between units', () => {
-		const { message } = cardOf();
-		expect(message.embeds).toHaveLength(1);
-		const description = message.embeds?.[0].description ?? '';
-		expect(description).toContain('```ansi\n');
-		expect(description).toContain('\n```');
-		// Bold cyan/green/yellow - bold selects Discord's bright ansi variants.
-		expect(description).toContain('\u001b[1;36m2\u00d7 Alpha\u001b[0m');
-		expect(description).toContain('\u001b[1;32m12 pts each\u001b[0m');
-		expect(description).toContain('\u21b3 \u001b[1;33mAdditional Protection\u001b[0m');
-		expect(description).toContain(
-			'1\u00d7 Bravo\u001b[0m \u00b7 \u001b[1;32m17 pts\u001b[0m \u00b7 on Lupus'
+	it('carries the army code in the faction box, below the format line', () => {
+		const description = cardOf().embed.description ?? '';
+		expect(description).toContain('`' + CODE + '`');
+		expect(description.indexOf('`' + CODE + '`')).toBeGreaterThan(
+			description.indexOf('61/85 points')
 		);
-		expect(description).toContain('\n' + '\u2500'.repeat(14) + '\n');
+	});
+
+	it('is one box per pick plus the faction box, each portrait on the right', () => {
+		const { message } = cardOf();
+		expect(message.embeds).toHaveLength(3);
+		const alpha = message.embeds?.[1];
+		expect(alpha?.title).toBe('2\u00d7 Alpha');
+		expect(alpha?.thumbnail?.url).toBe(ORIGIN + '/_app/immutable/assets/alpha-abc123.jpg');
+		expect(alpha?.description).toContain('12 pts each');
+		expect(alpha?.description).toContain('\u21b3 Additional Protection');
+		const bravo = message.embeds?.[2];
+		expect(bravo?.title).toBe('1\u00d7 Bravo');
+		expect(bravo?.description).toContain('17 pts \u00b7 on Lupus');
+		// No portrait in content means no thumbnail, not a broken image.
+		expect(bravo?.thumbnail).toBeUndefined();
 	});
 
 	it('says "each" only when there is more than one copy to divide the cost between', () => {
@@ -216,11 +223,11 @@ describe('armyCard', () => {
 			size: 'medium' as const,
 			upgrades: [] as string[]
 		};
-		const one = cardOf({ ...SHEET, lines: [solo] }).embed.description ?? '';
-		const many = cardOf({ ...SHEET, lines: [{ ...solo, copies: 3 }] }).embed.description ?? '';
-		expect(one).toContain('1\u00d7 Solo\u001b[0m \u00b7 \u001b[1;32m19 pts\u001b[0m');
-		expect(one).not.toContain('pts each');
-		expect(many).toContain('3\u00d7 Solo\u001b[0m \u00b7 \u001b[1;32m19 pts each\u001b[0m');
+		const one = cardOf({ ...SHEET, lines: [solo] }).message.embeds?.[1];
+		const many = cardOf({ ...SHEET, lines: [{ ...solo, copies: 3 }] }).message.embeds?.[1];
+		expect(one?.title).toBe('1\u00d7 Solo');
+		expect(one?.description).toBe('19 pts');
+		expect(many?.description).toContain('19 pts each');
 	});
 
 	it('puts a Roster equipment pool in its own field on the header', () => {
@@ -247,8 +254,12 @@ describe('armyCard', () => {
 		expect(cardOf().embed.fields).toBeUndefined();
 	});
 
-	it('echoes the code fingerprint in the footer, so a stale list is diagnosable', () => {
-		expect(cardOf().embed.footer?.text).toBe('Chiyo-Bot \u00b7 roster fwh');
+	it('echoes the code fingerprint in the footer of the last box only', () => {
+		const { message } = cardOf();
+		expect(message.embeds?.[0].footer).toBeUndefined();
+		expect(message.embeds?.[message.embeds.length - 1].footer?.text).toBe(
+			'Chiyo-Bot \u00b7 roster fwh'
+		);
 	});
 
 	it('links into the app with the code encoded', () => {
@@ -272,7 +283,28 @@ describe('armyCard', () => {
 		expect(message.embeds?.every((embed) => embed.color === undefined)).toBe(true);
 	});
 
-	it('truncates whole blocks and says the card is incomplete', () => {
+	it('keeps the tenth embed slot free for the overflow text', () => {
+		const many = Array.from({ length: 12 }, (_, index) => ({
+			unitId: 'unit-' + index,
+			name: 'Unit ' + index,
+			copies: 1,
+			pointsEach: 10,
+			size: 'medium' as const,
+			upgrades: [] as string[]
+		}));
+		const { message } = cardOf({ ...SHEET, lines: many });
+		// Faction box + eight unit boxes + one overflow box: the tenth slot is never a ninth pick.
+		expect(message.embeds).toHaveLength(10);
+		// The overflow box carries the remaining four picks as whole text lines - they all fit,
+		// so no "…and N more" line is owed; that line only appears when the text itself truncates.
+		const overflow = message.embeds?.[9].description ?? '';
+		expect(overflow).toContain('**1\u00d7 Unit 8**');
+		expect(overflow).toContain('**1\u00d7 Unit 11**');
+		expect(overflow.split('\n')).toHaveLength(4);
+		expect(message.embeds?.[9].footer?.text).toBe('Chiyo-Bot \u00b7 roster fwh');
+	});
+
+	it('truncates whole lines under both Discord caps and says the card is incomplete', () => {
 		const many = Array.from({ length: 400 }, (_, index) => ({
 			unitId: 'unit-' + index,
 			name: 'A rather long unit name number ' + index,
@@ -282,13 +314,14 @@ describe('armyCard', () => {
 			upgrades: ['Additional Protection', 'Something Else Entirely']
 		}));
 		const { message } = cardOf({ ...SHEET, lines: many });
-		expect(message.embeds).toHaveLength(1);
-		const description = message.embeds?.[0].description ?? '';
-		// Discord rejects a payload over either limit wholesale, so both must hold, not approximate.
-		expect(description.length).toBeLessThanOrEqual(4096);
-		expect(description).toMatch(/\u2026and \d+ more/);
-		expect(description.split('\n').length).toBeLessThan(400);
+		const embeds = message.embeds ?? [];
+		// Discord rejects a payload over any limit wholesale, so all must hold, not approximate.
+		expect(embeds.length).toBeLessThanOrEqual(10);
+		expect(embeds.every((embed) => (embed.description?.length ?? 0) <= 4096)).toBe(true);
 		expect(totalEmbedText(message)).toBeLessThanOrEqual(6000);
+		const last = embeds[embeds.length - 1];
+		expect(last.description).toMatch(/\u2026and \d+ more/);
+		expect((last.description ?? '').split('\n').length).toBeLessThan(400);
 	});
 
 	it('says so when nothing in the list resolves', () => {
