@@ -16,6 +16,42 @@ worth knowing before touching the code.
 
 ---
 
+## v0.14.1 — the Chiyo-Bot card hotfix: a box per model, at equal widths (2026-12-01, 6 commits)
+
+`git log v0.14.0..v0.14.1`. No new feature — the community looked at v0.14.0's single ruled box
+and preferred the first portrait draft's stack of boxes, so the card was re-ruled four times in
+one day and shipped as a hotfix. **No database wipe**: the diff over the persisted paths touches
+only the card builder and its spec.
+
+### The rulings, in order (`5424df4`, `c7ca487`, `c5dbff3`, `3fbdd6f`, `c5ee3e9`)
+
+1. **Box per model again.** Faction box (name, format/points, logo) plus one embed per collapsed
+   pick: portrait right, name + cost left, `↳` upgrade sub-lines. The ansi colour block died with
+   the single box — embed descriptions render markdown, not ansi.
+2. **Equal widths.** Discord shrink-wraps each embed to its content on desktop and has no width
+   setting; an embed carrying an `image` clamps to the client's max embed width, so every box
+   carries `static/embed-spacer.png` (800×2 fully transparent, 86 bytes, node:zlib-generated).
+   The price is a sliver of invisible height per box, on phones too.
+3. **The ten-embed cap rules the pool.** A draft gave every Roster pool entry its own small-icon
+   box (48×48 thumbs, an Edge-canvas generator); staging showed the cap — ten embeds per message,
+   one thumbnail each — so the item images and the whole thumb pipeline were reverted the same
+   day. The pool is **one picture-less text box closing the card**, the units' overflow box sits
+   above it, and a second message was ruled out: one card, never two.
+4. **Footer on top, code span round trip.** The fingerprint footer moved from the last box to the
+   faction box; the army code was removed from the card ("the link carries it") and restored
+   within the hour because the eyes-on missed it. Both now ride: code span in the faction box,
+   code in the deep link.
+
+### What will bite a future change
+
+**Discord's embed limits are the design surface**: ten embeds, one thumbnail each, 4096 per
+description, 6000 summed per message — all enforced deterministically in `armyCard` and tested
+at 400 rows. **Every card ruling needs a staging `/chiyo` eyes-on**: thumbnail sizing, spacer
+clamping and box grouping are undocumented client behaviour that no local harness can see; the
+day's four reversals were each caught by a look, not by a test. The slot arithmetic reserves one
+embed for the overflow and one for the pool box, so a long Roster list pictures fewer models
+than a Standard one — the price of the equipment box.
+
 ## v0.14.0 — the Chiyo-Bot card redesign and Share Army (2026-11-28, 8 commits)
 
 `git log v0.13.1..v0.14.0`. Two threads: the Discord card became a designed object instead of a

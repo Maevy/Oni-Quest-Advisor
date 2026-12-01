@@ -6,12 +6,14 @@ for behaviour see `docs/`. Released history lives in [`ARCHIVE.md`](./ARCHIVE.md
 
 ## Where things stand
 
-- Live at https://oni-quest-advisor.fly.dev/ — latest release **v0.14.0** (tagged on `main`,
-  2026-11-28): the Chiyo-Bot card redesign (one box, ruled unit blocks, bright ansi colours) and
-  the builder’s **Share Army** dialog (code, Chiyo command text, scannable QR), on a QR encoder
-  extended to versions 7–13. **No database wipe** — the diff over the persisted paths is empty.
-  v0.13.1 (2026-11-23) was the phone-sleep hotfix train. Day-to-day work happens on **`develop`**,
-  pushed to `git@github.com:Maevy/Oni-Quest-Advisor.git`.
+- Live at https://oni-quest-advisor.fly.dev/ — latest release **v0.14.1** (tagged on `main`,
+  2026-12-01): the Chiyo-Bot card hotfix — a box per model with its portrait, equal widths via a
+  transparent spacer image, the Roster pool as one picture-less bottom box under the ten-embed
+  cap, footer fingerprint on the top box, army code as a code span. **No database wipe** — the
+  diff over the persisted paths touches only the card builder. v0.14.0 (2026-11-28) was the
+  Share Army dialog and the first card redesign; v0.13.1 (2026-11-23) was the phone-sleep hotfix
+  train. Day-to-day work happens on **`develop`**, pushed to
+  `git@github.com:Maevy/Oni-Quest-Advisor.git`.
 - `develop` is level with the tag after a release and pulls ahead as work lands. Count
   what is past it with `git rev-list --count v0.13.1..develop` rather than trusting a number here;
   this bullet went stale inside the session that wrote it four times, most recently as "level with
@@ -47,24 +49,14 @@ persisted online shape needs the same conversation.
 
 ## What's next
 
-**Unreleased on `develop`: the Chiyo-Bot card is a box per model again, at equal widths.**
-Player feedback preferred the first portrait draft's stack of boxes over v0.14.0's single ruled
-box, so the 2026-11-28 one-box ruling was reversed (2026-12-01, `5424df4`): a faction box (name,
-format/points, the army code as a code span, logo thumbnail) plus one embed per
-collapsed pick (portrait right, name + cost left, `↳` upgrade sub-lines), under the ten-embed /
-6000-character caps with a plain-text overflow box. The first staging eyes-on read almost perfect
-on a phone but ragged on desktop — Discord shrink-wraps each embed to its content and offers no
-width setting — so `c7ca487` attaches a transparent 800×2 spacer PNG (`static/embed-spacer.png`)
-as every box's `image`: an embed with an image clamps to the client's max embed width, so all
-boxes match. A third commit first gave every Roster pool entry its own small-icon box
-(48×48 thumbs, `scripts/makeItemThumbs.mjs`), but the staging eyes-on met **Discord's ten-embed
-cap** — ten pictures per message, no more — so the same day's fourth commit reverted the item
-images and the thumb pipeline: the pool is now **one picture-less text box closing the card**
-(_Equipment pool_, whole entry lines, its own `…and N more`), the overflow box sits above it,
-and the **fingerprint footer moved to the top box**. A second message was ruled out: one card,
-never two. Spec 10 records every ruling. The layout and the spacer had their staging eyes-on;
-**the pool-bottom-box shape has only the local preview so far** — one more staging `/chiyo` look
-before release. Nothing here touches the persisted online shape: **no database wipe**.
+v0.14.1 (2026-12-01) shipped the **Chiyo-Bot card hotfix** — no new feature, four rulings in one
+day after the community preferred the portrait draft's boxes over v0.14.0's single ruled box:
+a box per model (portrait right, name + cost left, `↳` upgrades), equal widths via a transparent
+spacer image (`static/embed-spacer.png`), the Roster pool as one picture-less text box closing
+the card under Discord's ten-embed cap, the fingerprint footer on the top box and the army code
+as a code span in the faction box. Every shape had its staging `/chiyo` eyes-on before release;
+spec 10 and `ARCHIVE.md` carry the rulings and the traps. **No database wipe** — the diff over
+the persisted paths touches only the card builder. The open threads below are what remains.
 
 v0.14.0 (2026-11-28) shipped the **Chiyo-Bot card redesign** and **Share Army**: the card is one
 embed with ruled unit blocks and bright ansi colours (the per-unit-portrait layout rendered as

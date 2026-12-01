@@ -460,13 +460,14 @@ After code changes, verify with `npm run check`, `npm run lint`, and `npm run te
   Releases fast-forward merge `develop` into `main`, tag **`vX.Y.Z`** (annotated),
   and push branch + tag. Commit messages here are detailed by design — they are the
   authoritative record of why a change was made.
-- Current release: **v0.14.0** (2026-11-28 — the Chiyo-Bot card redesign and Share Army: the card
-  is one embed with ruled unit blocks and bright ansi colours, the follow-up log carries Discord's
-  refusal body, the icon globs carry `?no-inline` against the SSR build's data-URI inlining, and
-  the builder's **Share Army** dialog offers code, Chiyo command text and a QR of the deep link on
-  an encoder extended to versions 7–13), tagged on `main` with **no database wipe** — the diff over
-  the persisted paths is empty. v0.13.1 (2026-11-23) was the phone-sleep hotfix train (active seat
-  persists, unit-card upgrade pills, Reset Game Data, tolerant progress reads).
+- Current release: **v0.14.1** (2026-12-01 — the Chiyo-Bot card hotfix: a box per model with its
+  portrait, equal widths via a transparent spacer image, the Roster pool as one picture-less
+  bottom box under Discord's ten-embed cap, footer fingerprint on the top box, army code as a
+  code span), tagged on `main` with **no database wipe** — the diff over the persisted paths
+  touches only the card builder. v0.14.0 (2026-11-28) was the Share Army dialog and the first
+  card redesign (the icon globs carry `?no-inline` against the SSR build's data-URI inlining);
+  v0.13.1 (2026-11-23) was the phone-sleep hotfix train (active seat persists, unit-card upgrade
+  pills, Reset Game Data, tolerant progress reads).
   v0.13.0 (2026-11-20) shipped the **Rulebook** and the visual overhaul;
   the rules it leaves behind: **the rulebook's content is generated** — every repair is a reviewed
   table in `scripts/importRulebook.mjs` and every miss warns, so hand-editing `rulebook.json` is
