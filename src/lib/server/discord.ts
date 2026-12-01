@@ -55,9 +55,19 @@ export type DiscordEmbed = {
 	description?: string;
 	color?: number;
 	thumbnail?: { url: string };
+	image?: { url: string };
 	fields?: DiscordEmbedField[];
 	footer?: { text: string };
 };
+
+/**
+ * Discord shrink-wraps each embed to its widest line on desktop, so the boxes of one card end up
+ * different widths and no embed setting fixes that. An embed carrying an `image` expands to the
+ * image's width, clamped at the client's max embed width - so a wide, fully transparent PNG
+ * attached to every box clamps them all to that one width. The asset is two pixels tall: the
+ * price is a sliver of invisible height per box, on phones too.
+ */
+const WIDTH_SPACER = '/embed-spacer.png';
 
 /** A row of components; type 2 style 5 is a link button, the only kind that leaves Discord. */
 export type DiscordComponent = {
@@ -183,7 +193,8 @@ function unitEmbed(line: ArmySheetLine, origin: string, color: number | null): D
 		title: `${line.copies}\u00d7 ${line.name}`,
 		description,
 		...(color === null ? {} : { color }),
-		...(line.icon ? { thumbnail: { url: origin + line.icon } } : {})
+		...(line.icon ? { thumbnail: { url: origin + line.icon } } : {}),
+		image: { url: origin + WIDTH_SPACER }
 	};
 }
 
@@ -260,6 +271,7 @@ export function armyCard({ sheet, origin, code }: ArmyCardRequest): DiscordMessa
 				: `${header}\n${codeLine}`,
 		...(color === null ? {} : { color }),
 		thumbnail: { url: origin + sheet.factionLogo },
+		image: { url: origin + WIDTH_SPACER },
 		...(sheet.picks.length === 0
 			? {}
 			: {
@@ -285,7 +297,8 @@ export function armyCard({ sheet, origin, code }: ArmyCardRequest): DiscordMessa
 		const budget = Math.min(EMBED_DESCRIPTION_MAX, EMBED_TOTAL_MAX - used - TRUNCATION_RESERVE);
 		embeds.push({
 			...(color === null ? {} : { color }),
-			description: describeUnits(sheet.lines.slice(shown), budget)
+			description: describeUnits(sheet.lines.slice(shown), budget),
+			image: { url: origin + WIDTH_SPACER }
 		});
 	}
 	embeds[embeds.length - 1].footer = footer;

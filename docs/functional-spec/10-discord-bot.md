@@ -66,6 +66,13 @@ faction's colour:
   distinguishable at a glance. `ArmyFactionConfig.color` already carries it as a hex string (each
   army faction's dominant RAL Classic colour), which is exactly the integer an embed wants — no
   new palette.
+- **Width spacer** — every box carries the same wide, fully transparent PNG
+  (`static/embed-spacer.png`, 800×2) as its `image`. Discord shrink-wraps each embed to its widest
+  line on desktop and offers no width setting, so without this the boxes end up different widths;
+  an embed carrying an image expands to the image's width, clamped at the client's max embed
+  width, which clamps every box to that one width. Ruled 2026-12-01 after the first eyes-on run
+  showed the ragged desktop widths. The price is a sliver of invisible height per box, on phones
+  too, and the image URL counts against no text budget.
 - **Roster equipment pool** — for a Roster list, the shared upgrades and their quantities as their
   own field **on the faction box**, since they belong to no single unit.
 - **Footer** — Chiyo's voice, plus the roster fingerprint the code was read against, on the

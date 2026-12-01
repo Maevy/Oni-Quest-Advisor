@@ -214,6 +214,14 @@ describe('armyCard', () => {
 		expect(bravo?.thumbnail).toBeUndefined();
 	});
 
+	it('carries the width spacer on every box so desktop widths match', () => {
+		const { message } = cardOf();
+		expect(message.embeds?.length).toBeGreaterThan(1);
+		expect(
+			message.embeds?.every((embed) => embed.image?.url === ORIGIN + '/embed-spacer.png')
+		).toBe(true);
+	});
+
 	it('says "each" only when there is more than one copy to divide the cost between', () => {
 		const solo = {
 			unitId: 'solo',
@@ -319,6 +327,8 @@ describe('armyCard', () => {
 		expect(embeds.length).toBeLessThanOrEqual(10);
 		expect(embeds.every((embed) => (embed.description?.length ?? 0) <= 4096)).toBe(true);
 		expect(totalEmbedText(message)).toBeLessThanOrEqual(6000);
+		// The overflow box is a box too, so it carries the spacer like every other.
+		expect(embeds.every((embed) => embed.image?.url === ORIGIN + '/embed-spacer.png')).toBe(true);
 		const last = embeds[embeds.length - 1];
 		expect(last.description).toMatch(/\u2026and \d+ more/);
 		expect((last.description ?? '').split('\n').length).toBeLessThan(400);
