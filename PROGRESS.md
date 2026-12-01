@@ -47,6 +47,20 @@ persisted online shape needs the same conversation.
 
 ## What's next
 
+**Unreleased on `develop`: the Chiyo-Bot card is a box per model again, at equal widths.**
+Player feedback preferred the first portrait draft's stack of boxes over v0.14.0's single ruled
+box, so the 2026-11-28 one-box ruling was reversed (2026-12-01, `5424df4`): a faction box (name,
+format/points, **the army code as a monospace code span**, logo thumbnail) plus one embed per
+collapsed pick (portrait right, name + cost left, `↳` upgrade sub-lines), under the ten-embed /
+6000-character caps with a plain-text overflow box. The first staging eyes-on read almost perfect
+on a phone but ragged on desktop — Discord shrink-wraps each embed to its content and offers no
+width setting — so `c7ca487` attaches a transparent 800×2 spacer PNG (`static/embed-spacer.png`)
+as every box's `image`: an embed with an image clamps to the client's max embed width, so all
+boxes match. Spec 10 records both rulings and the spacer. The layout had its staging eyes-on;
+**the spacer has only the local preview so far** — that client behaviour is undocumented, so it
+wants one more staging `/chiyo` look before release. Neither commit touches the persisted online
+shape: **no database wipe**. Nothing is pushed yet.
+
 v0.14.0 (2026-11-28) shipped the **Chiyo-Bot card redesign** and **Share Army**: the card is one
 embed with ruled unit blocks and bright ansi colours (the per-unit-portrait layout rendered as
 separate boxes and was ruled out; portraits stay in the app), the follow-up log carries Discord’s
