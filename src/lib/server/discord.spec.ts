@@ -238,28 +238,63 @@ describe('armyCard', () => {
 		expect(many?.description).toContain('19 pts each');
 	});
 
-	it('puts a Roster equipment pool in its own field on the header', () => {
-		const { embed } = cardOf({
+	it('gives each Roster pool entry its own box below the units, with a small icon', () => {
+		const { message } = cardOf({
 			...SHEET,
 			format: 'roster',
 			pointCap: 125,
+			picks: [
+				{ id: 'a', name: 'Additional Protection', qty: 2, pointsEach: 2, icon: '/art/a.jpg' },
+				{ id: 'b', name: 'Adept Shaper', qty: 1, pointsEach: 3 }
+			]
+		});
+		// Faction box + two unit boxes + two pool boxes; the pool no longer rides as a field.
+		expect(message.embeds).toHaveLength(5);
+		expect(message.embeds?.[0].fields).toBeUndefined();
+		expect(message.embeds?.[0].description).toContain('**Roster**');
+		const item = message.embeds?.[3];
+		expect(item?.title).toBe('2\u00d7 Additional Protection');
+		expect(item?.description).toBe('2 pts each');
+		// The downscaled variant, not the full artwork - that is what keeps the box short.
+		expect(item?.thumbnail?.url).toBe(ORIGIN + '/item-thumbs/a.png');
+		expect(item?.image?.url).toBe(ORIGIN + '/embed-spacer.png');
+		const bare = message.embeds?.[4];
+		expect(bare?.title).toBe('1\u00d7 Adept Shaper');
+		expect(bare?.description).toBe('3 pts');
+		expect(bare?.thumbnail).toBeUndefined();
+	});
+
+	it('carries no equipment field on the faction box of a Standard list', () => {
+		expect(cardOf().embed.fields).toBeUndefined();
+	});
+
+	it('overflows units and pool entries together into the closing box', () => {
+		const many = Array.from({ length: 12 }, (_, index) => ({
+			unitId: 'unit-' + index,
+			name: 'Unit ' + index,
+			copies: 1,
+			pointsEach: 10,
+			size: 'medium' as const,
+			upgrades: [] as string[]
+		}));
+		const { message } = cardOf({
+			...SHEET,
+			format: 'roster',
+			pointCap: 125,
+			lines: many,
 			picks: [
 				{ id: 'a', name: 'Additional Protection', qty: 2, pointsEach: 2 },
 				{ id: 'b', name: 'Adept Shaper', qty: 1, pointsEach: 3 }
 			]
 		});
-		expect(embed.fields).toEqual([
-			{
-				name: 'Equipment pool',
-				value: '2\u00d7 Additional Protection\n1\u00d7 Adept Shaper',
-				inline: false
-			}
-		]);
-		expect(embed.description).toContain('**Roster**');
-	});
-
-	it('carries no equipment field for a Standard list', () => {
-		expect(cardOf().embed.fields).toBeUndefined();
+		expect(message.embeds).toHaveLength(10);
+		const overflow = message.embeds?.[9].description ?? '';
+		// Four units and both pool entries remain; all fit as whole lines, units first.
+		expect(overflow).toContain('**1\u00d7 Unit 8**');
+		expect(overflow).toContain('**2\u00d7 Additional Protection**');
+		expect(overflow).toContain('**1\u00d7 Adept Shaper**');
+		expect(overflow.split('\n')).toHaveLength(6);
+		expect(overflow.indexOf('Unit 8')).toBeLessThan(overflow.indexOf('Additional Protection'));
 	});
 
 	it('echoes the code fingerprint in the footer of the last box only', () => {
