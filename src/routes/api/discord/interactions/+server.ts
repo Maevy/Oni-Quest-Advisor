@@ -3,14 +3,14 @@ import { armySheet } from '$lib/domain';
 import { getArmyCodeCatalog } from '$lib/server/content';
 import {
 	armyCard,
+	editOriginalResponse,
 	INTERACTION_COMMAND,
 	INTERACTION_PING,
 	MESSAGES,
-	postInteractionFollowUp,
-	RESPONSE_DEFERRED,
 	RESPONSE_MESSAGE,
 	RESPONSE_PONG,
 	verifyInteractionSignature,
+	waitingLine,
 	type DiscordMessage
 } from '$lib/server/discord';
 
@@ -20,9 +20,10 @@ import {
  * this path from the per-IP rate limiter (every interaction arrives from Discord's own IPs, so one
  * bucket would hold the whole bot's traffic).
  *
- * A command is answered with `{type:5}` immediately and the card follows on the interaction's own
- * webhook, so neither the first catalog load nor a cold machine can push the first response past
- * Discord's three seconds.
+ * A command is answered immediately with `{type:4}` carrying a random waiting line, and the card
+ * then EDITS that same message on the interaction's own webhook. Answering with content instead
+ * of deferring is what keeps Discord's own "is thinking" placeholder off the screen; the static
+ * line always fits the three seconds, and the untimed edit carries the catalog load.
  */
 
 /** The two of Discord's option types this command uses. */
@@ -60,8 +61,8 @@ function codeArgument(interaction: Interaction): string | null {
 
 /**
  * The card, or the message explaining why there is none. Never throws: this runs after the
- * response has gone out, so an escape would leave the player staring at "thinking" with nothing
- * logged to explain it.
+ * response has gone out, so an escape would leave the player staring at the waiting line with
+ * nothing logged to explain it.
  */
 async function resolveCard(origin: string, code: string | null): Promise<DiscordMessage> {
 	if (code === null) return { content: MESSAGES.notACode };
@@ -119,14 +120,14 @@ export const POST: RequestHandler = async ({ request, url }) => {
 	// and the call resolves in well under the idle window Fly waits before auto-stopping. The
 	// trailing catch is not decoration: an unhandled rejection can take the Node process down.
 	void (async () => {
-		const result = await postInteractionFollowUp(
+		const result = await editOriginalResponse(
 			applicationId,
 			token,
 			await resolveCard(url.origin, code)
 		);
 		if (!result.delivered) {
-			// The player is left staring at "thinking", so this line is the only trace there is -
-			// which is why it carries the reason and the attempt count, not just the fact.
+			// The player is left staring at the waiting line, so this log is the only trace there
+			// is - which is why it carries the reason and the attempt count, not just the fact.
 			console.error('discord follow-up was not accepted', {
 				interaction: id,
 				attempts: result.attempts,
@@ -144,5 +145,5 @@ export const POST: RequestHandler = async ({ request, url }) => {
 			});
 		}
 	})().catch((error) => console.error('discord follow-up threw', error));
-	return json({ type: RESPONSE_DEFERRED });
+	return json({ type: RESPONSE_MESSAGE, data: { content: waitingLine() } });
 };

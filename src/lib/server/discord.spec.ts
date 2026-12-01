@@ -1,7 +1,13 @@
 import { generateKeyPairSync, sign, type KeyObject } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import type { ArmySheet } from '$lib/domain';
-import { armyCard, postInteractionFollowUp, verifyInteractionSignature } from './discord';
+import {
+	armyCard,
+	editOriginalResponse,
+	verifyInteractionSignature,
+	waitingLine,
+	WAITING_LINES
+} from './discord';
 
 const { publicKey, privateKey } = generateKeyPairSync('ed25519');
 
@@ -372,26 +378,51 @@ describe('armyCard', () => {
 	});
 });
 
-describe('postInteractionFollowUp', () => {
-	it('posts the message to the interaction webhook, which the token alone authenticates', async () => {
+describe('waitingLine', () => {
+	it('draws every line of the maintainer pool under an injected rng', () => {
+		for (let index = 0; index < WAITING_LINES.length; index += 1) {
+			expect(waitingLine(() => index / WAITING_LINES.length)).toBe(WAITING_LINES[index]);
+		}
+		expect(waitingLine(() => 0.999999)).toBe(WAITING_LINES[WAITING_LINES.length - 1]);
+	});
+
+	it('defaults to a line from the pool', () => {
+		expect(WAITING_LINES).toContain(waitingLine());
+	});
+});
+
+describe('editOriginalResponse', () => {
+	it('patches the original response, clearing the waiting line for an embed-only card', async () => {
 		const calls: Array<{ url: string; init: RequestInit }> = [];
-		const message = { content: 'hello' };
-		const result = await postInteractionFollowUp('app-1', 'token-1', message, (url, init) => {
+		const message = { embeds: [{ title: 'Helian League' }] };
+		const result = await editOriginalResponse('app-1', 'token-1', message, (url, init) => {
 			calls.push({ url, init });
 			return Promise.resolve({ ok: true, status: 200 });
 		});
 		// Asserted before the outcome: a transport that never ran would also read as a failure.
 		expect(calls).toHaveLength(1);
 		expect(result).toEqual({ delivered: true, attempts: 1 });
-		expect(calls[0].url).toBe('https://discord.com/api/v10/webhooks/app-1/token-1');
-		expect(calls[0].init.method).toBe('POST');
+		expect(calls[0].url).toBe(
+			'https://discord.com/api/v10/webhooks/app-1/token-1/messages/@original'
+		);
+		expect(calls[0].init.method).toBe('PATCH');
 		expect(calls[0].init.headers).toEqual({ 'content-type': 'application/json' });
+		expect(JSON.parse(String(calls[0].init.body))).toEqual({ ...message, content: null });
+	});
+
+	it('replaces the waiting line with an error message content', async () => {
+		const calls: Array<{ url: string; init: RequestInit }> = [];
+		const message = { content: 'that does not look like an army code to me.' };
+		await editOriginalResponse('app-1', 'token-1', message, (url, init) => {
+			calls.push({ url, init });
+			return Promise.resolve({ ok: true, status: 200 });
+		});
 		expect(JSON.parse(String(calls[0].init.body))).toEqual(message);
 	});
 
 	it('does not retry a payload Discord refused, and says which status', async () => {
 		let called = 0;
-		const result = await postInteractionFollowUp('app-1', 'token-1', {}, () => {
+		const result = await editOriginalResponse('app-1', 'token-1', {}, () => {
 			called += 1;
 			return Promise.resolve({ ok: false, status: 400 });
 		});
@@ -401,7 +432,7 @@ describe('postInteractionFollowUp', () => {
 	});
 
 	it("carries Discord's own refusal reason into the result, not just the status", async () => {
-		const result = await postInteractionFollowUp('app-1', 'token-1', {}, () =>
+		const result = await editOriginalResponse('app-1', 'token-1', {}, () =>
 			Promise.resolve({ ok: false, status: 400, body: '{"embeds":["0: Invalid"]}' })
 		);
 		expect(result).toEqual({
@@ -414,7 +445,7 @@ describe('postInteractionFollowUp', () => {
 	it('retries a rate limit and a server-side failure once', async () => {
 		for (const status of [429, 503]) {
 			let called = 0;
-			const result = await postInteractionFollowUp('app-1', 'token-1', {}, () => {
+			const result = await editOriginalResponse('app-1', 'token-1', {}, () => {
 				called += 1;
 				return Promise.resolve({ ok: false, status });
 			});
@@ -429,7 +460,7 @@ describe('postInteractionFollowUp', () => {
 
 	it('retries a transport failure and reports the error it ended on', async () => {
 		let called = 0;
-		const result = await postInteractionFollowUp('app-1', 'token-1', {}, () => {
+		const result = await editOriginalResponse('app-1', 'token-1', {}, () => {
 			called += 1;
 			return Promise.reject(new Error('socket hang up'));
 		});
@@ -439,7 +470,7 @@ describe('postInteractionFollowUp', () => {
 
 	it('lands the card on the second try when the first fails - the staging cold-start case', async () => {
 		let called = 0;
-		const result = await postInteractionFollowUp('app-1', 'token-1', { content: 'card' }, () => {
+		const result = await editOriginalResponse('app-1', 'token-1', { content: 'card' }, () => {
 			called += 1;
 			return called === 1
 				? Promise.reject(new Error('socket hang up'))

@@ -35,6 +35,28 @@ const TRUNCATION_RESERVE = 64;
  */
 const MAX_TIMESTAMP_SKEW_SECONDS = 60;
 
+/**
+ * The waiting lines: the first response carries one of these instead of deferring, so Discord
+ * never renders its own "is thinking" placeholder - the player reads Chiyo rummaging for a
+ * second, then the card edits the line away. The pool is the maintainer's voice, verbatim.
+ */
+export const WAITING_LINES = [
+	'Raiding Soga villages for roster...',
+	'Koni-Chan is cooking ;) a roster...',
+	'Targetlessing Tharos for a roster...',
+	'Raising roster for mana...',
+	'Checking Grand-Library for roster...',
+	'Poking Koni-Chan for roster...',
+	'Sweeping goblins for roster...',
+	'Ughh, smells like a Soga roster...',
+	'Remove shroud from Thenion roster...'
+];
+
+/** One waiting line, drawn uniformly. The rng is a parameter so the draw is testable. */
+export function waitingLine(random: () => number = Math.random): string {
+	return WAITING_LINES[Math.floor(random() * WAITING_LINES.length)];
+}
+
 export const MESSAGES = {
 	notConfigured:
 		'i am not wired up yet, so i cannot read anything - that one is on the maintainer, not on you.',
@@ -361,7 +383,7 @@ const fetchTransport: DiscordTransport = async (url, init) => {
 };
 
 /** How the card's delivery ended, and how many times it was tried. */
-export type FollowUpResult =
+export type DeliveryResult =
 	{ delivered: true; attempts: number } | { delivered: false; reason: string; attempts: number };
 
 const FOLLOW_UP_ATTEMPTS = 2;
@@ -403,15 +425,21 @@ async function attemptFollowUp(
 }
 
 /**
- * Posts the card to the interaction's own webhook. The interaction token in the URL is the
- * credential, so the bot token is not needed at runtime - it is used once, by the command
- * registration script.
+ * Edits the interaction's original response - the waiting line the handler answered with - into
+ * the card, on the interaction's own webhook. The token in the URL is the credential, so the bot
+ * token is not needed at runtime. Editing rather than posting a follow-up is what keeps the
+ * exchange to ONE message: the waiting line becomes the card in place, and Discord's own
+ * "is thinking" placeholder never appears because nothing was deferred.
  *
- * A failure here leaves the player staring at "thinking" forever, which is the worst outcome the
- * bot can produce - and one observed on staging, where the first command after a cold start
- * deferred correctly and the card never landed. That failure was undiagnosable, because delivery
- * returned a bare boolean and threw away both Discord's status and the transport error. So the
- * result carries the reason, and anything transient is tried once more.
+ * `content: null` clears the waiting line when the card carries only embeds; an error message
+ * (which is content-only) replaces it instead.
+ *
+ * A failure here leaves the player staring at the waiting line forever, which is the worst
+ * outcome the bot can produce - and one observed on staging in the defer era, where the first
+ * command after a cold start deferred correctly and the card never landed. That failure was
+ * undiagnosable, because delivery returned a bare boolean and threw away both Discord's status
+ * and the transport error. So the result carries the reason, and anything transient is tried
+ * once more.
  *
  * A 4xx other than 429 is deliberately not retried: Discord refused the payload itself, and the
  * same bytes are refused identically a moment later.
@@ -421,17 +449,17 @@ async function attemptFollowUp(
  * body that would have been sent.
  */
 
-export async function postInteractionFollowUp(
+export async function editOriginalResponse(
 	applicationId: string,
 	interactionToken: string,
 	message: DiscordMessage,
 	transport: DiscordTransport = fetchTransport
-): Promise<FollowUpResult> {
-	const webhook = `https://discord.com/api/v10/webhooks/${applicationId}/${interactionToken}`;
+): Promise<DeliveryResult> {
+	const webhook = `https://discord.com/api/v10/webhooks/${applicationId}/${interactionToken}/messages/@original`;
 	const init: RequestInit = {
-		method: 'POST',
+		method: 'PATCH',
 		headers: { 'content-type': 'application/json' },
-		body: JSON.stringify(message)
+		body: JSON.stringify({ ...message, content: message.content ?? null })
 	};
 
 	// Every path returns, so the loop cannot run past FOLLOW_UP_ATTEMPTS.

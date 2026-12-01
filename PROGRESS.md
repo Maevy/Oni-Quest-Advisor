@@ -56,7 +56,14 @@ spacer image (`static/embed-spacer.png`), the Roster pool as one picture-less te
 the card under Discord's ten-embed cap, the fingerprint footer on the top box and the army code
 as a code span in the faction box. Every shape had its staging `/chiyo` eyes-on before release;
 spec 10 and `ARCHIVE.md` carry the rulings and the traps. **No database wipe** — the diff over
-the persisted paths touches only the card builder. The open threads below are what remains.
+the persisted paths touches only the card builder.
+
+**Unreleased on `develop`: Chiyo's waiting line replaces Discord's "thinking".** The handler now
+answers `{type:4}` with a random line from the maintainer's joke pool (`WAITING_LINES` in
+`server/discord.ts`, verbatim) and the card **edits that same message**
+(`PATCH .../messages/@original`) instead of posting a follow-up — one message, Chiyo's voice, no
+Discord placeholder. Same retry and refusal-body rules; the cold-start window is unchanged.
+Needs a staging eyes-on before release. The open threads below are what remains.
 
 v0.14.0 (2026-11-28) shipped the **Chiyo-Bot card redesign** and **Share Army**: the card is one
 embed with ruled unit blocks and bright ansi colours (the per-unit-portrait layout rendered as

@@ -101,7 +101,8 @@ a future rendered-image card would read.
 
 The persona, the footer text and the wording of every message the bot sends are the maintainer's to
 write — they are community-facing voice, not implementation detail. They live in one module so they
-can be rewritten without touching logic.
+can be rewritten without touching logic. That includes `WAITING_LINES`, the pool of jokes the first
+response draws from (2026-12-01), verbatim down to the typos.
 
 ### When it goes wrong
 
@@ -118,14 +119,16 @@ Every failure is a _message_, never a stack trace and never silence:
   `…and 4 more — open the list to see them` pointing at the deep link; the pool box truncates its
   own entries the same way. The rule is deterministic and tested, not an accident of whatever
   fit. A second message was ruled out the same day: one card, never two.
-- **The app is cold.** Deferred, so a slow decode or a busy machine cannot time the interaction out.
-  The residual case is the machine still booting when Discord calls: right after a deploy the first
-  command may show _"The application did not respond"_. Warm wakes are 1–2 s and fit inside
-  Discord's 3 s.
+- **The app is cold.** The first response is a static waiting line, so a slow decode or a busy
+  machine cannot time the interaction out. The residual case is the machine still booting when
+  Discord calls: right after a deploy the first command may show _"The application did not
+  respond"_. Warm wakes are 1–2 s and fit inside Discord's 3 s.
 - **The card never lands.** Observed on staging 2026-10-25, and so far the only failure the bot has
   actually produced: the first command after a cold start deferred correctly (`200` in 76 ms — the
   first catalog load) and the webhook post failed, leaving that player on _"Chiyo-Bot is thinking…"_
-  permanently while the four commands that followed all delivered. It was undiagnosable, because
+  permanently while the four commands that followed all delivered. In the edit era the same
+  failure leaves the player on the waiting line instead; the log and retry rules are unchanged.
+  It was undiagnosable, because
   delivery returned a bare boolean and discarded both Discord's status and the transport error. The
   result now carries the reason and the attempt count into the log, and a transient failure — a
   transport error, a 429, a 5xx — is retried once after 400 ms. Any other 4xx is not: Discord
@@ -169,9 +172,14 @@ Taken together these decide the shape of the work, and each was chosen over a co
   the **interaction token itself**, so the running server needs only the public key and the
   application id — the bot token is used once, by the registration script, and stays out of the
   request path.
-- **Defer, then follow up.** Discord allows 3 s to the first response. The handler answers
-  `{type:5}` immediately and posts the card to the interaction webhook, so generation time is
-  unconstrained.
+- **Answer with a waiting line, then edit.** Discord allows 3 s to the first response. The handler
+  answers `{type:4}` immediately with a random line from `WAITING_LINES` — the maintainer's pool of
+  jokes ("Raiding Soga villages for roster...") — and the card then **edits that same message** via
+  `PATCH .../messages/@original` on the interaction webhook, so generation time is unconstrained.
+  Ruled 2026-12-01: deferring (`{type:5}`) makes Discord render its own "_Chiyo-Bot is thinking…_"
+  placeholder, whose text no API can change; answering with content replaces it with Chiyo's voice
+  and keeps the exchange to one message. The static line always fits the 3 s; a cold machine still
+  drops the interaction before anything shows, exactly as in the defer era.
 - **The rate limiter must exempt this one path.** `hooks.server.ts` throttles every `POST /api/**`
   at 120/min **per client IP**, and every Discord interaction arrives from Discord's IPs — one
   shared bucket would throttle the entire bot, and one busy server would starve everyone else. The
@@ -191,9 +199,10 @@ Following the layering rules — `routes/api → server → domain`, and `domain
   import `data`. This is the server's **one sanctioned** reason to load army content — online games
   still never decode a code, and army legality stays the client's word.
 - `src/lib/server/discord.ts` — signature verification over the **raw request bytes**, the command
-  definition, the embed builder, the follow-up call, and every player-facing string.
-- `src/routes/api/discord/interactions/+server.ts` — the thin handler: PING, verify, defer, sheet,
-  follow up.
+  definition, the embed builder, the edit-original delivery, the waiting-line pool, and every
+  player-facing string.
+- `src/routes/api/discord/interactions/+server.ts` — the thin handler: PING, verify, waiting line,
+  sheet, edit.
 - `scripts/registerDiscordCommand.mjs` — one-off command registration, after the `importUnits.mjs`
   precedent.
 - Deep link: `?army=<code>` handled on mount in `+page.svelte` → `armyBuilderStore.importArmy(code)`
@@ -213,8 +222,9 @@ Phase 1 needed nothing from Discord, which is why it landed on its own.
    the existing `lib/server/content.ts` rather than a new file. No secrets, no deploy, no Discord
    account. It is also the seam any future image renderer or link-unfurl route would reuse.
 2. **Discord plumbing** — _built._ `lib/server/discord.ts` holds the signature verification, the
-   card, the follow-up call and every player-facing string; the route answers PING and defers a
-   command; `hooks.server.ts` carries the rate-limit exemption; `scripts/registerDiscordCommand.mjs`
+   card, the edit-original delivery and every player-facing string; the route answers PING and
+   answers a command with a waiting line; `hooks.server.ts` carries the rate-limit exemption;
+   `scripts/registerDiscordCommand.mjs`
    registers `/chiyo army code:`. **Ordering constraint:** the developer portal validates the
    Interactions Endpoint URL by sending a live PING, so the PING handler must be deployed before the
    URL can be saved.
@@ -320,8 +330,9 @@ verification. Nothing above requires it.
   (`~/.qwen/tmp/oni-verify/endpoint.mjs`). It generates its own Ed25519 keypair and starts vite on a
   spare port with that public key in the environment, then posts real signed payloads: unsigned,
   forged, stale-replayed and body-swapped are all refused with a 401; a PING is answered `{type:1}`;
-  a command is answered `{type:5}` with nothing unhandled; and the server's own log proves the chain
-  ran through to the follow-up call. Spawn vite through `node node_modules/vite/bin/vite.js` rather
+  a command is answered `{type:4}` with a line from the waiting pool and nothing unhandled; and the
+  server's own log proves the chain ran through to the edit call. Spawn vite through
+  `node node_modules/vite/bin/vite.js` rather
   than `npm.cmd` — Node 24 on Windows refuses to spawn a `.cmd` without `shell: true`.
 - **Real Discord** — _done._ A live pass on staging first (endpoint URL saved, command registered
   guild-scoped, cards delivering with a working deep-link button), then production at v0.11.0 with
