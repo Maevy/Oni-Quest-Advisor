@@ -479,17 +479,17 @@ After code changes, verify with `npm run check`, `npm run lint`, and `npm run te
   Releases fast-forward merge `develop` into `main`, tag **`vX.Y.Z`** (annotated),
   and push branch + tag. Commit messages here are detailed by design — they are the
   authoritative record of why a change was made.
-- Current release: **v0.14.2** (2026-12-01 — Chiyo's waiting line: the interactions handler
-  answers with a random joke from `WAITING_LINES` and the card edits that same message, so
-  Discord's own "is thinking" placeholder never appears), tagged on `main` with **no database
-  wipe** — the diff over the persisted paths touches only the Discord delivery path. v0.14.1
-  (2026-12-01) was the card hotfix (a box per model with its portrait, equal widths via a
-  transparent spacer image, the Roster pool as one picture-less bottom box under Discord's
-  ten-embed cap, footer fingerprint on the top box, army code as a code span); v0.14.0
-  (2026-11-28) was the Share Army dialog and the first card redesign (the icon globs carry
-  `?no-inline` against the SSR build's data-URI inlining); v0.13.1 (2026-11-23) was the
-  phone-sleep hotfix train (active seat persists, unit-card upgrade pills, Reset Game Data,
-  tolerant progress reads).
+- Current release: **v0.15.0** (2026-12-02 — the **Spellbook** and **Schemebook**: emerald and
+  lilac right-edge tabs on every tracker opening slide-in reference panels, all spells by
+  school of magic with live rules links and all schemes by faction in faction-coloured panels),
+  tagged on `main` with **no database wipe** — both features are client-only. v0.14.2
+  (2026-12-01) was Chiyo's waiting line (the handler answers with a random joke and the card
+  edits that same message); v0.14.1 (2026-12-01) was the card hotfix (a box per model with its
+  portrait, equal widths via a transparent spacer image, the Roster pool as one picture-less
+  bottom box under Discord's ten-embed cap); v0.14.0 (2026-11-28) was the Share Army dialog and
+  the first card redesign (the icon globs carry `?no-inline` against the SSR build's data-URI
+  inlining); v0.13.1 (2026-11-23) was the phone-sleep hotfix train (active seat persists,
+  unit-card upgrade pills, Reset Game Data, tolerant progress reads).
   v0.13.0 (2026-11-20) shipped the **Rulebook** and the visual overhaul;
   the rules it leaves behind: **the rulebook's content is generated** — every repair is a reviewed
   table in `scripts/importRulebook.mjs` and every miss warns, so hand-editing `rulebook.json` is

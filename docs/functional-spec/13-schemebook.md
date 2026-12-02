@@ -1,6 +1,6 @@
 # 13 — Schemebook
 
-**Status: built 2026-12-02, unreleased.** The Spellbook's sibling: every scheme in the game,
+**Status: shipped in v0.15.0 (2026-12-02).** The Spellbook's sibling: every scheme in the game,
 grouped by faction, one press away on any tracker. Verified by a 31-assertion Edge harness
 (solo, hot-seat, 320 px, reduced motion, faction hues, shared-card repetition) plus the domain
 specs for its grouping.

@@ -6,10 +6,11 @@ for behaviour see `docs/`. Released history lives in [`ARCHIVE.md`](./ARCHIVE.md
 
 ## Where things stand
 
-- Live at https://oni-quest-advisor.fly.dev/ — latest release **v0.14.2** (tagged on `main`,
-  2026-12-01): Chiyo's waiting line replaces Discord's "thinking" — the handler answers with a
-  random joke from the maintainer's pool and the card edits that same message. **No database
-  wipe** — the diff over the persisted paths touches only the Discord delivery path. v0.14.1
+- Live at https://oni-quest-advisor.fly.dev/ — latest release **v0.15.0** (tagged on `main`,
+  2026-12-02): the Spellbook and Schemebook — emerald and lilac right-edge tabs on every
+  tracker opening slide-in reference panels, all spells by school of magic with live rules
+  links, all schemes by faction in faction-coloured panels. **No database wipe** — both
+  features are client-only. v0.14.2 (2026-12-01) was Chiyo's waiting line; v0.14.1
   (2026-12-01) was the card hotfix (box per model, equal widths, pool text box); v0.14.0
   (2026-11-28) was the Share Army dialog and the first card redesign; v0.13.1 (2026-11-23) was
   the phone-sleep hotfix train. Day-to-day work happens on **`develop`**, pushed to
@@ -24,7 +25,7 @@ for behaviour see `docs/`. Released history lives in [`ARCHIVE.md`](./ARCHIVE.md
 - Missions bundled (`src/lib/data/content/missions/`, all Season 2): Treasure Hunt, Clue
   Trail, Magic Stones, Quarter War, Snail Chase, Supply Run, Toxic Infestation, Open
   Hostilities, Awaiting Reinforcements.
-- `docs/` was caught up against the code on 2026-09-11 and has been kept current since: 18
+- `docs/` was caught up against the code on 2026-09-11 and has been kept current since: 20
   spec documents plus two READMEs. Where the code and `MULTIPLAYER_PLAN.md` disagree, **`docs/`
   is the spec and the plan is design history** — the eight as-built divergences are listed in
   `docs/technical-spec/06-online-architecture.md`.
@@ -49,21 +50,10 @@ persisted online shape needs the same conversation.
 
 ## What's next
 
-Unreleased on `develop` (2026-12-02): the **Spellbook** — an emerald right-edge tab on all three
-trackers (solo, hot-seat, online, tournament matches included) opening a slide-in panel of every
-spell grouped by its school of magic, closing on a press outside or Escape. Elements wear the
-spellcraft popup's coloured chips (shared `elementAccent.ts`), and effect keywords open the unit
-card's rules-popup stack over the panel. Catalogs load lazily on first press
-(`contentStore.loadSpellbook()`, spells + the five rules catalogs); grouping and the model-less
-cost display are domain functions with specs. Verified: check/lint/test green and a 45-assertion
-Edge harness (`~/.qwen/tmp/oni-verify/spellbook.mjs`, solo/hot-seat/320 px/reduced motion/chips/
-links). Its **Schemebook** sibling — lilac tab stacked above, every scheme grouped by faction in
-faction-coloured panels, shared cards repeated per deck, Monster Factions in Goblin mint (the
-ruled hue of the combined deck) — adds a 31-assertion harness (`schemebook.mjs`); core content,
-so no lazy load. **No database wipe** — the diff over the persisted paths (`domain/online.ts`,
-`lib/server`, `routes/api`) is empty; both features are client-only. Specs:
-`docs/functional-spec/12-spellbook.md` and `13-schemebook.md`, whose Open questions carry the
-deliberate gaps (no search, whole catalog rather than per-army).
+v0.15.0 (2026-12-02) shipped the **Spellbook and Schemebook** — the two reference books now
+live on every tracker; `ARCHIVE.md` carries the rulings (Monster Factions in Goblin mint, the
+85vw close affordance, the oklch/rotate harness traps) and specs 12/13 the behaviour. The open
+threads below are what remains.
 
 v0.14.1 (2026-12-01) shipped the **Chiyo-Bot card hotfix** — no new feature, four rulings in one
 day after the community preferred the portrait draft's boxes over v0.14.0's single ruled box:

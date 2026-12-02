@@ -16,6 +16,38 @@ worth knowing before touching the code.
 
 ---
 
+## v0.15.0 — the Spellbook and Schemebook: reference books at the table (2026-12-02, 2 commits)
+
+`git log v0.14.2..v0.15.0`. **No database wipe** — both features are client-only; the diff over
+the persisted paths (`domain/online.ts`, `lib/server`, `routes/api`) is empty.
+
+Two side-tab overlays on all three trackers (solo, hot-seat, online — tournament matches
+included, since a table's match renders the online tracker). The **Spellbook**: emerald
+right-edge tab, every spell grouped by its school of magic (`spellbookSchools`), element chips
+shared with the spellcraft popup through `elementAccent.ts`, effect keywords opening the unit
+card's stacked rules popups, stat costs printed without a model value (`spellCostLabel`), and a
+lazy `loadSpellbook()` = spells + the five rules catalogs, never the units/items/upgrades. The
+**Schemebook**: lilac tab stacked 12 px above, every scheme grouped by faction
+(`schemebookDecks`) in faction-coloured panels, shared cards repeated under every deck that
+holds them, core content so no lazy load. Specs 12 and 13 carry the behaviour; their Open
+questions are the deliberate gaps (no search, whole catalog rather than per-army).
+
+### Rulings and traps worth carrying
+
+- **Monster Factions wears Goblin mint `#006F3D`** (ruled 2026-12-02): the combined Oni + Goblin
+  scheme deck has no army colour of its own. `factionAccent.ts` holds the six scheme hues and
+  its spec guards the five shared ids against `loadArmyFactions()` — the drift guard is the
+  point, not the map.
+- **The 85vw panel is a close affordance**: a full-width panel leaves no outside sliver to
+  press on a phone. Both books close on outside press or Escape, never on a press inside.
+- **Tailwind 4 computes class colours as `oklch(...)` and `-rotate-90` as the standalone
+  `rotate` property** — the harnesses read colours through a canvas pixel and rotation through
+  `getComputedStyle(el).rotate`; a regex over the computed colour's digits reads nonsense.
+- **The slide settle-wait**: a click "inside" a sliding panel must wait ~400 ms or it lands on
+  the backdrop mid-slide and closes the book. Both harnesses (`spellbook.mjs` 45 assertions,
+  `schemebook.mjs` 31) encode it, alongside the exact school/deck pools and the link-popup
+  folding.
+
 ## v0.14.2 — Chiyo's waiting line replaces Discord's "thinking" (2026-12-01, 1 commit)
 
 `git log v0.14.1..v0.14.2`. **No database wipe** — the diff over the persisted paths touches only

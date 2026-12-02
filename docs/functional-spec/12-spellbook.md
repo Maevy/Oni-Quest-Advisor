@@ -1,6 +1,6 @@
 # 12 — Spellbook
 
-**Status: built 2026-12-02, unreleased.** An in-game reference overlay: every spell in the game,
+**Status: shipped in v0.15.0 (2026-12-02).** An in-game reference overlay: every spell in the game,
 grouped by its school of magic, one press away on any tracker. Verified by a 45-assertion Edge
 harness (solo, hot-seat, 320 px, reduced motion, chips, rules links) plus the domain specs for its
 grouping and cost display.
