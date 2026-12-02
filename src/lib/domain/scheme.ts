@@ -1,3 +1,4 @@
+import type { Faction } from './faction';
 import type { Rng } from './random';
 
 /** `factionIds` value for Schemes that belong to every faction's deck. */
@@ -66,6 +67,26 @@ export function getSchemePool(schemes: SchemeCard[], factionId: string): SchemeC
 		(scheme) =>
 			scheme.factionIds.includes(factionId) || scheme.factionIds.includes(COMMON_FACTION_ID)
 	);
+}
+
+/** One faction's section in the Schemebook: its deck's unique cards, title-sorted. */
+export type SchemebookDeck = {
+	faction: Faction;
+	schemes: SchemeCard[];
+};
+
+/**
+ * Every scheme grouped by the factions whose deck holds it: factions alphabetical by name,
+ * cards title-sorted. A shared card appears under each faction it lists - the book answers
+ * "what can this faction draw", not "where was this card first printed".
+ */
+export function schemebookDecks(schemes: SchemeCard[], factions: Faction[]): SchemebookDeck[] {
+	return [...factions]
+		.sort((a, b) => a.name.localeCompare(b.name))
+		.map((faction) => ({
+			faction,
+			schemes: getSchemePool(schemes, faction.id).sort((a, b) => a.title.localeCompare(b.title))
+		}));
 }
 
 /**

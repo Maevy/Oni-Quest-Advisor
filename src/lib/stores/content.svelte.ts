@@ -27,6 +27,7 @@ import {
 	type ArmyFactionId,
 	type ArmyFormat,
 	type ArmyItemSpec,
+	type ArmyRulesIndexes,
 	type ArmyRulesSpec,
 	type ArmySpellSpec,
 	type ArmyStratagemSpec,
@@ -69,6 +70,7 @@ class ContentStore {
 	rulebook = $state<Rulebook | null>(null);
 	private armyLoading: Promise<void> | null = null;
 	private armyRulesLoading: Promise<void> | null = null;
+	private spellbookLoading: Promise<void> | null = null;
 	private rulebookLoading: Promise<void> | null = null;
 
 	/** Core content needed immediately: missions, scheme decks, factions. */
@@ -152,6 +154,21 @@ class ContentStore {
 		return this.armyRulesLoading;
 	}
 
+	/**
+	 * The Spellbook's catalogs - every spell, the school names and the five rules catalogs its
+	 * links resolve against - fetched on the first tab press. A run that already loaded the army
+	 * builder has them; online never loads the army catalogs for its own sake, so the book pulls
+	 * just these chunks, not the units, items and upgrades the builder needs.
+	 */
+	loadSpellbook(): Promise<void> {
+		if (this.armyLoaded) return Promise.resolve();
+		this.spellbookLoading ??= (async () => {
+			const [armySpells] = await Promise.all([loadArmySpells(), this.loadArmyRules()]);
+			this.armySpells = armySpells;
+		})();
+		return this.spellbookLoading;
+	}
+
 	/** The rulebook text, fetched on demand when the rulebook screen is first entered. */
 	loadRulebook(): Promise<void> {
 		if (this.rulebook) return Promise.resolve();
@@ -189,6 +206,17 @@ class ContentStore {
 			upgrades: this.armyUpgrades,
 			spellcrafts: this.armySpellcrafts,
 			items: this.armyItems
+		};
+	}
+
+	/** The rules indexes a rules link resolves against, for overlays outside an army view. */
+	get armyRulesIndexes(): ArmyRulesIndexes {
+		return {
+			classes: indexArmyRules(this.armyClasses),
+			skills: indexArmyRules(this.armySkills),
+			traits: indexArmyRules(this.armyTraits),
+			combatArts: indexArmyRules(this.armyCombatArts),
+			spellcrafts: indexArmyRules(this.armySpellcrafts)
 		};
 	}
 

@@ -49,6 +49,22 @@ persisted online shape needs the same conversation.
 
 ## What's next
 
+Unreleased on `develop` (2026-12-02): the **Spellbook** — an emerald right-edge tab on all three
+trackers (solo, hot-seat, online, tournament matches included) opening a slide-in panel of every
+spell grouped by its school of magic, closing on a press outside or Escape. Elements wear the
+spellcraft popup's coloured chips (shared `elementAccent.ts`), and effect keywords open the unit
+card's rules-popup stack over the panel. Catalogs load lazily on first press
+(`contentStore.loadSpellbook()`, spells + the five rules catalogs); grouping and the model-less
+cost display are domain functions with specs. Verified: check/lint/test green and a 45-assertion
+Edge harness (`~/.qwen/tmp/oni-verify/spellbook.mjs`, solo/hot-seat/320 px/reduced motion/chips/
+links). Its **Schemebook** sibling — lilac tab stacked above, every scheme grouped by faction in
+faction-coloured panels, shared cards repeated per deck, Monster Factions in Goblin mint (the
+ruled hue of the combined deck) — adds a 31-assertion harness (`schemebook.mjs`); core content,
+so no lazy load. **No database wipe** — the diff over the persisted paths (`domain/online.ts`,
+`lib/server`, `routes/api`) is empty; both features are client-only. Specs:
+`docs/functional-spec/12-spellbook.md` and `13-schemebook.md`, whose Open questions carry the
+deliberate gaps (no search, whole catalog rather than per-army).
+
 v0.14.1 (2026-12-01) shipped the **Chiyo-Bot card hotfix** — no new feature, four rulings in one
 day after the community preferred the portrait draft's boxes over v0.14.0's single ruled box:
 a box per model (portrait right, name + cost left, `↳` upgrades), equal widths via a transparent

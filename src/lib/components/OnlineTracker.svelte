@@ -1,9 +1,13 @@
 <script lang="ts">
 	import { availableSummons, battleFlowersFor, MAX_ROUND, nextSummonId } from '$lib/domain';
 	import type {
+		ArmyRulesIndexes,
+		ArmyRulesSpec,
+		ArmySpellSpec,
 		ArmyUnitSpec,
 		ArmyView,
 		BattleFlowerSpec,
+		Faction,
 		HistoryEntry,
 		Mission,
 		OnlineGameView,
@@ -29,10 +33,12 @@
 	import Panel from './Panel.svelte';
 	import QuestRulesPanel from './QuestRulesPanel.svelte';
 	import RuleCalloutDialog from './RuleCalloutDialog.svelte';
+	import Schemebook from './Schemebook.svelte';
 	import ScreenHeader from './ScreenHeader.svelte';
 	import type { MegaphoneInbox } from './toMegaphone';
 	import UnitCard from './UnitCard.svelte';
 	import SetupPanel from './SetupPanel.svelte';
+	import Spellbook from './Spellbook.svelte';
 
 	type TrackerView = 'p1' | 'p2' | 'army' | 'mission';
 
@@ -80,6 +86,15 @@
 		onUndo: (seq: number) => void;
 		/** Every creature a spell can put on the field; the dialog gates it per model. */
 		summonPool: ArmyUnitSpec[];
+		/** Every scheme in the game, for the Schemebook reference panel. */
+		schemes: SchemeCard[];
+		/** The six scheme factions, for the Schemebook's sections and hues. */
+		factions: Faction[];
+		/** The Spellbook's catalogs; empty until the first tab press loads them. */
+		spells: ArmySpellSpec[];
+		spellcrafts: ArmyRulesSpec[];
+		rulesIndexes: ArmyRulesIndexes;
+		onOpenSpellbook: () => void;
 	};
 
 	let {
@@ -104,7 +119,13 @@
 		undoableSeq,
 		onCommit,
 		onUndo,
-		summonPool
+		summonPool,
+		schemes,
+		factions,
+		spells,
+		spellcrafts,
+		rulesIndexes,
+		onOpenSpellbook
 	}: Props = $props();
 
 	let activeView = $state<TrackerView>('p1');
@@ -739,3 +760,10 @@
 		onClose={() => (interaction = null)}
 	/>
 {/if}
+
+<!-- The Spellbook tab and its panel ride at the screen root for the same reason as the rule
+     dialog: the strip's transform would trap a fixed overlay rendered inside a pane. -->
+<Spellbook {spells} {spellcrafts} {rulesIndexes} onOpen={onOpenSpellbook} />
+
+<!-- The Schemebook: the lilac sibling above the Spellbook tab, same overlay contract. -->
+<Schemebook {schemes} {factions} />

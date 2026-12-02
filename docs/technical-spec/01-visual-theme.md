@@ -88,10 +88,14 @@ Hue carries meaning — keep it consistent:
 | `orange`  | Randomness, and Player 2               | Random mission, upgrade/Schemes accents                                 |
 | `violet`  | The hot-seat swap mechanic             | Swap Player                                                             |
 
-Two inverted (solid-fill) exceptions exist on purpose, both places where a _filled_ button must
+Four inverted (solid-fill) exceptions exist on purpose, places where a _filled_ button must
 be unmissable: the army builder's panel **flip tabs** (`bg-sky-300` with a bold `text-slate-950`
-glyph — inverted after players missed the translucent version) and the briefing's red
-`bg-red-500` **← Return**.
+glyph — inverted after players missed the translucent version), the briefing's red
+`bg-red-500` **← Return**, and the trackers' two reference-book tabs, both rotated −90°: the
+**Spellbook** (`bg-emerald-400`, dark `text-emerald-950`) and, stacked 12 px above it, the
+**Schemebook** (`bg-violet-300`, black `text-slate-950`). Emerald and lilac here mark references,
+not confirms; see [../functional-spec/12-spellbook.md](../functional-spec/12-spellbook.md) and
+[../functional-spec/13-schemebook.md](../functional-spec/13-schemebook.md).
 
 Small square icon buttons (steppers, round ±, dialog close) are
 `h-9 w-9 rounded-lg border border-slate-600/60 bg-slate-800/80`, disabled at `opacity-30`.
@@ -320,7 +324,9 @@ now lives in a banner or a panel title below the bar rather than in a second chr
 | Boot screen                     | `z-[100]` |
 | Version pill (`SiteInfo`)       | `z-[45]`  |
 | Dialogs and rule popups         | `z-50`    |
+| Book panels and backdrops       | `z-50`    |
 | Cave frame, main menu           | `z-40`    |
+| Book edge tabs, trackers        | `z-40`    |
 | Cave frame, army builder        | `z-[-1]`  |
 | Sticky top bar (`ScreenHeader`) | `z-30`    |
 | Site info button (`SiteInfo`)   | `z-[70]`  |

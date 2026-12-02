@@ -357,6 +357,18 @@
 	animation: tab-in-left 300ms ease-out backwards;
 }
 
+/* The reference books' panels slide in from the right edge over the darkened screen. */
+@keyframes side-panel-in {
+	from {
+		transform: translateX(100%);
+	}
+}
+
+.spellbook-panel,
+.schemes-panel {
+	animation: side-panel-in 300ms ease-out backwards;
+}
+
 /* Declared after the base rules: at equal specificity the later declaration wins, so an earlier
    override would silently hand the animations back. */
 @media (prefers-reduced-motion: reduce) {
@@ -370,6 +382,8 @@
 	.builder-row,
 	.army-leave .builder-row,
 	.index-tab,
+	.spellbook-panel,
+	.schemes-panel,
 	.dialog-card,
 	.dialog-closing .dialog-card {
 		animation: none;

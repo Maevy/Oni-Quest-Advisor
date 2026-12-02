@@ -134,6 +134,25 @@ section.
   root** because the reading strip is translated.
   Spec: `docs/technical-spec/07-rulebook-content.md`.
 
+- **Spellbook** → in-game reference overlay on the three trackers (solo, hot-seat, online —
+  tournament matches included): an emerald right-edge tab, label rotated −90°, opens a right
+  slide-in panel over a darkened backdrop listing **every spell grouped by school**
+  (`spellbookSchools`: schools alphabetical, spells level-then-name). Catalogs load **lazily on
+  first press** (`contentStore.loadSpellbook()` — spells + the five rules catalogs, since online
+  never loads army content otherwise). Outside press / Escape close; tab and panel ride at the
+  **screen root**. Effect links open the unit card's rules-popup stack (`rulesLinkPopup`), and
+  elements wear the shared chip recipe (`elementAccent.ts`, the spellcraft popup's too); stat
+  costs print without a model value (`spellCostLabel`) — the book holds no unit.
+  Spec: `docs/functional-spec/12-spellbook.md`.
+
+- **Schemebook** → the Spellbook's lilac sibling (`bg-violet-300`, black label), stacked **above**
+  it on the right edge with a 12 px gap: every scheme grouped by faction (`schemebookDecks`:
+  factions alphabetical, cards title-sorted), each scheme panel framed in its faction's colour
+  (`factionAccent.ts` — the five army RAL hues plus **Goblin mint for Monster Factions**, the
+  combined deck with no army colour; a spec guards the shared five against the army configs).
+  **Shared cards repeat under every deck that holds them.** Core content, so no lazy load; same
+  slide/close contract as the Spellbook. Spec: `docs/functional-spec/13-schemebook.md`.
+
 - **GameMode** → `'solo' | 'two-player'`, tracked in `navigationStore.gameMode`. The menu is two
   levels: `main-menu` (**Army Builder**, **Rulebook**, **Start a Game**) → `game-mode`
   (the four ways to play). The third of those, **"Dynamic 2 Player Online Game"**, opens the

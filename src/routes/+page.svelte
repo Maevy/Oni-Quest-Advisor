@@ -1381,6 +1381,12 @@
 			onCommit={onlineCommit}
 			onUndo={onlineUndo}
 			{summonPool}
+			schemes={contentStore.schemes}
+			factions={contentStore.factions}
+			spells={contentStore.armySpells}
+			spellcrafts={contentStore.armySpellcrafts}
+			rulesIndexes={contentStore.armyRulesIndexes}
+			onOpenSpellbook={() => void contentStore.loadSpellbook()}
 		/>
 	{:else if onlineGameStore.view.status === 'finished'}
 		<OnlineStats
@@ -1654,6 +1660,11 @@
 			twoPlayerProgressStore.summonCreature(target.player, target.entryId, unitId)}
 		onDismissSummon={(target) =>
 			twoPlayerProgressStore.dismissSummon(target.player, target.entryId)}
+		schemes={contentStore.schemes}
+		spells={contentStore.armySpells}
+		spellcrafts={contentStore.armySpellcrafts}
+		rulesIndexes={contentStore.armyRulesIndexes}
+		onOpenSpellbook={() => void contentStore.loadSpellbook()}
 	/>
 {:else if selectedMission && missionProgressStore.progress}
 	<MissionDetail
@@ -1736,6 +1747,11 @@
 		{summonPool}
 		onSummon={(target, unitId) => missionProgressStore.summonCreature(target.entryId, unitId)}
 		onDismissSummon={(target) => missionProgressStore.dismissSummon(target.entryId)}
+		schemes={contentStore.schemes}
+		spells={contentStore.armySpells}
+		spellcrafts={contentStore.armySpellcrafts}
+		rulesIndexes={contentStore.armyRulesIndexes}
+		onOpenSpellbook={() => void contentStore.loadSpellbook()}
 	/>
 {/if}
 

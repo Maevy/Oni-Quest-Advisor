@@ -32,17 +32,7 @@
 		type ArmyUpgradeSpec
 	} from '$lib/domain';
 	import { onEscapeKey } from './escapeKey';
-
-	/** Chip styling per spell element - literal classes so Tailwind sees them. */
-	const ELEMENT_CHIP_CLASSES: Record<string, string> = {
-		elder: 'border-violet-400/30 bg-violet-400/10 text-violet-300',
-		air: 'border-sky-400/30 bg-sky-400/10 text-sky-300',
-		earth: 'border-amber-500/30 bg-amber-500/10 text-amber-300',
-		divine: 'border-yellow-300/30 bg-yellow-300/10 text-yellow-200',
-		fire: 'border-red-400/30 bg-red-400/10 text-red-300',
-		profane: 'border-fuchsia-400/30 bg-fuchsia-400/10 text-fuchsia-300',
-		water: 'border-blue-400/30 bg-blue-400/10 text-blue-300'
-	};
+	import { elementChipClasses } from './elementAccent';
 
 	type SpellGroup = { element: string; label: string; rows: ArmySpellRow[] };
 
@@ -580,9 +570,9 @@
 							{#each spellGroups(popup.spells) as group (group.element)}
 								<div>
 									<span
-										class="inline-block rounded-full border px-2.5 py-0.5 text-[10px] font-semibold tracking-wide uppercase {ELEMENT_CHIP_CLASSES[
+										class="inline-block rounded-full border px-2.5 py-0.5 text-[10px] font-semibold tracking-wide uppercase {elementChipClasses(
 											group.element
-										] ?? 'border-slate-500/30 bg-slate-500/10 text-slate-100'}"
+										)}"
 									>
 										{group.label}
 									</span>

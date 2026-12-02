@@ -1,10 +1,12 @@
 import { describe, expect, it } from 'vitest';
+import type { Faction } from './faction';
 import {
 	chooseScheme,
 	copiesForFaction,
 	drawCountForIntelligence,
 	drawUniqueSchemes,
 	getSchemePool,
+	schemebookDecks,
 	schemeVp,
 	setSchemeChecked,
 	type SchemeCard
@@ -171,5 +173,41 @@ describe('chooseScheme / setSchemeChecked', () => {
 		const chosen = chooseScheme('card-a', 'helian-league', 5);
 		expect(setSchemeChecked(chosen, 5, 3).checkedIncrements).toBe(3);
 		expect(setSchemeChecked(chosen, -1, 3).checkedIncrements).toBe(0);
+	});
+});
+
+describe('schemebookDecks', () => {
+	const factions: Faction[] = [
+		{ id: 'empire-of-soga', name: 'Empire of Soga' },
+		{ id: 'helian-league', name: 'Helian League' },
+		{ id: 'sand-kingdoms', name: 'Sand Kingdoms' }
+	];
+
+	it('groups by faction, factions alphabetical, cards title-sorted', () => {
+		const decks = schemebookDecks([cardC, cardA, cardB], factions);
+		expect(decks.map((deck) => deck.faction.id)).toEqual([
+			'empire-of-soga',
+			'helian-league',
+			'sand-kingdoms'
+		]);
+		expect(decks[1].schemes.map((card) => card.id)).toEqual(['card-a', 'card-b', 'card-c']);
+		expect(decks[0].schemes.map((card) => card.id)).toEqual(['card-a', 'card-b']);
+		// The common cards reach every deck, Sand Kingdoms included.
+		expect(decks[2].schemes.map((card) => card.id)).toEqual(['card-a', 'card-b']);
+	});
+
+	it('lists a shared card under every faction whose deck holds it', () => {
+		const decks = schemebookDecks([sharedCard, martialValor], factions);
+		expect(decks[0].schemes.map((card) => card.id)).toEqual(['martial-valor', 'shared-card']);
+		expect(decks[1].schemes.map((card) => card.id)).toEqual(['martial-valor', 'shared-card']);
+		expect(decks[2].schemes).toEqual([]);
+	});
+
+	it('does not reorder the catalogs it was given', () => {
+		const inputFactions = [...factions];
+		const inputSchemes = [cardC, cardA, cardB];
+		schemebookDecks(inputSchemes, inputFactions);
+		expect(inputFactions).toEqual(factions);
+		expect(inputSchemes).toEqual([cardC, cardA, cardB]);
 	});
 });

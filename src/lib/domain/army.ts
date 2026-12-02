@@ -1739,6 +1739,54 @@ export function spellcraftPopupFor(
 	return { title: armyRulesTitle(entry.name, ref.level), sections: [], spells: rows };
 }
 
+/** One school of magic in the Spellbook: a spellcraft group and every spell in it. */
+export type SpellbookSchool = {
+	id: string;
+	name: string;
+	spells: ArmySpellSpec[];
+};
+
+/**
+ * Every spell in the catalog grouped by its school of magic (its spellcraft group): schools
+ * alphabetical, spells by level then name. A group the spellcraft catalog does not name keeps
+ * its id rather than vanishing - the book lists what the content has.
+ */
+export function spellbookSchools(
+	spells: ArmySpellSpec[],
+	spellcrafts: ArmyRulesSpec[]
+): SpellbookSchool[] {
+	const names = new Map(spellcrafts.map((entry) => [entry.id, entry.name]));
+	const groups = new Map<string, ArmySpellSpec[]>();
+	for (const spell of spells) {
+		const bucket = groups.get(spell.group);
+		if (bucket) bucket.push(spell);
+		else groups.set(spell.group, [spell]);
+	}
+	return [...groups.entries()]
+		.map(([id, groupSpells]) => ({
+			id,
+			name: names.get(id) ?? id,
+			spells: groupSpells.sort((a, b) => a.level - b.level || a.name.localeCompare(b.name))
+		}))
+		.sort((a, b) => a.name.localeCompare(b.name));
+}
+
+/**
+ * A spell's PW/STK cost with no model behind it: fixed text as printed, a stat cost as the bare
+ * stat and its modifier ('INT -3') - the resolved value in brackets needs a unit the Spellbook
+ * does not have.
+ */
+export function spellCostLabel(cost: ArmySpellCost | undefined): string | undefined {
+	if (!cost) return undefined;
+	if (cost.fixed !== undefined) return cost.fixed;
+	if (!cost.stat) return undefined;
+	let display = cost.stat;
+	if (cost.modifier !== undefined && cost.modifier !== 0) {
+		display += cost.modifier > 0 ? ' +' + cost.modifier : ' -' + Math.abs(cost.modifier);
+	}
+	return display;
+}
+
 /** Display order of the stratagem types: rulebook categories, most common first. */
 const STRATAGEM_TYPE_ORDER: ArmyStratagemType[] = ['authority', 'subterfuge', 'tribe'];
 

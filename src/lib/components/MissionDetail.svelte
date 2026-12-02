@@ -1,6 +1,9 @@
 <script lang="ts">
 	import type {
 		ArmyRosterRow,
+		ArmyRulesIndexes,
+		ArmyRulesSpec,
+		ArmySpellSpec,
 		ArmyUnitSpec,
 		ArmyView,
 		BattleFlowerSpec,
@@ -24,10 +27,12 @@
 	import QuestRulesPanel from './QuestRulesPanel.svelte';
 	import ResultsPanel from './ResultsPanel.svelte';
 	import RuleCalloutDialog from './RuleCalloutDialog.svelte';
+	import Schemebook from './Schemebook.svelte';
 	import ScoreSummaryPanel from './ScoreSummaryPanel.svelte';
 	import SchemesPanel from './SchemesPanel.svelte';
 	import ScreenHeader from './ScreenHeader.svelte';
 	import SetupPanel from './SetupPanel.svelte';
+	import Spellbook from './Spellbook.svelte';
 	import UnitCard from './UnitCard.svelte';
 
 	type GameView = 'scoring' | 'army' | 'mission';
@@ -71,6 +76,13 @@
 		summonPool: ArmyUnitSpec[];
 		onSummon: (target: VitalityTarget, unitId: string) => void;
 		onDismissSummon: (target: VitalityTarget) => void;
+		/** Every scheme in the game, for the Schemebook reference panel. */
+		schemes: SchemeCard[];
+		/** The Spellbook's catalogs; empty until the first tab press loads them. */
+		spells: ArmySpellSpec[];
+		spellcrafts: ArmyRulesSpec[];
+		rulesIndexes: ArmyRulesIndexes;
+		onOpenSpellbook: () => void;
 	};
 
 	let {
@@ -100,7 +112,12 @@
 		onStamina,
 		summonPool,
 		onSummon,
-		onDismissSummon
+		onDismissSummon,
+		schemes,
+		spells,
+		spellcrafts,
+		rulesIndexes,
+		onOpenSpellbook
 	}: Props = $props();
 
 	/** A started game always opens on the score sheet; the other two views are reference. */
@@ -538,3 +555,10 @@
 {/if}
 
 <RuleCalloutDialog rule={openRule} onClose={() => (openRule = null)} />
+
+<!-- The Spellbook tab and its panel ride at the screen root for the same reason as the rule
+     dialog: the strip's transform would trap a fixed overlay rendered inside a pane. -->
+<Spellbook {spells} {spellcrafts} {rulesIndexes} onOpen={onOpenSpellbook} />
+
+<!-- The Schemebook: the lilac sibling above the Spellbook tab, same overlay contract. -->
+<Schemebook {schemes} {factions} />

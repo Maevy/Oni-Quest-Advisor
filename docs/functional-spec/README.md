@@ -74,6 +74,14 @@ each `src/lib/` folder.
   actions including Deal Stagger and Deal Stun). Damage and Healing reuse a 1–9 amount pad,
   Status a boxed picker of the fourteen orbs; a commit flies the glyph to the target and walks
   its boxes. See [06-two-player-hot-seat.md](./06-two-player-hot-seat.md).
+- **Spellbook** — an in-game reference overlay on the three trackers: an emerald right-edge tab
+  opens a slide-in panel listing every spell grouped by its school of magic (its spellcraft
+  group). A reference, not a unit card — it shows the whole catalog, loads lazily on first press,
+  and closes on a press outside or Escape. See [12-spellbook.md](./12-spellbook.md).
+- **Schemebook** — the Spellbook's lilac sibling, stacked above it on the right edge: every
+  scheme grouped by faction, each scheme panel framed in its faction's colour, shared cards
+  repeated under every deck that holds them. Core content, so no lazy load. See
+  [13-schemebook.md](./13-schemebook.md).
 - **Summoned creature** — a model a spell puts on the field during a game rather than one fielded
   from the list: never recruitable, and never part of an army code. Its flower hangs below the
   flower that called it and wears a lilac beam. At 0 Life it is removed rather than falling, and
@@ -223,6 +231,12 @@ each transition clears, in [01-navigation-flow.md](./01-navigation-flow.md).
     v0.12.0; every granted rule is written, and six of eight ground-truth exports reproduce
     byte-for-byte. v0.12.1 fixed the Imported Casting Amplifier, the one upgrade that refused to
     export at all.
+12. [12-spellbook.md](./12-spellbook.md) — the in-game Spellbook: the emerald right-edge tab on
+    every tracker, the slide-in panel of all spells grouped by school of magic, its lazy catalog
+    load and its close paths. Built 2026-12-02, unreleased.
+13. [13-schemebook.md](./13-schemebook.md) — the Schemebook: the lilac tab above the Spellbook,
+    all schemes grouped by faction in faction-coloured panels, the Monster Factions hue ruling
+    and the shared-card repetition. Built 2026-12-02, unreleased.
 
 ## Open questions
 

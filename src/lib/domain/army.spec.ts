@@ -39,6 +39,8 @@ import {
 	rulesLinkPopup,
 	skillPopupFor,
 	spellCostDisplay,
+	spellCostLabel,
+	spellbookSchools,
 	spellcraftLevelCap,
 	spellcraftPopupFor,
 	statusLockedAtZeroHp,
@@ -941,6 +943,50 @@ describe('spellCostDisplay', () => {
 
 	it('is undefined without a cost', () => {
 		expect(spellCostDisplay(undefined, STATS)).toBeUndefined();
+	});
+});
+
+describe('spellCostLabel', () => {
+	it('returns fixed values as they are', () => {
+		expect(spellCostLabel({ fixed: '8' })).toBe('8');
+		expect(spellCostLabel({ fixed: '-' })).toBe('-');
+	});
+
+	it('shows the bare stat with its modifier and no resolved value', () => {
+		expect(spellCostLabel({ stat: 'STA' })).toBe('STA');
+		expect(spellCostLabel({ stat: 'INT', modifier: -3 })).toBe('INT -3');
+		expect(spellCostLabel({ stat: 'INT', modifier: 2 })).toBe('INT +2');
+		expect(spellCostLabel({ stat: 'INT', modifier: 0 })).toBe('INT');
+	});
+
+	it('is undefined without a cost or a stat', () => {
+		expect(spellCostLabel(undefined)).toBeUndefined();
+		expect(spellCostLabel({})).toBeUndefined();
+	});
+});
+
+describe('spellbookSchools', () => {
+	it('groups every spell by school, schools alphabetical, spells by level then name', () => {
+		const schools = spellbookSchools(SPELLS, [ART_OF_SORCERY]);
+		expect(schools.map((school) => school.name)).toEqual(['Art of Sorcery', 'wizardry']);
+		expect(schools[0].spells.map((spell) => spell.id)).toEqual(['arcane-bolt', 'ignite', 'flare']);
+		expect(schools[1].spells.map((spell) => spell.id)).toEqual(['magic-missile']);
+	});
+
+	it('keeps an unnamed group under its id instead of dropping its spells', () => {
+		const schools = spellbookSchools(SPELLS, []);
+		expect(schools.map((school) => school.id)).toEqual(['art-of-sorcery', 'wizardry']);
+		expect(schools.flatMap((school) => school.spells)).toHaveLength(SPELLS.length);
+	});
+
+	it('does not reorder the catalog it was given', () => {
+		const input = [...SPELLS];
+		spellbookSchools(input, [ART_OF_SORCERY]);
+		expect(input).toEqual(SPELLS);
+	});
+
+	it('is empty for an empty catalog', () => {
+		expect(spellbookSchools([], [ART_OF_SORCERY])).toEqual([]);
 	});
 });
 
