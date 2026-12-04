@@ -16,6 +16,50 @@ worth knowing before touching the code.
 
 ---
 
+## v0.16.0 — the Hostile Book: behaviour cards at the table (2026-12-04, 3 commits)
+
+`git log v0.15.0..v0.16.0`. **No database wipe** — the diff over the persisted paths
+(`domain/online.ts`, `lib/server`, `routes/api`) is empty; all three commits are client/domain.
+
+The third right-edge reference book, on all three trackers: an **amber** tab below the
+Spellbook (12 px gap, the mirror of the lilac Schemes bar above) opening the double-printed
+**hostile-behaviour cards** for models that appear as neutrals — nine at release: the Earth and
+Water Elementals and Colossus plus six recruitable models (Amazon Gladiatrix, Clan Champion,
+Expeditionary Hierophant, Vizier of Conjurations, Night-Temple Priestess, Nightshade). Each card
+opens on its printed **Active** side; a flip icon turns it to **Reactive** over a 400 ms
+`rotateY`, both faces grid-stacked in one cell so the card keeps the taller side's height, the
+hidden face `inert` + `aria-hidden`. The model's icon opens its centred `UnitCard` framed in the
+book's amber via a new optional `accentOverride` — a neutral is not a summon, so not the lilac.
+Directives carry live links resolved with the card's own model as context (`hostileLinkPopup`):
+spellcraft → the spells that model casts, named spell → one row with costs against the model
+(`armySpellRow`, shared with the spellcraft popup), item → effect text, the rest through
+`rulesLinkPopup`. Content is hand-authored JSON (print cards have no producer dump), guarded by
+a content spec that fails on any unresolvable link or any rule the model cannot use.
+`loadHostileBook()` rides `loadArmy()` on first press. The same release reorders the
+**Spellbook** within each school: element affinity first (Elder leading, rulebook order), then
+level then name — the spellcraft popup's order — instead of level alone. Spec 14 carries the
+book; spec 12 the ordering.
+
+### Rulings and traps worth carrying
+
+- **Order is a ruling, not a sort**: `PINNED_HOSTILES` lists Earth, Water, Colossus first
+  (most quests place the Tier 3 elementals), everything else alphabetical after, so the common
+  cards sit above the fold on a phone. The harness's expected order mirrors it.
+- **Traits and classes are exempt from the carries-check**: a trait can arrive through an item
+  grant — the Clan Champion's _Throwing_ comes from its Spear, not its printed trait list.
+  Skills, spellcrafts, items, combat-art ranks and spell castability are checked.
+- **Card prose follows the print, headers follow the catalog**: _Ice Picks_ vs the catalog's
+  _Ice Pick_, _Night Temple Priestess_ vs _Night-Temple Priestess_, the Gladiatrix's _Tier IV_
+  with no tier in the catalog.
+- **Smite's PW is stat M (Morale), not INT** — a resolved-cost assertion must read the spell's
+  own `pw.stat`; and class popups are titled in rulebook uppercase (`ASSASSIN`) while card link
+  text prints "Assassin". Both cost a harness run as wrong expectations, not app bugs.
+- **The book's amber is `var(--color-amber-400)`**, not a v3 hex: Tailwind 4's amber-400 is
+  oklch (rgb 255,185,0), visibly different from #fbbf24 beside the tab.
+- **`mounted-card.mjs`'s tail was stale since v0.14.0** (the header copy button died with the
+  Share Army rework); repaired to the dialog flow. A harness timeout on a missing label can be
+  a release-old harness — grep src for the label before doubting the change.
+
 ## v0.15.0 — the Spellbook and Schemebook: reference books at the table (2026-12-02, 2 commits)
 
 `git log v0.14.2..v0.15.0`. **No database wipe** — both features are client-only; the diff over

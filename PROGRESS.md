@@ -6,11 +6,13 @@ for behaviour see `docs/`. Released history lives in [`ARCHIVE.md`](./ARCHIVE.md
 
 ## Where things stand
 
-- Live at https://oni-quest-advisor.fly.dev/ — latest release **v0.15.0** (tagged on `main`,
-  2026-12-02): the Spellbook and Schemebook — emerald and lilac right-edge tabs on every
-  tracker opening slide-in reference panels, all spells by school of magic with live rules
-  links, all schemes by faction in faction-coloured panels. **No database wipe** — both
-  features are client-only. v0.14.2 (2026-12-01) was Chiyo's waiting line; v0.14.1
+- Live at https://oni-quest-advisor.fly.dev/ — latest release **v0.16.0** (tagged on `main`,
+  2026-12-04): the **Hostile Book** — amber right-edge tab below the Spellbook on every tracker,
+  nine double-printed hostile-behaviour cards with a 3D Active/Reactive flip, the model's icon
+  opening its centred stats card, live rules links in the directives, mission hostiles listed
+  first — plus the Spellbook's within-school order now grouping by element affinity before
+  level. **No database wipe** — all three commits are client/domain-only. v0.15.0 (2026-12-02)
+  was the Spellbook and Schemebook; v0.14.2 (2026-12-01) was Chiyo's waiting line; v0.14.1
   (2026-12-01) was the card hotfix (box per model, equal widths, pool text box); v0.14.0
   (2026-11-28) was the Share Army dialog and the first card redesign; v0.13.1 (2026-11-23) was
   the phone-sleep hotfix train. Day-to-day work happens on **`develop`**, pushed to
@@ -26,7 +28,7 @@ for behaviour see `docs/`. Released history lives in [`ARCHIVE.md`](./ARCHIVE.md
   Trail, Magic Stones, Quarter War, Snail Chase, Supply Run, Toxic Infestation, Open
   Hostilities, Awaiting Reinforcements.
 - `docs/` was caught up against the code on 2026-09-11 and has been kept current since: 20
-  spec documents plus two READMEs. Where the code and `MULTIPLAYER_PLAN.md` disagree, **`docs/`
+  spec documents plus two READMEs (21 since spec 14, the Hostile Book). Where the code and `MULTIPLAYER_PLAN.md` disagree, **`docs/`
   is the spec and the plan is design history** — the eight as-built divergences are listed in
   `docs/technical-spec/06-online-architecture.md`.
 
@@ -50,14 +52,18 @@ persisted online shape needs the same conversation.
 
 ## What's next
 
-**Unreleased on `develop`: the Spellbook's within-school order** (2026-12-04) — spells now group
+v0.16.0 (2026-12-04) shipped the **Hostile Book** and the **Spellbook's element-affinity
+order** — see `ARCHIVE.md` for the decisions and traps. `develop` is level with the tag at
+release; the open threads below are what remains.
+
+**Shipped in v0.16.0: the Spellbook's within-school order** (2026-12-04) — spells now group
 by element affinity inside each school (Elder first, then the rulebook order), then level then
 name, instead of level alone: all Elder 1–X, then all Earth 1–X, matching the spellcraft popup's
 order. `spellbookSchools()` only; the panel and its links are unchanged. Verified: the
 45-assertion Spellbook harness re-run green against all 100 spells in 18 schools, 1041 unit
 tests (a new spec case pins element-before-level, which the old fixture could not distinguish).
 
-**Unreleased on `develop`: the Hostile Book** (built 2026-12-04) — the amber third reference
+**Shipped in v0.16.0: the Hostile Book** (built 2026-12-04) — the amber third reference
 book below the Spellbook tab on all three trackers: the double-printed hostile-behaviour cards
 (three summon tokens plus six recruitable models, listed Earth/Water/Colossus first so the common
 mission hostiles sit above the fold), Active/Reactive faces with a 3D flip, the model's icon opening

@@ -1,6 +1,6 @@
 # 14 — Hostile Book
 
-**Status: built 2026-12-04, unreleased.** The third reference book: the double-printed
+**Status: shipped in v0.16.0 (2026-12-04).** The third reference book: the double-printed
 hostile-behaviour cards for models that can appear as neutrals, one press away on any tracker.
 Some missions place hostiles on the map (Supply Run has each player place a Tier 3 Hostile);
 the game steers those models, and the behaviour card is what says how. Verified by a

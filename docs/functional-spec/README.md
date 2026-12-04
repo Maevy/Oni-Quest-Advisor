@@ -6,7 +6,7 @@ shapes, rendering geometry, colours and server architecture see
 rules each layer must follow, see the root [QWEN.md](../../QWEN.md) and the `CLAUDE.md` inside
 each `src/lib/` folder.
 
-> These specs describe the app **as built**, verified against the code at v0.15.0. Where the app
+> These specs describe the app **as built**, verified against the code at v0.16.0. Where the app
 > is mid-iteration or internally inconsistent, the relevant document says so explicitly and lists
 > it under **Open questions** — those sections are live to-do lists, not rhetorical.
 
@@ -247,8 +247,7 @@ each transition clears, in [01-navigation-flow.md](./01-navigation-flow.md).
     and the shared-card repetition. Shipped in v0.15.0.
 14. [14-hostile-book.md](./14-hostile-book.md) — the Hostile Book: the amber tab below the
     Spellbook, the double-printed hostile-behaviour cards with their 3D flip, the model's stats
-    card behind its icon, and the live rules links in the directives. Built 2026-12-04,
-    unreleased.
+    card behind its icon, and the live rules links in the directives. Shipped in v0.16.0.
 
 ## Open questions
 
