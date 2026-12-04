@@ -4,7 +4,7 @@
 hostile-behaviour cards for models that can appear as neutrals, one press away on any tracker.
 Some missions place hostiles on the map (Supply Run has each player place a Tier 3 Hostile);
 the game steers those models, and the behaviour card is what says how. Verified by a
-86-assertion Edge harness (solo, hot-seat, 320 px, reduced motion, the flip, both faces, the
+89-assertion Edge harness (solo, hot-seat, 320 px, reduced motion, the flip, both faces, the
 rules links, the stats card) plus a domain spec and a content guard over the shipped card.
 
 ## Where it lives
@@ -29,15 +29,16 @@ Header: _HOSTILES_ / "Neutral model behaviour", amber accent.
 
 ## The cards
 
-One card per hostile model, each framed in the book's amber (`border-2`). Eight are shipped
+One card per hostile model, each framed in the book's amber (`border-2`). Nine are shipped
 (all added 2026-12-04): the summon tokens **Earth Elemental, Tier III**, **Water Elemental,
-Tier III** and **Colossus, Tier IV**, plus five faction models — **Clan Champion** (Soga),
-**Expeditionary Hierophant** (Helian), **Vizier of Conjurations** (Sand Kingdoms),
-**Night-Temple Priestess** and **Nightshade** (Thenion).
+Tier III** and **Colossus, Tier IV**, plus six recruitable models — **Amazon Gladiatrix**
+(neutral pool), **Clan Champion** (Soga), **Expeditionary Hierophant** (Helian), **Vizier of
+Conjurations** (Sand Kingdoms), **Night-Temple Priestess** and **Nightshade** (Thenion).
 
 **Order is a ruling, not a sort** (2026-12-04): the two Tier 3 elementals lead because most
-quests place them, Colossus third, and the faction models follow alphabetical — so the cards
-players reach for most sit above the fold on a phone instead of behind five faction cards.
+quests place them, Colossus third, and the recruitable models follow alphabetical — so the
+cards players reach for most sit above the fold on a phone instead of behind six recruitable
+cards.
 `PINNED_HOSTILES` in `domain/hostiles.ts` holds the pinned ids; everything unpinned sorts by
 name after them. A side with no Special rule prints no Special line — the Colossus has none on
 either side; Nightshade carries one on **both** sides.
@@ -118,11 +119,12 @@ mission: the book lists every shipped behaviour card regardless of what the miss
   only the models a mission actually places (or mark them) is undecided. The card content
   carries no mission link today.
 - **More models.** Each further hostile is one more JSON file, no code change. The Water
-  Elemental's card prints _Ice Picks_ (plural) for the catalog's _Ice Pick_ item, and the
+  Elemental's card prints _Ice Picks_ (plural) for the catalog's _Ice Pick_ item, the
   Priestess is catalogued as _Night-Temple Priestess_ where the card prints _Night Temple
-  Priestess_ — the link text and card prose follow the printed card, headers and popup titles
-  follow the catalog.
-- **No search or filter**, same as the other books; eight cards scroll, and a filter may earn
+  Priestess_, and the Gladiatrix's card prints _Tier IV_ where the catalog carries no tier —
+  the link text and card prose follow the printed card, headers and popup titles follow the
+  catalog.
+- **No search or filter**, same as the other books; nine cards scroll, and a filter may earn
   its place once the book has seen real table use.
 - **The online tracker is wired identically but was not browser-driven this session** — the
   solo no-army journey proves the cold lazy load, and the online props are the same five; a

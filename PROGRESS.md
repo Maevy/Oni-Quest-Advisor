@@ -52,14 +52,14 @@ persisted online shape needs the same conversation.
 
 **Unreleased on `develop`: the Hostile Book** (built 2026-12-04) — the amber third reference
 book below the Spellbook tab on all three trackers: the double-printed hostile-behaviour cards
-(three summon tokens plus five faction models, listed Earth/Water/Colossus first so the common
+(three summon tokens plus six recruitable models, listed Earth/Water/Colossus first so the common
 mission hostiles sit above the fold), Active/Reactive faces with a 3D flip, the model's icon opening
 its centred stats card in the book's amber, and live rules links in the directives (a spellcraft
 link opens the spells that model casts, an item link its effect text). Content is hand-authored
 JSON under `data/content/hostiles/`, guarded by a content spec; `loadHostileBook()` rides
-`loadArmy()` on first press. Verified: 86-assertion Edge harness (`hostile-book.mjs`), the
+`loadArmy()` on first press. Verified: 89-assertion Edge harness (`hostile-book.mjs`), the
 Spellbook/Schemebook/mounted-card regressions re-run green (the mounted-card harness's tail was
-stale since v0.14.0's Share Army rework and was repaired to the dialog flow), 1037 unit tests.
+stale since v0.14.0's Share Army rework and was repaired to the dialog flow), 1040 unit tests.
 Spec 14 carries the behaviour and the open threads (mission-aware filtering, Water Elemental and
 Colossus next, an online two-device pass still owed). The open threads below are what remains.
 

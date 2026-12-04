@@ -1,0 +1,96 @@
+[
+	{
+		"unitId": "amazon-gladiatrix",
+		"active": {
+			"targetPriority": "Highest OFF",
+			"special": [
+				{ "text": "Use " },
+				{ "text": "Berserker", "link": { "type": "class", "id": "berserker" } },
+				{ "text": ", " },
+				{ "text": "Duelist", "link": { "type": "trait", "id": "duelist" } },
+				{ "text": " and " },
+				{ "text": "Finishing Strike", "link": { "type": "skill", "id": "finishing-strike" } },
+				{ "text": " when able." }
+			],
+			"steps": [
+				{
+					"title": "Movement Step",
+					"directives": [
+						{
+							"condition": "Any",
+							"action": [{ "text": "Walk toward enemy; stop 2\" away if able." }]
+						}
+					]
+				},
+				{
+					"title": "Action Step",
+					"directives": [
+						{
+							"condition": "Enemy within 2\"",
+							"action": [
+								{ "text": "Melee Attack with " },
+								{ "text": "Heavy Polearm", "link": { "type": "item", "id": "heavy-polarm" } },
+								{ "text": ", using " },
+								{
+									"text": "Berserk I",
+									"link": { "type": "combat-art", "id": "berserk", "level": 1 }
+								},
+								{ "text": ". Use " },
+								{
+									"text": "Berserk II",
+									"link": { "type": "combat-art", "id": "berserk", "level": 2 }
+								},
+								{ "text": " if there are multiple enemies within 2\"." }
+							]
+						},
+						{
+							"condition": "Other",
+							"action": [{ "text": "Dodge toward enemy." }]
+						}
+					]
+				}
+			]
+		},
+		"reactive": {
+			"targetPriority": "Activated Model",
+			"special": [
+				{ "text": "Use " },
+				{ "text": "Berserker", "link": { "type": "class", "id": "berserker" } },
+				{ "text": ", " },
+				{ "text": "Duelist", "link": { "type": "trait", "id": "duelist" } },
+				{ "text": " and " },
+				{ "text": "Finishing Strike", "link": { "type": "skill", "id": "finishing-strike" } },
+				{ "text": " when able." }
+			],
+			"steps": [
+				{
+					"title": "Reaction Step",
+					"directives": [
+						{
+							"condition": "LoS to enemy within 2\"",
+							"action": [
+								{ "text": "Melee Attack with " },
+								{ "text": "Heavy Polearm", "link": { "type": "item", "id": "heavy-polarm" } },
+								{ "text": ", using " },
+								{
+									"text": "Berserk III",
+									"link": { "type": "combat-art", "id": "berserk", "level": 3 }
+								},
+								{ "text": ". Use " },
+								{
+									"text": "Berserk II",
+									"link": { "type": "combat-art", "id": "berserk", "level": 2 }
+								},
+								{ "text": " if there are multiple enemies within 2\"." }
+							]
+						},
+						{
+							"condition": "Target of Attack; attacker outside 1\" or no LoS to attacker",
+							"action": [{ "text": "Dodge; move toward attacker, stop 2\" away if able." }]
+						}
+					]
+				}
+			]
+		}
+	}
+]

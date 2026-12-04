@@ -271,6 +271,7 @@ describe('the faction hostile cards', () => {
 			'earth-elemental-tier-iii',
 			'water-elemental-tier-iii',
 			'colossus-tier-iv',
+			'amazon-gladiatrix',
 			'clan-champion',
 			'expeditionary-hierophant',
 			'night-temple-priestess',
@@ -319,5 +320,34 @@ describe('the faction hostile cards', () => {
 		const summon = card?.active.steps[1].directives[1];
 		expect(summon?.action.every((segment) => !segment.link)).toBe(true);
 		expect(summon?.action.map((segment) => segment.text).join('')).toContain('Colossus');
+	});
+});
+
+describe('the Amazon Gladiatrix card', () => {
+	const entry = entries.find((candidate) => candidate.unit.id === 'amazon-gladiatrix');
+
+	it('is shipped against the neutral pool, with a Special on both sides', () => {
+		expect(entry).toBeDefined();
+		expect(entry?.unit.name).toBe('Amazon Gladiatrix');
+		expect(units.neutralUnits.map((unit) => unit.id)).toContain('amazon-gladiatrix');
+		expect(entry?.card.active.special).toBeDefined();
+		expect(entry?.card.reactive.special).toBeDefined();
+	});
+
+	it('prints Movement (1) and Action (2), a Reaction Step of 2, Highest OFF', () => {
+		expect(entry?.card.active.steps.map((step) => step.directives.length)).toEqual([1, 2]);
+		expect(entry?.card.active.targetPriority).toBe('Highest OFF');
+		expect(entry?.card.reactive.steps.map((step) => step.directives.length)).toEqual([2]);
+		expect(entry?.card.reactive.targetPriority).toBe('Activated Model');
+	});
+
+	it('links the Berserk ladder at the ranks the card prints, within her art level', () => {
+		const links = [entry?.card.active, entry?.card.reactive]
+			.flatMap((side) => side?.steps ?? [])
+			.flatMap((step) => step.directives)
+			.flatMap((directive) => directive.action)
+			.flatMap((segment) => (segment.link?.type === 'combat-art' ? [segment.link] : []));
+		expect(links.map((link) => link.level)).toEqual([1, 2, 3, 2]);
+		expect(links.every((link) => link.id === 'berserk')).toBe(true);
 	});
 });

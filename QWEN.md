@@ -155,7 +155,7 @@ section.
 
 - **Hostile Book** → the amber sibling **below** the Spellbook tab (12 px gap, top edge 76 px
   below the vertical centre): the double-printed **hostile-behaviour cards** for models that
-  appear as neutrals (three summon tokens plus five faction models first). Each card opens on its **Active** side; a flip
+  appear as neutrals (three summon tokens plus six recruitable models first). Each card opens on its **Active** side; a flip
   icon top-right turns it to **Reactive** — both faces grid-stacked in one cell (the card keeps
   the taller side's height), 400 ms `rotateY`, hidden face `inert` + `aria-hidden`,
   reduced-motion instant. The icon top-left opens the model's **centred `UnitCard`** framed in
