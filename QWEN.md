@@ -137,7 +137,7 @@ section.
 - **Spellbook** → in-game reference overlay on the three trackers (solo, hot-seat, online —
   tournament matches included): an emerald right-edge tab, label rotated −90°, opens a right
   slide-in panel over a darkened backdrop listing **every spell grouped by school**
-  (`spellbookSchools`: schools alphabetical, spells level-then-name). Catalogs load **lazily on
+  (`spellbookSchools`: schools alphabetical, spells element-then-level-then-name, Elder first). Catalogs load **lazily on
   first press** (`contentStore.loadSpellbook()` — spells + the five rules catalogs, since online
   never loads army content otherwise). Outside press / Escape close; tab and panel ride at the
   **screen root**. Effect links open the unit card's rules-popup stack (`rulesLinkPopup`), and

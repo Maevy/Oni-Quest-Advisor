@@ -50,6 +50,13 @@ persisted online shape needs the same conversation.
 
 ## What's next
 
+**Unreleased on `develop`: the Spellbook's within-school order** (2026-12-04) — spells now group
+by element affinity inside each school (Elder first, then the rulebook order), then level then
+name, instead of level alone: all Elder 1–X, then all Earth 1–X, matching the spellcraft popup's
+order. `spellbookSchools()` only; the panel and its links are unchanged. Verified: the
+45-assertion Spellbook harness re-run green against all 100 spells in 18 schools, 1041 unit
+tests (a new spec case pins element-before-level, which the old fixture could not distinguish).
+
 **Unreleased on `develop`: the Hostile Book** (built 2026-12-04) — the amber third reference
 book below the Spellbook tab on all three trackers: the double-printed hostile-behaviour cards
 (three summon tokens plus six recruitable models, listed Earth/Water/Colossus first so the common

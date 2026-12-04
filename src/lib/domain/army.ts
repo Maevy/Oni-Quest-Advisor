@@ -1759,8 +1759,11 @@ export type SpellbookSchool = {
 
 /**
  * Every spell in the catalog grouped by its school of magic (its spellcraft group): schools
- * alphabetical, spells by level then name. A group the spellcraft catalog does not name keeps
- * its id rather than vanishing - the book lists what the content has.
+ * alphabetical, spells by element affinity (Elder first, then the rulebook order), then level
+ * then name - the order the spellcraft popup reads, so a school's spells stay together by the
+ * element a caster draws on instead of interleaving affinities by level (ruling 2026-12-04).
+ * A group the spellcraft catalog does not name keeps its id rather than vanishing - the book
+ * lists what the content has.
  */
 export function spellbookSchools(
 	spells: ArmySpellSpec[],
@@ -1773,11 +1776,18 @@ export function spellbookSchools(
 		if (bucket) bucket.push(spell);
 		else groups.set(spell.group, [spell]);
 	}
+	const rank = (element: string): number => {
+		const index = ELEMENT_ORDER.indexOf(element);
+		return index === -1 ? ELEMENT_ORDER.length : index;
+	};
 	return [...groups.entries()]
 		.map(([id, groupSpells]) => ({
 			id,
 			name: names.get(id) ?? id,
-			spells: groupSpells.sort((a, b) => a.level - b.level || a.name.localeCompare(b.name))
+			spells: groupSpells.sort(
+				(a, b) =>
+					rank(a.element) - rank(b.element) || a.level - b.level || a.name.localeCompare(b.name)
+			)
 		}))
 		.sort((a, b) => a.name.localeCompare(b.name));
 }

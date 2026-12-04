@@ -966,11 +966,31 @@ describe('spellCostLabel', () => {
 });
 
 describe('spellbookSchools', () => {
-	it('groups every spell by school, schools alphabetical, spells by level then name', () => {
+	it('groups every spell by school, schools alphabetical, spells element-then-level', () => {
 		const schools = spellbookSchools(SPELLS, [ART_OF_SORCERY]);
 		expect(schools.map((school) => school.name)).toEqual(['Art of Sorcery', 'wizardry']);
 		expect(schools[0].spells.map((spell) => spell.id)).toEqual(['arcane-bolt', 'ignite', 'flare']);
 		expect(schools[1].spells.map((spell) => spell.id)).toEqual(['magic-missile']);
+	});
+
+	it('keeps each element together inside a school, Elder leading, before level', () => {
+		// A level-only sort would interleave: fire 1, elder 1, earth 1, elder 2. The ruling
+		// groups by affinity first, so every Elder spell precedes every Earth spell.
+		const schools = spellbookSchools(
+			[
+				{ id: 'fire-1', name: 'A Fire', group: 'g', element: 'fire', level: 1, effect: [] },
+				{ id: 'elder-2', name: 'B Elder', group: 'g', element: 'elder', level: 2, effect: [] },
+				{ id: 'earth-1', name: 'C Earth', group: 'g', element: 'earth', level: 1, effect: [] },
+				{ id: 'elder-1', name: 'D Elder', group: 'g', element: 'elder', level: 1, effect: [] }
+			],
+			[]
+		);
+		expect(schools[0].spells.map((spell) => spell.id)).toEqual([
+			'elder-1',
+			'elder-2',
+			'earth-1',
+			'fire-1'
+		]);
 	});
 
 	it('keeps an unnamed group under its id instead of dropping its spells', () => {

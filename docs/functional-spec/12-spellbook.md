@@ -41,8 +41,12 @@ full-width panel would leave no outside left to press on a phone.
 
 Every spell in the catalog (100 at time of writing), grouped by its **spellcraft group — the
 school of magic** (18 schools). `spellbookSchools()` in `domain/army.ts` decides the order:
-schools alphabetical by name, spells within a school by level then name. A group the spellcraft
-catalog does not name keeps its id rather than dropping its spells.
+schools alphabetical by name, spells within a school by **element affinity first** (Elder
+leading, then the rulebook order air/earth/divine/fire/profane/water), then level then name
+(ruling 2026-12-04: a school's spells stay together by the element a caster draws on — all
+Elder 1–X, then all Earth 1–X — instead of interleaving affinities by level). That is the same
+order the unit card's spellcraft popup reads. A group the spellcraft catalog does not name
+keeps its id rather than dropping its spells.
 
 Each spell card carries the same recipe as the unit card's spellcraft popup: name, the effect
 text, `PW` / `Type` / `RCH` / `STK` chips where present, and the element as a **coloured chip** —
