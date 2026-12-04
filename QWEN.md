@@ -153,6 +153,22 @@ section.
   **Shared cards repeat under every deck that holds them.** Core content, so no lazy load; same
   slide/close contract as the Spellbook. Spec: `docs/functional-spec/13-schemebook.md`.
 
+- **Hostile Book** → the amber sibling **below** the Spellbook tab (12 px gap, top edge 76 px
+  below the vertical centre): the double-printed **hostile-behaviour cards** for models that
+  appear as neutrals (three summon tokens plus five faction models first). Each card opens on its **Active** side; a flip
+  icon top-right turns it to **Reactive** — both faces grid-stacked in one cell (the card keeps
+  the taller side's height), 400 ms `rotateY`, hidden face `inert` + `aria-hidden`,
+  reduced-motion instant. The icon top-left opens the model's **centred `UnitCard`** framed in
+  the book's amber via `accentOverride` (a neutral is not a summon, so not the lilac).
+  Directives carry live links through `hostileLinkPopup`: spellcraft links resolve to the
+  spells **that model** casts, named-spell links to that one spell with costs against the
+  model, item links to effect text, the rest through `rulesLinkPopup`; unresolvable words stay
+  plain. Content is **hand-authored** (`data/content/hostiles/*.json`,
+  no producer dump), guarded by a content spec that fails on any link that does not resolve or
+  any rule the model does not carry. Lazy `loadHostileBook()` rides `loadArmy()` — the book
+  needs units, items and stratagems, not the Spellbook's minimal pull.
+  Spec: `docs/functional-spec/14-hostile-book.md`.
+
 - **GameMode** → `'solo' | 'two-player'`, tracked in `navigationStore.gameMode`. The menu is two
   levels: `main-menu` (**Army Builder**, **Rulebook**, **Start a Game**) → `game-mode`
   (the four ways to play). The third of those, **"Dynamic 2 Player Online Game"**, opens the

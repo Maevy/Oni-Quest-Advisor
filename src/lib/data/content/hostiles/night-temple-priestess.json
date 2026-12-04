@@ -1,0 +1,112 @@
+[
+	{
+		"unitId": "night-temple-priestess",
+		"active": {
+			"targetPriority": "Enemy without AP",
+			"special": [
+				{ "text": "Use " },
+				{ "text": "Demon", "link": { "type": "trait", "id": "demon" } },
+				{ "text": " and " },
+				{ "text": "Charm", "link": { "type": "skill", "id": "charm" } },
+				{ "text": " when able. When moving, use " },
+				{ "text": "Leap", "link": { "type": "skill", "id": "leap" } },
+				{ "text": "." }
+			],
+			"steps": [
+				{
+					"title": "Movement Step",
+					"directives": [
+						{
+							"condition": "Enemy within 6\"",
+							"action": [
+								{ "text": "Use " },
+								{ "text": "Flight", "link": { "type": "skill", "id": "flight" } },
+								{ "text": " to become Flying." }
+							]
+						},
+						{
+							"condition": "Enemy within 16\"",
+							"action": [{ "text": "Idle." }]
+						},
+						{
+							"condition": "Other",
+							"action": [{ "text": "Walk toward closest enemy; stop when enemy is in Awareness." }]
+						}
+					]
+				},
+				{
+					"title": "Action Step",
+					"directives": [
+						{
+							"condition": "Engaged",
+							"action": [
+								{ "text": "Attack with " },
+								{ "text": "Spear", "link": { "type": "item", "id": "spear" } },
+								{ "text": ". If the target is without AP, use " },
+								{
+									"text": "Succumbing Embrace",
+									"link": { "type": "item", "id": "succumbing-embrace" }
+								},
+								{ "text": " instead." }
+							]
+						},
+						{
+							"condition": "Enemy within Casting Aura",
+							"action": [
+								{ "text": "Ranged Attack with " },
+								{ "text": "Agony", "link": { "type": "spell", "id": "agony" } },
+								{ "text": "." }
+							]
+						},
+						{
+							"condition": "Target of Attack",
+							"action": [{ "text": "Dodge." }]
+						},
+						{
+							"condition": "Ally within 16\"",
+							"action": [
+								{ "text": "Use " },
+								{
+									"text": "Unrelenting Zeal",
+									"link": { "type": "spell", "id": "unrelenting-zeal" }
+								},
+								{ "text": " on the highest-Tier ally. If an ally is suffering from a State, use " },
+								{ "text": "Fiery Fervor", "link": { "type": "spell", "id": "fiery-fervor" } },
+								{ "text": " on that ally instead." }
+							]
+						},
+						{
+							"condition": "Ally within 10\"",
+							"action": [
+								{ "text": "Use " },
+								{
+									"text": "Draining Impulse",
+									"link": { "type": "spell", "id": "draining-impulse" }
+								},
+								{ "text": " on the highest-Tier ally." }
+							]
+						},
+						{
+							"condition": "Other",
+							"action": [{ "text": "Dodge." }]
+						}
+					]
+				}
+			]
+		},
+		"reactive": {
+			"targetPriority": "Activated Model",
+			"steps": [
+				{
+					"title": "Reaction Step",
+					"directives": [
+						{
+							"condition": "Target of Attack or no LoS to attacker",
+							"action": [{ "text": "Dodge away." }]
+						}
+					]
+				}
+			]
+		}
+	}
+]

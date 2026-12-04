@@ -1,0 +1,94 @@
+[
+	{
+		"unitId": "earth-elemental-tier-iii",
+		"active": {
+			"targetPriority": "Closest Model",
+			"special": [
+				{ "text": "Use " },
+				{ "text": "Regeneration", "link": { "type": "skill", "id": "regeneration" } },
+				{ "text": " when able." }
+			],
+			"steps": [
+				{
+					"title": "Movement Step",
+					"directives": [
+						{
+							"condition": "Engaged or within 4\"",
+							"action": [{ "text": "Walk toward enemy." }]
+						},
+						{
+							"condition": "LoS to enemy outside 4\", within 16\"",
+							"action": [{ "text": "Idle." }]
+						},
+						{
+							"condition": "Other",
+							"action": [{ "text": "Walk toward enemy." }]
+						}
+					]
+				},
+				{
+					"title": "Action Step",
+					"directives": [
+						{
+							"condition": "Enemy within 1\"",
+							"action": [
+								{ "text": "Melee Attack with " },
+								{ "text": "Earthen Fists", "link": { "type": "item", "id": "earthen-fists" } },
+								{ "text": "." }
+							]
+						},
+						{
+							"condition": "Enemy within 16\"",
+							"action": [
+								{ "text": "Ranged Attack with " },
+								{ "text": "Hurl", "link": { "type": "skill", "id": "hurl" } },
+								{ "text": "." }
+							]
+						}
+					]
+				}
+			]
+		},
+		"reactive": {
+			"targetPriority": "Activated model",
+			"steps": [
+				{
+					"title": "Reaction Step",
+					"directives": [
+						{
+							"condition": "Not Engaged, multiple enemies within Awareness",
+							"action": [
+								{ "text": "Cast " },
+								{
+									"text": "Rooting Embrace",
+									"link": { "type": "spellcraft", "id": "rooting-embrace" }
+								},
+								{ "text": " (do not reuse if at least 1 Immobilized enemy within Awareness)." }
+							]
+						},
+						{
+							"condition": "LoS to enemy within 1\"",
+							"action": [
+								{ "text": "Melee Attack with " },
+								{ "text": "Earthen Fists", "link": { "type": "item", "id": "earthen-fists" } },
+								{ "text": "." }
+							]
+						},
+						{
+							"condition": "LoS to enemy within 16\"",
+							"action": [
+								{ "text": "Ranged Attack with " },
+								{ "text": "Hurl", "link": { "type": "skill", "id": "hurl" } },
+								{ "text": "." }
+							]
+						},
+						{
+							"condition": "Target of Melee Attack; attacker outside 1\" or no LoS to attacker",
+							"action": [{ "text": "Dodge toward attacker." }]
+						}
+					]
+				}
+			]
+		}
+	}
+]

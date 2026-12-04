@@ -82,6 +82,14 @@ each `src/lib/` folder.
   scheme grouped by faction, each scheme panel framed in its faction's colour, shared cards
   repeated under every deck that holds them. Core content, so no lazy load. See
   [13-schemebook.md](./13-schemebook.md).
+- **Hostile behaviour card** — the double-printed card that steers a model appearing as a
+  neutral hostile: an Active side (target priority, special, Movement and Action Steps) and a
+  Reactive side (Reaction Step), each a numbered list of condition/action directives. Borrowed
+  by the Hostile Book, which flips between the two faces.
+- **Hostile Book** — the Spellbook's amber sibling, stacked below it on the right edge: the
+  hostile-behaviour cards, one per model, flipped between their printed sides; the model's icon
+  opens its stats card centred over the book. Lazy on first press. See
+  [14-hostile-book.md](./14-hostile-book.md).
 - **Summoned creature** — a model a spell puts on the field during a game rather than one fielded
   from the list: never recruitable, and never part of an army code. Its flower hangs below the
   flower that called it and wears a lilac beam. At 0 Life it is removed rather than falling, and
@@ -233,10 +241,14 @@ each transition clears, in [01-navigation-flow.md](./01-navigation-flow.md).
     export at all.
 12. [12-spellbook.md](./12-spellbook.md) — the in-game Spellbook: the emerald right-edge tab on
     every tracker, the slide-in panel of all spells grouped by school of magic, its lazy catalog
-    load and its close paths. Built 2026-12-02, unreleased.
+    load and its close paths. Shipped in v0.15.0.
 13. [13-schemebook.md](./13-schemebook.md) — the Schemebook: the lilac tab above the Spellbook,
     all schemes grouped by faction in faction-coloured panels, the Monster Factions hue ruling
-    and the shared-card repetition. Built 2026-12-02, unreleased.
+    and the shared-card repetition. Shipped in v0.15.0.
+14. [14-hostile-book.md](./14-hostile-book.md) — the Hostile Book: the amber tab below the
+    Spellbook, the double-printed hostile-behaviour cards with their 3D flip, the model's stats
+    card behind its icon, and the live rules links in the directives. Built 2026-12-04,
+    unreleased.
 
 ## Open questions
 

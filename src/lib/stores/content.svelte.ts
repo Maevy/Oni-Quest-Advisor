@@ -11,6 +11,7 @@ import {
 	loadArmyUnits,
 	loadArmyUpgrades,
 	loadFactions,
+	loadHostiles,
 	loadMissions,
 	loadRulebook,
 	loadSchemes
@@ -35,6 +36,7 @@ import {
 	type ArmyUpgradeSpec,
 	type ArmyView,
 	type Faction,
+	type HostileBehaviourCard,
 	type Mission,
 	type PickedArmy,
 	type Rulebook,
@@ -64,13 +66,16 @@ class ContentStore {
 	armyItems = $state<ArmyItemSpec[]>([]);
 	armyUpgrades = $state<ArmyUpgradeSpec[]>([]);
 	schemes = $state<SchemeCard[]>([]);
+	hostileCards = $state<HostileBehaviourCard[]>([]);
 	loaded = $state(false);
 	armyLoaded = $state(false);
 	armyRulesLoaded = $state(false);
+	hostilesLoaded = $state(false);
 	rulebook = $state<Rulebook | null>(null);
 	private armyLoading: Promise<void> | null = null;
 	private armyRulesLoading: Promise<void> | null = null;
 	private spellbookLoading: Promise<void> | null = null;
+	private hostileLoading: Promise<void> | null = null;
 	private rulebookLoading: Promise<void> | null = null;
 
 	/** Core content needed immediately: missions, scheme decks, factions. */
@@ -169,6 +174,22 @@ class ContentStore {
 		return this.spellbookLoading;
 	}
 
+	/**
+	 * The Hostile Book's content - the behaviour cards plus the full army catalogs, fetched on
+	 * the first tab press. Unlike the Spellbook it genuinely needs the units (the card's icon
+	 * and its model's stats popup) and the items and stratagems that popup reads, so it rides
+	 * loadArmy() rather than pulling a minimal subset.
+	 */
+	loadHostileBook(): Promise<void> {
+		if (this.hostilesLoaded) return Promise.resolve();
+		this.hostileLoading ??= (async () => {
+			const [cards] = await Promise.all([loadHostiles(), this.loadArmy()]);
+			this.hostileCards = cards;
+			this.hostilesLoaded = true;
+		})();
+		return this.hostileLoading;
+	}
+
 	/** The rulebook text, fetched on demand when the rulebook screen is first entered. */
 	loadRulebook(): Promise<void> {
 		if (this.rulebook) return Promise.resolve();
@@ -218,6 +239,16 @@ class ContentStore {
 			combatArts: indexArmyRules(this.armyCombatArts),
 			spellcrafts: indexArmyRules(this.armySpellcrafts)
 		};
+	}
+
+	/** The item index, for overlays outside an army view (the Hostile Book's unit card). */
+	get armyItemIndex(): Record<string, ArmyItemSpec> {
+		return indexArmyRules(this.armyItems);
+	}
+
+	/** The stratagem index, for overlays outside an army view (the Hostile Book's unit card). */
+	get armyStratagemIndex(): Record<string, ArmyStratagemSpec> {
+		return indexArmyRules(this.armyStratagems);
 	}
 
 	/**

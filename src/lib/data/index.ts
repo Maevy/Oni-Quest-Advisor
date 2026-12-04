@@ -5,4 +5,5 @@ export * from './progress';
 export * from './openGame';
 export * from './armyFactions';
 export * from './units';
+export * from './hostiles';
 export * from './rulebook';

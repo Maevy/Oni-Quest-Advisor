@@ -1,0 +1,80 @@
+[
+	{
+		"unitId": "colossus-tier-iv",
+		"active": {
+			"targetPriority": "Lowest AG",
+			"steps": [
+				{
+					"title": "Movement Step",
+					"directives": [
+						{
+							"condition": "Engaged or enemy within 4\"",
+							"action": [
+								{ "text": "Walk toward enemy, using " },
+								{ "text": "Taunt", "link": { "type": "skill", "id": "taunt" } },
+								{ "text": "." }
+							]
+						},
+						{
+							"condition": "LoS to enemy outside 4\"",
+							"action": [
+								{ "text": "Run toward enemy, using " },
+								{ "text": "Taunt", "link": { "type": "skill", "id": "taunt" } },
+								{ "text": " and " },
+								{ "text": "Trample", "link": { "type": "trait", "id": "trample" } },
+								{ "text": "." }
+							]
+						},
+						{
+							"condition": "Other",
+							"action": [
+								{ "text": "Rotate. If LoS to enemy, Walk toward enemy, using " },
+								{ "text": "Taunt", "link": { "type": "skill", "id": "taunt" } },
+								{ "text": "." }
+							]
+						}
+					]
+				},
+				{
+					"title": "Action Step",
+					"directives": [
+						{
+							"condition": "Enemy within 1\"",
+							"action": [
+								{ "text": "Melee Attack with " },
+								{ "text": "Hack & Thrash", "link": { "type": "item", "id": "hack-and-thrash" } },
+								{ "text": "." }
+							]
+						}
+					]
+				}
+			]
+		},
+		"reactive": {
+			"targetPriority": "Activated Model",
+			"steps": [
+				{
+					"title": "Reaction Step",
+					"directives": [
+						{
+							"condition": "LoS to enemy within 1\"",
+							"action": [
+								{ "text": "Melee Attack with " },
+								{ "text": "Hack & Thrash", "link": { "type": "item", "id": "hack-and-thrash" } },
+								{ "text": "." }
+							]
+						},
+						{
+							"condition": "Target of Ranged Spell Attack",
+							"action": [{ "text": "Dodge toward attacker." }]
+						},
+						{
+							"condition": "Target of Melee Attack; attacker outside 1\" or no LoS to attacker",
+							"action": [{ "text": "Dodge toward attacker." }]
+						}
+					]
+				}
+			]
+		}
+	}
+]

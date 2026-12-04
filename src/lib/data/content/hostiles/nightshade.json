@@ -1,0 +1,94 @@
+[
+	{
+		"unitId": "nightshade",
+		"active": {
+			"targetPriority": "Lowest HP",
+			"special": [
+				{ "text": "Use " },
+				{ "text": "Assassin", "link": { "type": "class", "id": "assassin" } },
+				{ "text": ", " },
+				{ "text": "Rogue", "link": { "type": "class", "id": "rogue" } },
+				{ "text": ", and " },
+				{ "text": "Stealth", "link": { "type": "skill", "id": "stealth" } },
+				{ "text": " when able. When moving, use " },
+				{ "text": "Flicker", "link": { "type": "skill", "id": "flicker" } },
+				{ "text": ". Use " },
+				{ "text": "Dual-Wield", "link": { "type": "skill", "id": "dual-wield" } },
+				{ "text": " to reroll failed Attack rolls." }
+			],
+			"steps": [
+				{
+					"title": "Movement Step",
+					"directives": [
+						{
+							"condition": "Engaged, enemy within 6\", or in LoS",
+							"action": [{ "text": "Walk toward enemy." }]
+						},
+						{
+							"condition": "Other",
+							"action": [{ "text": "Walk toward enemy; stop before gaining LoS to enemy." }]
+						}
+					]
+				},
+				{
+					"title": "Action Step",
+					"directives": [
+						{
+							"condition": "Enemy within 0\"",
+							"action": [
+								{ "text": "Melee Attack, using " },
+								{
+									"text": "Assassination IV",
+									"link": { "type": "combat-art", "id": "assassination", "level": 4 }
+								},
+								{ "text": "." }
+							]
+						},
+						{
+							"condition": "Other",
+							"action": [{ "text": "Dodge toward enemy. If Engaged, remain in place." }]
+						}
+					]
+				}
+			]
+		},
+		"reactive": {
+			"targetPriority": "Activated Model",
+			"special": [
+				{ "text": "Use " },
+				{ "text": "Assassin", "link": { "type": "class", "id": "assassin" } },
+				{ "text": " and " },
+				{ "text": "Rogue", "link": { "type": "class", "id": "rogue" } },
+				{ "text": " when able. Use " },
+				{ "text": "Dual-Wield", "link": { "type": "skill", "id": "dual-wield" } },
+				{ "text": " to reroll failed Attack rolls." }
+			],
+			"steps": [
+				{
+					"title": "Reaction Step",
+					"directives": [
+						{
+							"condition": "Target of Attack; attacker within 0\"",
+							"action": [
+								{ "text": "Melee Attack, using " },
+								{
+									"text": "Assassination III",
+									"link": { "type": "combat-art", "id": "assassination", "level": 3 }
+								},
+								{ "text": "." }
+							]
+						},
+						{
+							"condition": "Target of Attack; attacker outside 0\" or no LoS to attacker",
+							"action": [{ "text": "Dodge toward attacker." }]
+						},
+						{
+							"condition": "LoS to enemy within 3\"",
+							"action": [{ "text": "Dodge away." }]
+						}
+					]
+				}
+			]
+		}
+	}
+]

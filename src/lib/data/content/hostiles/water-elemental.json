@@ -1,0 +1,96 @@
+[
+	{
+		"unitId": "water-elemental-tier-iii",
+		"active": {
+			"targetPriority": "Closest enemy",
+			"special": [
+				{ "text": "Use " },
+				{ "text": "Regeneration", "link": { "type": "skill", "id": "regeneration" } },
+				{ "text": ". When targeted by an Attack, move 2\" toward closest enemy." }
+			],
+			"steps": [
+				{
+					"title": "Movement Step",
+					"directives": [
+						{
+							"condition": "Any",
+							"action": [{ "text": "Walk toward enemy." }]
+						}
+					]
+				},
+				{
+					"title": "Action Step",
+					"directives": [
+						{
+							"condition": "Enemy within 1\"",
+							"action": [
+								{ "text": "Melee Attack with " },
+								{ "text": "Ice Picks", "link": { "type": "item", "id": "ice-pick" } },
+								{ "text": " (reroll a miss or if beaten in Confrontation)." }
+							]
+						},
+						{
+							"condition": "Enemy within AoE Spray S",
+							"action": [
+								{ "text": "Ranged Attack with " },
+								{ "text": "Water Tentacle", "link": { "type": "item", "id": "water-tentacle" } },
+								{ "text": "." }
+							]
+						},
+						{
+							"condition": "Enemy within AoE Spray L",
+							"action": [
+								{ "text": "Ranged Attack with " },
+								{ "text": "Tidal Wave", "link": { "type": "item", "id": "tidal-wave" } },
+								{ "text": "." }
+							]
+						},
+						{
+							"condition": "Other",
+							"action": [{ "text": "Dodge toward enemy." }]
+						}
+					]
+				}
+			]
+		},
+		"reactive": {
+			"targetPriority": "Activated Model",
+			"special": [{ "text": "When targeted by an Attack, move 2\" toward closest enemy." }],
+			"steps": [
+				{
+					"title": "Reaction Step",
+					"directives": [
+						{
+							"condition": "LoS to enemy within 1\"",
+							"action": [
+								{ "text": "Melee Attack with " },
+								{ "text": "Ice Picks", "link": { "type": "item", "id": "ice-pick" } },
+								{ "text": " (reroll a miss or if beaten in Confrontation)." }
+							]
+						},
+						{
+							"condition": "LoS to enemy within AoE Spray S",
+							"action": [
+								{ "text": "Ranged Attack with " },
+								{ "text": "Water Tentacle", "link": { "type": "item", "id": "water-tentacle" } },
+								{ "text": "." }
+							]
+						},
+						{
+							"condition": "LoS to enemy within AoE Spray L",
+							"action": [
+								{ "text": "Ranged Attack with " },
+								{ "text": "Tidal Wave", "link": { "type": "item", "id": "tidal-wave" } },
+								{ "text": "." }
+							]
+						},
+						{
+							"condition": "Target of Spell Attack",
+							"action": [{ "text": "Dodge toward enemy." }]
+						}
+					]
+				}
+			]
+		}
+	}
+]

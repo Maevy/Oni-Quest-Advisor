@@ -1,0 +1,122 @@
+[
+	{
+		"unitId": "clan-champion",
+		"active": {
+			"targetPriority": "Without AP",
+			"special": [
+				{ "text": "If no " },
+				{ "text": "Spear", "link": { "type": "item", "id": "spear" } },
+				{ "text": ", use " },
+				{ "text": "Sword", "link": { "type": "item", "id": "sword" } },
+				{ "text": " instead and read all 2\" as 1\"." }
+			],
+			"steps": [
+				{
+					"title": "Movement Step",
+					"directives": [
+						{
+							"condition": "Engaged or within 8\"",
+							"action": [{ "text": "Walk toward enemy; stop 2\" away if able." }]
+						},
+						{
+							"condition": "Enemy within 10\"",
+							"action": [
+								{ "text": "Run, use " },
+								{ "text": "Dash", "link": { "type": "skill", "id": "dash" } },
+								{ "text": " if able to reach the enemy." }
+							]
+						},
+						{
+							"condition": "Other",
+							"action": [{ "text": "Walk toward enemy." }]
+						}
+					]
+				},
+				{
+					"title": "Action Step",
+					"directives": [
+						{
+							"condition": "Two enemies within 2\"",
+							"action": [
+								{ "text": "Melee Attack with " },
+								{ "text": "Spear", "link": { "type": "item", "id": "spear" } },
+								{ "text": ", using " },
+								{
+									"text": "Fencing III",
+									"link": { "type": "combat-art", "id": "fencing", "level": 3 }
+								},
+								{ "text": ". Distribute 2 STK at each target." }
+							]
+						},
+						{
+							"condition": "Enemy within 2\"",
+							"action": [
+								{ "text": "Melee Attack with " },
+								{ "text": "Spear", "link": { "type": "item", "id": "spear" } },
+								{ "text": ", using " },
+								{
+									"text": "Fencing III",
+									"link": { "type": "combat-art", "id": "fencing", "level": 3 }
+								},
+								{ "text": ". If target has ARM > 6 use " },
+								{
+									"text": "Fencing IV",
+									"link": { "type": "combat-art", "id": "fencing", "level": 4 }
+								},
+								{ "text": " instead. If target is Crouched and in 0\", use " },
+								{ "text": "Piercing Dagger", "link": { "type": "item", "id": "piercing-dagger" } },
+								{ "text": " instead." }
+							]
+						},
+						{
+							"condition": "Other",
+							"action": [{ "text": "Dodge toward enemy." }]
+						}
+					]
+				}
+			]
+		},
+		"reactive": {
+			"targetPriority": "Activated Model",
+			"steps": [
+				{
+					"title": "Reaction Step",
+					"directives": [
+						{
+							"condition": "Has Spear and LoS, Target of Attack, outside 2\" and within 8\"",
+							"action": [
+								{ "text": "Ranged Attack with " },
+								{ "text": "Spear", "link": { "type": "item", "id": "spear" } },
+								{ "text": ", using " },
+								{ "text": "Throwing", "link": { "type": "trait", "id": "throwing" } },
+								{ "text": "." }
+							]
+						},
+						{
+							"condition": "LoS to enemy within 2\"",
+							"action": [
+								{ "text": "Melee Attack with " },
+								{ "text": "Spear", "link": { "type": "item", "id": "spear" } },
+								{ "text": ", using " },
+								{
+									"text": "Fencing III",
+									"link": { "type": "combat-art", "id": "fencing", "level": 3 }
+								},
+								{ "text": ". If the attacker has STK > 2 use " },
+								{
+									"text": "Fencing II",
+									"link": { "type": "combat-art", "id": "fencing", "level": 2 }
+								},
+								{ "text": " instead." }
+							]
+						},
+						{
+							"condition": "Target of Attack; outside 2\" or no LoS",
+							"action": [{ "text": "Dodge toward attacker." }]
+						}
+					]
+				}
+			]
+		}
+	}
+]

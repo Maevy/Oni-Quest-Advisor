@@ -1,12 +1,16 @@
 <script lang="ts">
 	import type {
+		ArmyItemSpec,
 		ArmyRulesIndexes,
 		ArmyRulesSpec,
 		ArmySpellSpec,
+		ArmyStratagemSpec,
+		ArmyUnitContent,
 		ArmyUnitSpec,
 		ArmyView,
 		BattleFlowerSpec,
 		Faction,
+		HostileBehaviourCard,
 		Mission,
 		PlayerKey,
 		ResultsEntry,
@@ -24,6 +28,7 @@
 	import DescriptionPanel from './DescriptionPanel.svelte';
 	import FlowerDragLayer from './FlowerDragLayer.svelte';
 	import FlowerInteraction from './FlowerInteraction.svelte';
+	import HostileBook from './HostileBook.svelte';
 	import MissionMap from './MissionMap.svelte';
 	import QuestRulesPanel from './QuestRulesPanel.svelte';
 	import ResultsPanel from './ResultsPanel.svelte';
@@ -102,6 +107,12 @@
 		spellcrafts: ArmyRulesSpec[];
 		rulesIndexes: ArmyRulesIndexes;
 		onOpenSpellbook: () => void;
+		/** The Hostile Book's cards and catalogs; empty until the first tab press loads them. */
+		hostileCards: HostileBehaviourCard[];
+		armyUnits: ArmyUnitContent;
+		itemIndex: Record<string, ArmyItemSpec>;
+		stratagemIndex: Record<string, ArmyStratagemSpec>;
+		onOpenHostiles: () => void;
 	};
 
 	let {
@@ -142,7 +153,12 @@
 		spells,
 		spellcrafts,
 		rulesIndexes,
-		onOpenSpellbook
+		onOpenSpellbook,
+		hostileCards,
+		armyUnits,
+		itemIndex,
+		stratagemIndex,
+		onOpenHostiles
 	}: Props = $props();
 
 	/** A started game always opens on the score sheet; the other two views are reference. */
@@ -653,3 +669,14 @@
 
 <!-- The Schemebook: the lilac sibling above the Spellbook tab, same overlay contract. -->
 <Schemebook {schemes} {factions} />
+
+<!-- The Hostile Book: the amber sibling below the Spellbook tab, same overlay contract. -->
+<HostileBook
+	cards={hostileCards}
+	units={armyUnits}
+	{rulesIndexes}
+	{spells}
+	{stratagemIndex}
+	{itemIndex}
+	onOpen={onOpenHostiles}
+/>

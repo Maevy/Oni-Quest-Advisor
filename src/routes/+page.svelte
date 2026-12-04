@@ -1387,6 +1387,11 @@
 			spellcrafts={contentStore.armySpellcrafts}
 			rulesIndexes={contentStore.armyRulesIndexes}
 			onOpenSpellbook={() => void contentStore.loadSpellbook()}
+			hostileCards={contentStore.hostileCards}
+			armyUnits={contentStore.armyUnits}
+			itemIndex={contentStore.armyItemIndex}
+			stratagemIndex={contentStore.armyStratagemIndex}
+			onOpenHostiles={() => void contentStore.loadHostileBook()}
 		/>
 	{:else if onlineGameStore.view.status === 'finished'}
 		<OnlineStats
@@ -1665,6 +1670,11 @@
 		spellcrafts={contentStore.armySpellcrafts}
 		rulesIndexes={contentStore.armyRulesIndexes}
 		onOpenSpellbook={() => void contentStore.loadSpellbook()}
+		hostileCards={contentStore.hostileCards}
+		armyUnits={contentStore.armyUnits}
+		itemIndex={contentStore.armyItemIndex}
+		stratagemIndex={contentStore.armyStratagemIndex}
+		onOpenHostiles={() => void contentStore.loadHostileBook()}
 	/>
 {:else if selectedMission && missionProgressStore.progress}
 	<MissionDetail
@@ -1752,6 +1762,11 @@
 		spellcrafts={contentStore.armySpellcrafts}
 		rulesIndexes={contentStore.armyRulesIndexes}
 		onOpenSpellbook={() => void contentStore.loadSpellbook()}
+		hostileCards={contentStore.hostileCards}
+		armyUnits={contentStore.armyUnits}
+		itemIndex={contentStore.armyItemIndex}
+		stratagemIndex={contentStore.armyStratagemIndex}
+		onOpenHostiles={() => void contentStore.loadHostileBook()}
 	/>
 {/if}
 

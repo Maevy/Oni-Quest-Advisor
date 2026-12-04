@@ -16,6 +16,7 @@ export * from './armyCode';
 export * from './armyConstraint';
 export * from './armySheet';
 export * from './summoning';
+export * from './hostiles';
 export * from './battleReport';
 export * from './pdf';
 export * from './reportLayout';

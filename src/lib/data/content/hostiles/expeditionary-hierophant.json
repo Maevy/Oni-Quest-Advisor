@@ -1,0 +1,101 @@
+[
+	{
+		"unitId": "expeditionary-hierophant",
+		"active": {
+			"targetPriority": "Closest Enemy",
+			"special": [
+				{ "text": "During this model's Strategic Phase up to two wounded allies regain 1HP each." }
+			],
+			"steps": [
+				{
+					"title": "Movement Step",
+					"directives": [
+						{
+							"condition": "Enemy within 3\"",
+							"action": [{ "text": "Walk away." }]
+						},
+						{
+							"condition": "Enemy within 16\"",
+							"action": [{ "text": "Idle." }]
+						},
+						{
+							"condition": "Other",
+							"action": [{ "text": "Walk toward closest ally." }]
+						}
+					]
+				},
+				{
+					"title": "Action Step",
+					"directives": [
+						{
+							"condition": "LoS to enemy with AP or reacting enemy",
+							"action": [
+								{ "text": "If within 6\", Attack with " },
+								{ "text": "Smite", "link": { "type": "spell", "id": "smite" } },
+								{ "text": ". If within 16\", Attack with " },
+								{ "text": "Blinding Light", "link": { "type": "spell", "id": "blinding-light" } },
+								{ "text": ". Otherwise, Dodge toward closest ally." }
+							]
+						},
+						{
+							"condition": "Wounded/Crippled/Bleeding/Weakened/Poisoned ally within 16\"",
+							"action": [
+								{ "text": "Use " },
+								{
+									"text": "Curative Miracle",
+									"link": { "type": "spell", "id": "curative-miracle" }
+								},
+								{ "text": " on ally." }
+							]
+						},
+						{
+							"condition": "Ally within 16\"",
+							"action": [
+								{ "text": "Enchant up to two allies (including self) with " },
+								{
+									"text": "Protective Barrier",
+									"link": { "type": "spell", "id": "protective-barrier" }
+								},
+								{ "text": ". Prioritize allies with lower HP." }
+							]
+						}
+					]
+				}
+			]
+		},
+		"reactive": {
+			"targetPriority": "Activated Model",
+			"steps": [
+				{
+					"title": "Reaction Step",
+					"directives": [
+						{
+							"condition": "Engaged",
+							"action": [{ "text": "Dodge away." }]
+						},
+						{
+							"condition": "Enemy within 6\"",
+							"action": [
+								{ "text": "Ranged Attack with " },
+								{ "text": "Smite", "link": { "type": "spell", "id": "smite" } },
+								{ "text": "." }
+							]
+						},
+						{
+							"condition": "Target of Attack; enemy within 16\"",
+							"action": [
+								{ "text": "Ranged Attack with " },
+								{ "text": "Blinding Light", "link": { "type": "spell", "id": "blinding-light" } },
+								{ "text": "." }
+							]
+						},
+						{
+							"condition": "Target of Attack; outside 16\" or no LoS to attacker",
+							"action": [{ "text": "Dodge away." }]
+						}
+					]
+				}
+			]
+		}
+	}
+]

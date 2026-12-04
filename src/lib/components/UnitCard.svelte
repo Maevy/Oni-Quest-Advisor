@@ -136,6 +136,9 @@
 		/** Absent on a summoned creature, which belongs to no faction - not even the caller's,
 		 * since Necromancy reaches another faction's Undead. */
 		faction?: ArmyFactionConfig;
+		/** Overrides the frame hue for a card that belongs to neither a faction nor the
+		 * summoning mechanic - the Hostile Book frames its neutral models in its own amber. */
+		accentOverride?: string;
 		classIndex: Record<string, ArmyRulesSpec>;
 		skillIndex: Record<string, ArmyRulesSpec>;
 		traitIndex: Record<string, ArmyRulesSpec>;
@@ -158,6 +161,7 @@
 	let {
 		unit,
 		faction,
+		accentOverride,
 		classIndex,
 		skillIndex,
 		traitIndex,
@@ -177,9 +181,10 @@
 	/** Open rules popups, stacked - a link inside a popup pushes the next layer. */
 	let popupStack = $state<ArmyRulesPopup[]>([]);
 
-	/** The frame's hue: the faction's colour, or the summoning mechanic's lilac without one. */
+	/** The frame's hue: an explicit override, the faction's colour, or the summoning
+	 * mechanic's lilac without one. */
 	const SUMMON_ACCENT = '#d8b4fe';
-	let accent = $derived(faction?.color ?? SUMMON_ACCENT);
+	let accent = $derived(accentOverride ?? faction?.color ?? SUMMON_ACCENT);
 
 	let indexes = $derived<ArmyRulesIndexes>({
 		classes: classIndex,

@@ -1489,6 +1489,12 @@ export function upgradePopupFor(upgrade: ArmyUpgradeSpec): ArmyRulesPopup {
 	return { title: upgrade.name, sections: [{ available: true, text: upgrade.description }] };
 }
 
+/** The popup for an item entry: its effect text as a single section, links intact. */
+export function itemPopupFor(item: ArmyItemSpec | undefined): ArmyRulesPopup | null {
+	if (!item) return null;
+	return { title: item.name, sections: [{ available: true, text: item.effect }] };
+}
+
 function leveledSections(
 	entry: ArmyRulesSpec,
 	level: number,
@@ -1699,6 +1705,21 @@ export function itemTypeDisplay(category: ArmyItemCategory, mode?: string): stri
 	return modeLabel + ', ' + categoryLabel;
 }
 
+/** One spell as a popup row, its stat costs resolved against the model that casts it. */
+export function armySpellRow(spell: ArmySpellSpec, stats: ArmyStats): ArmySpellRow {
+	return {
+		element: spell.element,
+		elementName: spell.element.charAt(0).toUpperCase() + spell.element.slice(1),
+		level: spell.level,
+		name: spell.name,
+		effect: spell.effect,
+		pw: spellCostDisplay(spell.pw, stats),
+		type: spell.type,
+		rch: spell.rch,
+		stk: spellCostDisplay(spell.stk, stats)
+	};
+}
+
 /**
  * The popup for a unit's spellcraft reference: the spells the unit can
  * actually cast - its group, at or below its level, in its affinity
@@ -1725,17 +1746,7 @@ export function spellcraftPopupFor(
 			(a, b) =>
 				rank(a.element) - rank(b.element) || a.level - b.level || a.name.localeCompare(b.name)
 		)
-		.map((spell) => ({
-			element: spell.element,
-			elementName: spell.element.charAt(0).toUpperCase() + spell.element.slice(1),
-			level: spell.level,
-			name: spell.name,
-			effect: spell.effect,
-			pw: spellCostDisplay(spell.pw, stats),
-			type: spell.type,
-			rch: spell.rch,
-			stk: spellCostDisplay(spell.stk, stats)
-		}));
+		.map((spell) => armySpellRow(spell, stats));
 	return { title: armyRulesTitle(entry.name, ref.level), sections: [], spells: rows };
 }
 

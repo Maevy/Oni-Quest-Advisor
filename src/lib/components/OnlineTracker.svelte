@@ -1,14 +1,18 @@
 <script lang="ts">
 	import { availableSummons, battleFlowersFor, MAX_ROUND, nextSummonId } from '$lib/domain';
 	import type {
+		ArmyItemSpec,
 		ArmyRulesIndexes,
 		ArmyRulesSpec,
 		ArmySpellSpec,
+		ArmyStratagemSpec,
+		ArmyUnitContent,
 		ArmyUnitSpec,
 		ArmyView,
 		BattleFlowerSpec,
 		Faction,
 		HistoryEntry,
+		HostileBehaviourCard,
 		Mission,
 		OnlineGameView,
 		PlayerKey,
@@ -28,6 +32,7 @@
 	import type { FlowerRect } from './BattleFlower.svelte';
 	import HistoryDialog from './HistoryDialog.svelte';
 	import HistoryPanel from './HistoryPanel.svelte';
+	import HostileBook from './HostileBook.svelte';
 	import MissionMap from './MissionMap.svelte';
 	import OnlineScoringPanel from './OnlineScoringPanel.svelte';
 	import Panel from './Panel.svelte';
@@ -95,6 +100,12 @@
 		spellcrafts: ArmyRulesSpec[];
 		rulesIndexes: ArmyRulesIndexes;
 		onOpenSpellbook: () => void;
+		/** The Hostile Book's cards and catalogs; empty until the first tab press loads them. */
+		hostileCards: HostileBehaviourCard[];
+		armyUnits: ArmyUnitContent;
+		itemIndex: Record<string, ArmyItemSpec>;
+		stratagemIndex: Record<string, ArmyStratagemSpec>;
+		onOpenHostiles: () => void;
 	};
 
 	let {
@@ -125,7 +136,12 @@
 		spells,
 		spellcrafts,
 		rulesIndexes,
-		onOpenSpellbook
+		onOpenSpellbook,
+		hostileCards,
+		armyUnits,
+		itemIndex,
+		stratagemIndex,
+		onOpenHostiles
 	}: Props = $props();
 
 	let activeView = $state<TrackerView>('p1');
@@ -767,3 +783,14 @@
 
 <!-- The Schemebook: the lilac sibling above the Spellbook tab, same overlay contract. -->
 <Schemebook {schemes} {factions} />
+
+<!-- The Hostile Book: the amber sibling below the Spellbook tab, same overlay contract. -->
+<HostileBook
+	cards={hostileCards}
+	units={armyUnits}
+	{rulesIndexes}
+	{spells}
+	{stratagemIndex}
+	{itemIndex}
+	onOpen={onOpenHostiles}
+/>

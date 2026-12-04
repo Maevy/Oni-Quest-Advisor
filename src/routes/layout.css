@@ -365,8 +365,37 @@
 }
 
 .spellbook-panel,
-.schemes-panel {
+.schemes-panel,
+.hostile-panel {
 	animation: side-panel-in 300ms ease-out backwards;
+}
+
+/* The Hostile Book's double-printed card: both faces share one grid cell, so the card keeps
+   the taller side's height while it turns and nothing reflows mid-flip. The hidden face is
+   backface-hidden and inert; the scene's perspective lives on the parent so the card's own
+   transform stays free for the flip. */
+.hostile-flip-scene {
+	perspective: 1200px;
+}
+
+.hostile-flip-card {
+	display: grid;
+	transform-style: preserve-3d;
+	transition: transform 400ms ease;
+}
+
+.hostile-flip-card.is-flipped {
+	transform: rotateY(180deg);
+}
+
+.hostile-flip-face {
+	grid-area: 1 / 1;
+	backface-visibility: hidden;
+	-webkit-backface-visibility: hidden;
+}
+
+.hostile-flip-face--back {
+	transform: rotateY(180deg);
 }
 
 /* Declared after the base rules: at equal specificity the later declaration wins, so an earlier
@@ -384,8 +413,13 @@
 	.index-tab,
 	.spellbook-panel,
 	.schemes-panel,
+	.hostile-panel,
 	.dialog-card,
 	.dialog-closing .dialog-card {
 		animation: none;
+	}
+
+	.hostile-flip-card {
+		transition: none;
 	}
 }

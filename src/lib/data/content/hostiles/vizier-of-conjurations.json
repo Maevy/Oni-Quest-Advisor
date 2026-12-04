@@ -1,0 +1,69 @@
+[
+	{
+		"unitId": "vizier-of-conjurations",
+		"active": {
+			"targetPriority": "Closest Enemy",
+			"special": [
+				{ "text": "Disregard standard conjuration rules; follow this card’s instructions." }
+			],
+			"steps": [
+				{
+					"title": "Movement Step",
+					"directives": [
+						{
+							"condition": "Enemy within 10\"",
+							"action": [{ "text": "Walk away." }]
+						},
+						{
+							"condition": "Other",
+							"action": [{ "text": "Idle." }]
+						}
+					]
+				},
+				{
+					"title": "Action Step",
+					"directives": [
+						{
+							"condition": "Target of Attack",
+							"action": [
+								{ "text": "If enemy is within 16\", Attack with " },
+								{ "text": "Mana Burst", "link": { "type": "spell", "id": "mana-burst" } },
+								{ "text": ". Otherwise, Dodge away." }
+							]
+						},
+						{
+							"condition": "Not targeted by Attack",
+							"action": [
+								{
+									"text": "Summon: Golem in Base Contact. If Golem is already on the field, summon Gargoyle as close to enemy as possible. After Turn 1, if neither is present, summon Earth Elemental as close to enemy as possible, or summon Colossus if it is Turn 3 or later."
+								}
+							]
+						},
+						{
+							"condition": "Other",
+							"action": [{ "text": "Dodge." }]
+						}
+					]
+				}
+			]
+		},
+		"reactive": {
+			"targetPriority": "Activated Model",
+			"steps": [
+				{
+					"title": "Reaction Step",
+					"directives": [
+						{
+							"condition": "Target of Attack or Engaged",
+							"action": [
+								{ "text": "If within 16\" and not Engaged, Attack with " },
+								{ "text": "Mana Burst", "link": { "type": "spell", "id": "mana-burst" } },
+								{ "text": ". Otherwise, Dodge away." }
+							]
+						}
+					]
+				}
+			]
+		}
+	}
+]
