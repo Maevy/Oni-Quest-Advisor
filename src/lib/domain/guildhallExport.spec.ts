@@ -79,6 +79,7 @@ function row(overrides: Partial<ArmyRosterRow> = {}): ArmyRosterRow {
 		effectiveStats: baseUnit.stats,
 		effectiveSize: baseUnit.size,
 		upgradedUnit: baseUnit,
+		baseStats: baseUnit.stats,
 		upgrades: [],
 		itemOverrides: {},
 		...overrides

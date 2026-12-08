@@ -47,8 +47,8 @@ online-create | online-join | online-game
               (one army slot solo, one per seat hot-seat)
                     │ "Start Game" — records the open game
                     ▼
-             mission-detail  ══▶  solo:   [ Scoring | Army | Mission ]
-                                  hot-seat: [ Scoring | Army | Mission ]
+             mission-detail  ══▶  solo:   [ Scoring | Stats | Army | Mission ]
+                                  hot-seat: [ Scoring | Stats | Army | Mission ]
                     │
                     │ "← Return" → confirm "Abandon this game?"
                     ├── Keep playing ─▶ stays put
@@ -329,15 +329,16 @@ buttons are one press away. With every slot filled, Start Game is direct and no 
 
 ## Screen 4b — Mission Detail (`mission-detail`)
 
-The interactive tracker. In **solo** it is a **three-view screen** under the same shared top bar
-as the briefing: red **← Return** on the left, and three **Scoring / Army / Mission**
+The interactive tracker. In **solo** it is a **four-view screen** under the same shared top bar
+as the briefing: red **← Return** on the left, and four **Scoring / Stats / Army / Mission**
 buttons on the right with a glowing **spotlight** that slides under whichever is active
 (`aria-pressed` marks it for assistive tech). A started game always
-opens on **Scoring**; the other two are reference views the player can switch to at any time.
+opens on **Scoring**; the other three are reference views the player can switch to at any time.
 
 | View        | Contents                                                                                                                                                |
 | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Scoring** | score panel (VP total, round stepper, Reset) → Results (editable) → Schemes (editable)                                                                  |
+| **Stats**   | the read-only army summary: one compact panel per model, collapsible items/stratagems/special rules — [15-army-stats.md](./15-army-stats.md)            |
 | **Army**    | the **Battle Flowers** board: the attached army's copies as orb-and-ring flowers; a tap opens the Self Interaction dialog, a drag the cross-model panel |
 | **Mission** | the static panels only: Description (with its rule-label popups) → Setup → Deployment Map → Quest Rules                                                 |
 
@@ -376,14 +377,16 @@ swipe left for the next view, right for the previous — clamped at both ends. T
 sliding strip, so the outgoing view physically leaves the way the gesture came from and the
 incoming one arrives from the opposite edge; the header's spotlight slides along in step. Each
 view keeps its own scroll position. A mostly-vertical drag scrolls instead and cancels the swipe.
-The three buttons remain the accessible path; the swipe is a shortcut, never the only way.
+The four buttons remain the accessible path; the swipe is a shortcut, never the only way.
 
 In **hot-seat** the same screen id renders `MissionDetailTwoPlayer` — the same sliding-strip
-tracker with **three** views; its Army view holds both seats at once:
+tracker with **four** views; its Army view holds both seats at once, and its Stats view stacks
+both seats' models in one column, Player 1's dark-blue panels above Player 2's dark-orange ones:
 
 | View        | Contents                                                                                                                       |
 | ----------- | ------------------------------------------------------------------------------------------------------------------------------ |
 | **Scoring** | Active Player panel → score panel (both seats' VP, round, Swap Player) → Results (**active seat only**) → Schemes (both seats) |
+| **Stats**   | both seats' models as compact read-only panels, seat-tinted — [15-army-stats.md](./15-army-stats.md)                           |
 | **Army**    | the **Battle Flowers**: one panel split into a sky and an orange half, each seat's copies as orb-and-ring flowers              |
 | **Mission** | the static panels only: Description (with its rule-label popups) → Setup → Deployment Map → Quest Rules                        |
 

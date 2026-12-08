@@ -56,11 +56,14 @@ lives in one place (`components/playerAccent.ts`), so a seat reads the same ever
 the briefing's pick buttons and army panel headings, the Active Player line, the two VP blocks,
 the army pane titles and the interactive row's hover glow.
 
-## The three-view tracker
+## The four-view tracker
 
-The tracker is the same sliding-strip screen as solo's, with three views behind the header's
-spotlight switcher: **Scoring / Army / Mission**. A horizontal swipe steps between
-them like everywhere else, and each pane scrolls itself.
+The tracker is the same sliding-strip screen as solo's, with four views behind the header's
+spotlight switcher: **Scoring / Stats / Army / Mission**. A horizontal swipe steps between
+them like everywhere else, and each pane scrolls itself. The **Stats** view is the read-only
+army summary — both seats' models stacked in one column, Player 1's panels dark blue and
+Player 2's dark orange, each with collapsible items, stratagems and special rules; see
+[15-army-stats.md](./15-army-stats.md).
 
 ### Scoring
 

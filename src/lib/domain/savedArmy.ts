@@ -244,6 +244,45 @@ export function battleFlowersFor(view: ArmyView): BattleFlowerSpec[] {
 	return flowers;
 }
 
+/** One model in the Stats column: an army copy, or a creature called onto the field. */
+export type ArmyStatsEntry =
+	{ kind: 'copy'; row: ArmyRosterRow } | { kind: 'summon'; summon: SummonedRow };
+
+/**
+ * Projects an army view into the entries its Stats column draws, in the same order as the
+ * flower board: each copy followed by the creatures it called (depth-first), so a summon
+ * reads below its summoner rather than in a separate list. A creature whose summoner is not
+ * on the board is appended at the end - it is still a model the player may want to look up.
+ */
+export function armyStatsEntries(view: ArmyView): ArmyStatsEntry[] {
+	const bySummoner = new Map<string, SummonedRow[]>();
+	for (const summon of view.summons) {
+		const owned = bySummoner.get(summon.summonerId);
+		if (owned) owned.push(summon);
+		else bySummoner.set(summon.summonerId, [summon]);
+	}
+	const entries: ArmyStatsEntry[] = [];
+	const placed = new Set<string>();
+	const appendOwnedBy = (ownerId: string): void => {
+		for (const summon of bySummoner.get(ownerId) ?? []) {
+			if (placed.has(summon.id)) continue;
+			placed.add(summon.id);
+			entries.push({ kind: 'summon', summon });
+			appendOwnedBy(summon.id);
+		}
+	};
+	for (const row of view.rows) {
+		entries.push({ kind: 'copy', row });
+		appendOwnedBy(row.entryId);
+	}
+	for (const summon of view.summons) {
+		if (placed.has(summon.id)) continue;
+		placed.add(summon.id);
+		entries.push({ kind: 'summon', summon });
+	}
+	return entries;
+}
+
 /** Groups saved armies by faction (in `factionOrder`), newest first within each group. */
 export function groupSavedArmies(
 	armies: SavedArmy[],

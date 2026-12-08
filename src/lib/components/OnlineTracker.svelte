@@ -3,6 +3,7 @@
 	import type {
 		ArmyItemSpec,
 		ArmyRulesIndexes,
+		ArmyRulesPopup,
 		ArmyRulesSpec,
 		ArmySpellSpec,
 		ArmyStratagemSpec,
@@ -28,6 +29,7 @@
 	import ConfirmDialog from './ConfirmDialog.svelte';
 	import DescriptionPanel from './DescriptionPanel.svelte';
 	import FlowerDragLayer from './FlowerDragLayer.svelte';
+	import ArmyStatsPanel from './ArmyStatsPanel.svelte';
 	import FlowerInteraction from './FlowerInteraction.svelte';
 	import type { FlowerRect } from './BattleFlower.svelte';
 	import HistoryDialog from './HistoryDialog.svelte';
@@ -38,6 +40,8 @@
 	import Panel from './Panel.svelte';
 	import QuestRulesPanel from './QuestRulesPanel.svelte';
 	import RuleCalloutDialog from './RuleCalloutDialog.svelte';
+	import RulesPopupStack from './RulesPopupStack.svelte';
+	import { onEscapeKey } from './escapeKey';
 	import Schemebook from './Schemebook.svelte';
 	import ScreenHeader from './ScreenHeader.svelte';
 	import type { MegaphoneInbox } from './toMegaphone';
@@ -45,16 +49,18 @@
 	import SetupPanel from './SetupPanel.svelte';
 	import Spellbook from './Spellbook.svelte';
 
-	type TrackerView = 'p1' | 'p2' | 'army' | 'mission';
+	type TrackerView = 'p1' | 'p2' | 'stats' | 'army' | 'mission';
 
 	/**
-	 * The switcher labels carry a suffix only where there is room for it: at 320 px four
-	 * single-line labels do not fit beside Return, and nowrap would make them overlap rather
-	 * than wrap. The panes are titled in full, so the short form loses nothing.
+	 * The switcher labels carry a suffix only where there is room for it: five cells leave
+	 * ~56 px each at 390 px, less than "P1 Scoring" needs, so the suffix waits for 420 px
+	 * (four cells needed only 340). The panes are titled in full, so the short form loses
+	 * nothing.
 	 */
 	const VIEWS: Array<{ id: TrackerView; short: string; suffix: string }> = [
 		{ id: 'p1', short: 'P1', suffix: ' Scoring' },
 		{ id: 'p2', short: 'P2', suffix: ' Scoring' },
+		{ id: 'stats', short: 'Stats', suffix: '' },
 		{ id: 'army', short: 'Army', suffix: '' },
 		{ id: 'mission', short: 'Mission', suffix: '' }
 	];
@@ -147,6 +153,23 @@
 	let activeView = $state<TrackerView>('p1');
 	let confirmingReveal = $state(false);
 	let openRule = $state<RuleCallout | null>(null);
+
+	/** Rules popups opened from the Stats view; the stack rides at the screen root. */
+	let statsRuleLayers = $state<Array<{ popup: ArmyRulesPopup; accent: string }>>([]);
+
+	function openStatsRule(popup: ArmyRulesPopup, accent?: string): void {
+		const hue = accent ?? statsRuleLayers[statsRuleLayers.length - 1]?.accent ?? '#38bdf8';
+		statsRuleLayers = [...statsRuleLayers, { popup, accent: hue }];
+	}
+
+	function closeTopStatsRule(): void {
+		statsRuleLayers = statsRuleLayers.slice(0, -1);
+	}
+
+	$effect(() => {
+		if (statsRuleLayers.length === 0) return;
+		return onEscapeKey(closeTopStatsRule);
+	});
 	let historyOpen = $state(false);
 
 	// The flower dialogs live at the screen root: the sliding strip carries a transform, which
@@ -518,12 +541,12 @@
 	<ScreenHeader onBack={onReturn} {megaphone}>
 		{#snippet actions()}
 			<div
-				class="relative grid grid-cols-4 rounded-xl border border-slate-600/60 bg-slate-900/60 p-0.5"
+				class="relative grid grid-cols-5 rounded-xl border border-slate-600/60 bg-slate-900/60 p-0.5"
 				aria-label="Game views"
 			>
 				<div
 					aria-hidden="true"
-					class="pointer-events-none absolute inset-y-0.5 left-0.5 w-[calc((100%-0.25rem)/4)] rounded-lg bg-sky-500/25 shadow-[0_0_18px_rgba(56,189,248,0.45)] ring-1 ring-sky-300/70 transition-transform duration-300 ease-out motion-reduce:transition-none"
+					class="pointer-events-none absolute inset-y-0.5 left-0.5 w-[calc((100%-0.25rem)/5)] rounded-lg bg-sky-500/25 shadow-[0_0_18px_rgba(56,189,248,0.45)] ring-1 ring-sky-300/70 transition-transform duration-300 ease-out motion-reduce:transition-none"
 					style="transform: translateX({activeIndex * 100}%)"
 				></div>
 				{#each VIEWS as item (item.id)}
@@ -536,7 +559,7 @@
 						aria-pressed={activeView === item.id}
 						onclick={() => (activeView = item.id)}
 					>
-						{item.short}<span class="hidden min-[340px]:inline">{item.suffix}</span>
+						{item.short}<span class="hidden min-[420px]:inline">{item.suffix}</span>
 					</button>
 				{/each}
 			</div>
@@ -576,11 +599,11 @@
 
 	<div class="relative min-h-0 flex-1 overflow-hidden">
 		<div
-			class="flex h-full w-[400%] transition-transform duration-300 ease-out motion-reduce:transition-none"
-			style="transform: translateX(-{(activeIndex * 100) / 4}%)"
+			class="flex h-full w-[500%] transition-transform duration-300 ease-out motion-reduce:transition-none"
+			style="transform: translateX(-{(activeIndex * 100) / 5}%)"
 		>
 			{#each [scoringFor('player1'), scoringFor('player2')] as scoring, index (index)}
-				<div class="min-h-0 w-1/4 touch-pan-y overflow-y-auto overscroll-contain pb-6">
+				<div class="min-h-0 w-1/5 touch-pan-y overflow-y-auto overscroll-contain pb-6">
 					<div class="mx-auto flex w-full max-w-xl flex-col gap-4 px-4 pt-4">
 						<OnlineScoringPanel
 							seat={index === 0 ? 'player1' : 'player2'}
@@ -603,7 +626,13 @@
 				</div>
 			{/each}
 
-			<div class="min-h-0 w-1/4 touch-pan-y overflow-y-auto overscroll-contain pb-6">
+			<div class="min-h-0 w-1/5 touch-pan-y overflow-y-auto overscroll-contain pb-6">
+				<div class="mx-auto flex w-full max-w-xl flex-col gap-4 px-4 pt-4">
+					<ArmyStatsPanel p1={boards.player1} p2={boards.player2} onOpenRule={openStatsRule} />
+				</div>
+			</div>
+
+			<div class="min-h-0 w-1/5 touch-pan-y overflow-y-auto overscroll-contain pb-6">
 				<div class="mx-auto flex w-full max-w-xl flex-col gap-4 px-4 pt-4">
 					<HistoryPanel {history} {sentences} onOpen={() => (historyOpen = true)} />
 					{#if boards.player1 || boards.player2}
@@ -624,7 +653,7 @@
 				</div>
 			</div>
 
-			<div class="min-h-0 w-1/4 touch-pan-y overflow-y-auto overscroll-contain pb-6">
+			<div class="min-h-0 w-1/5 touch-pan-y overflow-y-auto overscroll-contain pb-6">
 				<div class="mx-auto flex w-full max-w-xl flex-col gap-4 px-4 pt-4">
 					<DescriptionPanel
 						name={mission.name}
@@ -793,4 +822,12 @@
 	{stratagemIndex}
 	{itemIndex}
 	onOpen={onOpenHostiles}
+/>
+
+<!-- The Stats view's rules popups: same screen-root contract as the books and the rule dialog. -->
+<RulesPopupStack
+	layers={statsRuleLayers}
+	indexes={rulesIndexes}
+	onOpen={(popup) => openStatsRule(popup)}
+	onCloseTop={closeTopStatsRule}
 />

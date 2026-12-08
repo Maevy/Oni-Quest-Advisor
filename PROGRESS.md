@@ -52,6 +52,28 @@ persisted online shape needs the same conversation.
 
 ## What's next
 
+**Unreleased on `develop`: the Stats view** (built 2026-12-08) — a fourth slider view in both
+local trackers and a fifth online (**Scoring / Stats / Army / Mission**): a read-only column of
+compact unit panels, one per model in flower-board order, seat-tinted (P1 dark blue, P2 dark
+orange), with the 11-stat line (upgrade-raised stats green, upgrade-lowered red, mount swaps
+neutral), class chips under the size line, always-visible ability chips
+(Skills / Traits / Combat Arts / Spellcrafts / Upgrades, plain spans with printed level
+suffixes) and collapsible items /
+stratagems / special rules (▸ triangle). Items,
+Stratagems and Special Rules hide behind **group rows**; one press opens every detail in full
+(no second collapse level — the two-level design was tried and reversed the same day), the
+opened branch indented on a seat-coloured spine. Chips and prose carry **live rules links**
+opening `RulesPopupStack` — extracted from UnitCard, shared with it — at the screen root,
+each layer framed in its seat's hue (user rulings, 2026-12-08). New
+`ArmyStatsPanel`/`ArmyStatsUnit` components,
+`armyStatsEntries()` in `domain/savedArmy.ts`, a `surface` recipe in `playerAccent.ts`; the
+online switcher's ` Scoring` suffix moved from 340 px to 420 px because five cells are narrower.
+Spec `docs/functional-spec/15-army-stats.md` (open threads: live rules links, the duo split
+screen, mission-aware highlighting). Verified: 48-assertion Edge harness (`stats-view.mjs`,
+solo + hot-seat + two-device online + 320 px), 1048 unit tests; deployed to staging
+2026-12-08 and re-verified there. The duo screen the user wants next is deliberately unbuilt —
+the seat-stacked column is its groundwork.
+
 v0.16.0 (2026-12-04) shipped the **Hostile Book** and the **Spellbook's element-affinity
 order** — see `ARCHIVE.md` for the decisions and traps. `develop` is level with the tag at
 release; the open threads below are what remains.
@@ -73,8 +95,8 @@ JSON under `data/content/hostiles/`, guarded by a content spec; `loadHostileBook
 `loadArmy()` on first press. Verified: 89-assertion Edge harness (`hostile-book.mjs`), the
 Spellbook/Schemebook/mounted-card regressions re-run green (the mounted-card harness's tail was
 stale since v0.14.0's Share Army rework and was repaired to the dialog flow), 1040 unit tests.
-Spec 14 carries the behaviour and the open threads (mission-aware filtering, Water Elemental and
-Colossus next, an online two-device pass still owed). The open threads below are what remains.
+Spec 14 carries the behaviour and the open threads (mission-aware filtering, an online
+two-device pass still owed). The open threads below are what remains.
 
 v0.15.0 (2026-12-02) shipped the **Spellbook and Schemebook** — the two reference books now
 live on every tracker; `ARCHIVE.md` carries the rulings (Monster Factions in Goblin mint, the

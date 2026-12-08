@@ -2,6 +2,7 @@
 	import type {
 		ArmyItemSpec,
 		ArmyRulesIndexes,
+		ArmyRulesPopup,
 		ArmyRulesSpec,
 		ArmySpellSpec,
 		ArmyStratagemSpec,
@@ -21,6 +22,7 @@
 	} from '$lib/domain';
 	import { availableSummons, battleFlowersFor, type VitalityTarget } from '$lib/domain';
 	import ActivePlayerPanel from './ActivePlayerPanel.svelte';
+	import ArmyStatsPanel from './ArmyStatsPanel.svelte';
 	import type { FlowerRect } from './BattleFlower.svelte';
 	import BattleFlowersPanel from './BattleFlowersPanel.svelte';
 	import ConfirmDialog from './ConfirmDialog.svelte';
@@ -33,6 +35,8 @@
 	import QuestRulesPanel from './QuestRulesPanel.svelte';
 	import ResultsPanel from './ResultsPanel.svelte';
 	import RuleCalloutDialog from './RuleCalloutDialog.svelte';
+	import RulesPopupStack from './RulesPopupStack.svelte';
+	import { onEscapeKey } from './escapeKey';
 	import Schemebook from './Schemebook.svelte';
 	import SchemesPanelTwoPlayer from './SchemesPanelTwoPlayer.svelte';
 	import ScoreSummaryPanelTwoPlayer from './ScoreSummaryPanelTwoPlayer.svelte';
@@ -41,10 +45,11 @@
 	import Spellbook from './Spellbook.svelte';
 	import UnitCard from './UnitCard.svelte';
 
-	type GameView = 'scoring' | 'army' | 'mission';
+	type GameView = 'scoring' | 'stats' | 'army' | 'mission';
 
 	const VIEWS: Array<{ id: GameView; label: string }> = [
 		{ id: 'scoring', label: 'Scoring' },
+		{ id: 'stats', label: 'Stats' },
 		{ id: 'army', label: 'Army' },
 		{ id: 'mission', label: 'Mission' }
 	];
@@ -169,6 +174,23 @@
 	// The rule popups live at the screen root: the sliding strip carries a transform, which
 	// would become the containing block for their fixed overlays and trap them inside a pane.
 	let openRule = $state<RuleCallout | null>(null);
+
+	/** Rules popups opened from the Stats view; the stack rides at the screen root. */
+	let statsRuleLayers = $state<Array<{ popup: ArmyRulesPopup; accent: string }>>([]);
+
+	function openStatsRule(popup: ArmyRulesPopup, accent?: string): void {
+		const hue = accent ?? statsRuleLayers[statsRuleLayers.length - 1]?.accent ?? '#38bdf8';
+		statsRuleLayers = [...statsRuleLayers, { popup, accent: hue }];
+	}
+
+	function closeTopStatsRule(): void {
+		statsRuleLayers = statsRuleLayers.slice(0, -1);
+	}
+
+	$effect(() => {
+		if (statsRuleLayers.length === 0) return;
+		return onEscapeKey(closeTopStatsRule);
+	});
 	// The Self Interaction dialog: the tapped copy as a vitality target, plus the seat's army its
 	// card resolves against. A tap opens this; a drag opens the cross-model Interaction panel
 	// instead. The seat comes along because an entry id is only unique inside one army, and two
@@ -416,7 +438,7 @@
 	}
 </script>
 
-<!-- The swipe is a redundant shortcut for the three labelled view buttons in the header; the
+<!-- The swipe is a redundant shortcut for the four labelled view buttons in the header; the
      surface itself is not a widget, so it deliberately carries no ARIA role. -->
 <!-- svelte-ignore a11y_no_static_element_interactions -->
 <div
@@ -428,13 +450,13 @@
 	<ScreenHeader onBack={() => (confirmAbandon = true)}>
 		{#snippet actions()}
 			<div
-				class="relative grid grid-cols-3 rounded-xl border border-slate-600/60 bg-slate-900/60 p-0.5"
+				class="relative grid grid-cols-4 rounded-xl border border-slate-600/60 bg-slate-900/60 p-0.5"
 				aria-label="Game views"
 			>
 				<!-- The spotlight: one cell wide, slides to whichever view is active. -->
 				<div
 					aria-hidden="true"
-					class="pointer-events-none absolute inset-y-0.5 left-0.5 w-[calc((100%-0.25rem)/3)] rounded-lg bg-sky-500/25 shadow-[0_0_18px_rgba(56,189,248,0.45)] ring-1 ring-sky-300/70 transition-transform duration-300 ease-out motion-reduce:transition-none"
+					class="pointer-events-none absolute inset-y-0.5 left-0.5 w-[calc((100%-0.25rem)/4)] rounded-lg bg-sky-500/25 shadow-[0_0_18px_rgba(56,189,248,0.45)] ring-1 ring-sky-300/70 transition-transform duration-300 ease-out motion-reduce:transition-none"
 					style="transform: translateX({activeIndex * 100}%)"
 				></div>
 				{#each VIEWS as item (item.id)}
@@ -454,15 +476,15 @@
 		{/snippet}
 	</ScreenHeader>
 
-	<!-- One strip, three panes side by side: switching views slides the whole surface, so the
+	<!-- One strip, four panes side by side: switching views slides the whole surface, so the
 	     outgoing view leaves the way the gesture came from. Each pane scrolls itself, otherwise
 	     the document scroll would strand the player below a short pane after reading a long one. -->
 	<div class="relative min-h-0 flex-1 overflow-hidden">
 		<div
-			class="flex h-full w-[300%] transition-transform duration-300 ease-out motion-reduce:transition-none"
-			style="transform: translateX(-{(activeIndex * 100) / 3}%)"
+			class="flex h-full w-[400%] transition-transform duration-300 ease-out motion-reduce:transition-none"
+			style="transform: translateX(-{(activeIndex * 100) / 4}%)"
 		>
-			<div class="min-h-0 w-1/3 touch-pan-y overflow-y-auto overscroll-contain pb-6">
+			<div class="min-h-0 w-1/4 touch-pan-y overflow-y-auto overscroll-contain pb-6">
 				<div class="mx-auto flex w-full max-w-xl flex-col gap-4 px-4 pt-4">
 					<ActivePlayerPanel
 						{activePlayer}
@@ -507,7 +529,12 @@
 					/>
 				</div>
 			</div>
-			<div class="min-h-0 w-1/3 touch-pan-y overflow-y-auto overscroll-contain pb-6">
+			<div class="min-h-0 w-1/4 touch-pan-y overflow-y-auto overscroll-contain pb-6">
+				<div class="mx-auto flex w-full max-w-xl flex-col gap-4 px-4 pt-4">
+					<ArmyStatsPanel p1={armyViewP1} p2={armyViewP2} onOpenRule={openStatsRule} />
+				</div>
+			</div>
+			<div class="min-h-0 w-1/4 touch-pan-y overflow-y-auto overscroll-contain pb-6">
 				<div class="mx-auto flex w-full max-w-xl flex-col gap-4 px-4 pt-4">
 					<BattleFlowersPanel
 						p1={armyViewP1}
@@ -517,7 +544,7 @@
 					/>
 				</div>
 			</div>
-			<div class="min-h-0 w-1/3 touch-pan-y overflow-y-auto overscroll-contain pb-6">
+			<div class="min-h-0 w-1/4 touch-pan-y overflow-y-auto overscroll-contain pb-6">
 				<div class="mx-auto flex w-full max-w-xl flex-col gap-4 px-4 pt-4">
 					<DescriptionPanel
 						name={mission.name}
@@ -679,4 +706,12 @@
 	{stratagemIndex}
 	{itemIndex}
 	onOpen={onOpenHostiles}
+/>
+
+<!-- The Stats view's rules popups: same screen-root contract as the books and the rule dialog. -->
+<RulesPopupStack
+	layers={statsRuleLayers}
+	indexes={rulesIndexes}
+	onOpen={(popup) => openStatsRule(popup)}
+	onCloseTop={closeTopStatsRule}
 />

@@ -178,8 +178,11 @@ transmitted.
 ## Playing: the tracker
 
 **Begin Round 1** opens the tracker — the same groundwork as the solo and hot-seat trackers: a
-`ScreenHeader` carrying the mission name and a four-way sliding spotlight switcher, **P1 Scoring /
-P2 Scoring / Army / Mission**, swipeable left and right like the others. Under the header a shared
+`ScreenHeader` carrying the mission name and a five-way sliding spotlight switcher, **P1 Scoring /
+P2 Scoring / Stats / Army / Mission**, swipeable left and right like the others. The **Stats** view
+holds both seats' published boards as compact read-only panels in the seat hues
+([15-army-stats.md](./15-army-stats.md)); a seat's column appears once its device publishes. Under
+the header a shared
 score bar shows `Round {n} / 5`, the running score in the seat colours, and — for the leader only —
 the one button that moves the game: **Advance to next round**, reading **Conclude game** on round 5.
 

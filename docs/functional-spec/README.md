@@ -6,9 +6,10 @@ shapes, rendering geometry, colours and server architecture see
 rules each layer must follow, see the root [QWEN.md](../../QWEN.md) and the `CLAUDE.md` inside
 each `src/lib/` folder.
 
-> These specs describe the app **as built**, verified against the code at v0.16.0. Where the app
-> is mid-iteration or internally inconsistent, the relevant document says so explicitly and lists
-> it under **Open questions** — those sections are live to-do lists, not rhetorical.
+> These specs describe the app **as built**, verified against the code at v0.16.0 plus the
+> unreleased Stats view. Where the app is mid-iteration or internally inconsistent, the relevant
+> document says so explicitly and lists it under **Open questions** — those sections are live
+> to-do lists, not rhetorical.
 
 ## Entity glossary
 
@@ -57,10 +58,12 @@ each `src/lib/` folder.
   `oni-quest-advisor:open-game` with its mode. Its existence is what makes the app offer to resume
   on the next launch; abandoning deletes it together with that mission's progress.
 - **Game view** — one of the tabs a tracker splits into: solo has **Scoring** (the default, holding
-  the score panel, Results and Schemes), **Army** and **Mission**; hot-seat has the same three,
-  its Army view holding both seats at once. Online splits by seat instead of
-  by army (**P1 Scoring / P2 Scoring / Army / Mission**), each scoring pane carrying that seat's
-  identity, scheme and Results, and its Army view is still a placeholder.
+  the score panel, Results and Schemes), **Stats**, **Army** and **Mission**; hot-seat has the same
+  four, its Army view holding both seats at once. Online splits the scoring by seat
+  (**P1 Scoring / P2 Scoring / Stats / Army / Mission**), each scoring pane carrying that seat's
+  identity, scheme and Results. The **Stats** view is the read-only army summary — one compact
+  panel per model with collapsible items, stratagems and special rules; see
+  [15-army-stats.md](./15-army-stats.md).
 - **Battle Flower** — one army copy drawn as its icon in a circular orb ringed by two half-rings
   of boxes: Stamina (yellow) on the left, Life (red) on the right. Lost points empty from the
   bottom end of a half; an overhealed Life repaints blue from the top end instead of growing the
@@ -199,9 +202,9 @@ main-menu ──┬── Army Builder ───────▶ army-faction-sel
 `/join/[code]` is the online invite-link entry point and `/tournament-join/[code]` the tournament
 one; each hands its code to navigation and continues in the single-page flow on `/`.
 
-The solo `mission-detail` is itself a **three-view screen** — **Scoring** (the default), **Army**
-and **Mission** — behind a sticky tab bar, and is entered either by pressing Start Game or by
-resuming an **open game** at app start. Full detail, including the open-game lifecycle and what
+The solo `mission-detail` is itself a **four-view screen** — **Scoring** (the default), **Stats**,
+**Army** and **Mission** — behind a sticky tab bar, and is entered either by pressing Start Game or
+by resuming an **open game** at app start. Full detail, including the open-game lifecycle and what
 each transition clears, in [01-navigation-flow.md](./01-navigation-flow.md).
 
 ## Documents
@@ -248,6 +251,9 @@ each transition clears, in [01-navigation-flow.md](./01-navigation-flow.md).
 14. [14-hostile-book.md](./14-hostile-book.md) — the Hostile Book: the amber tab below the
     Spellbook, the double-printed hostile-behaviour cards with their 3D flip, the model's stats
     card behind its icon, and the live rules links in the directives. Shipped in v0.16.0.
+15. [15-army-stats.md](./15-army-stats.md) — the Stats view: the read-only army summary in every
+    tracker's slider, one compact seat-tinted panel per model with collapsible items, stratagems
+    and special rules. Built, unreleased.
 
 ## Open questions
 

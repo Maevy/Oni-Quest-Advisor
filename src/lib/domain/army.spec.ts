@@ -253,6 +253,7 @@ describe('resolveArmyEntries', () => {
 				effectiveStats: STATS,
 				effectiveSize: 'medium',
 				upgradedUnit: UNITS[0],
+				baseStats: UNITS[0].stats,
 				effectiveUnit: UNITS[0],
 				upgrades: [],
 				itemOverrides: {}
@@ -266,6 +267,7 @@ describe('resolveArmyEntries', () => {
 				effectiveStats: STATS,
 				effectiveSize: 'medium',
 				upgradedUnit: UNITS[0],
+				baseStats: UNITS[0].stats,
 				effectiveUnit: UNITS[0],
 				upgrades: [],
 				itemOverrides: {}
@@ -301,6 +303,7 @@ describe('resolveArmyEntries', () => {
 				effectiveStats: STATS,
 				effectiveSize: 'gigantic',
 				upgradedUnit: units[0],
+				baseStats: units[0].stats,
 				effectiveUnit: units[0],
 				upgrades: [],
 				itemOverrides: {}
@@ -335,6 +338,7 @@ describe('resolveArmyEntries', () => {
 				// The Medium dragoon counts as its Huge mount while mounted.
 				effectiveSize: 'huge',
 				upgradedUnit: DRAGOON,
+				baseStats: DRAGOON.stats,
 				// The model as it plays carries the mount's own Skills, Traits and Bite & Claws.
 				effectiveUnit: {
 					...DRAGOON,

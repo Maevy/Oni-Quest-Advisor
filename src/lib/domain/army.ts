@@ -579,6 +579,8 @@ export type ArmyRosterRow = {
 	mount?: ArmyUnitSpec;
 	/** The rider's stats with upgrade and mount effects applied. */
 	effectiveStats: ArmyStats;
+	/** The unit's printed stats before upgrades and mount — the Stats view's delta baseline. */
+	baseStats: ArmyStats;
 	/** The size the model counts as - the mount's size while mounted. */
 	effectiveSize: ArmyUnitSize;
 	/** The unit with all picked upgrade effects applied. The rider alone, mount or no mount. */
@@ -789,6 +791,7 @@ export function resolveArmyEntries(
 				mounted,
 				mount,
 				effectiveStats,
+				baseStats: unit.stats,
 				effectiveSize,
 				upgradedUnit,
 				// On foot this is the very same object, so a caller may compare them by identity.
