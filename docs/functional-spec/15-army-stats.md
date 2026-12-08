@@ -1,6 +1,6 @@
 # 15 — The Stats View: a brief look at your models
 
-**Status: built, unreleased** (2026-12-08). A fourth view in the local trackers' slider and a
+**Status: shipped in v0.17.0** (2026-12-08). A fourth view in the local trackers' slider and a
 fifth in the online one: **Scoring / Stats / Army / Mission** (online: **P1 Scoring / P2 Scoring /
 Stats / Army / Mission**). Players asked for a way to read their army's statistics without
 pressing through the flower board's dialogs; the Stats view is that read-only summary.

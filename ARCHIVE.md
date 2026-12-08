@@ -16,6 +16,45 @@ worth knowing before touching the code.
 
 ---
 
+## v0.17.0 — the Stats view: the army at a glance (2026-12-08, 2 commits)
+
+`git log v0.16.0..v0.17.0`. **No database wipe** — the diff over the persisted paths
+(`domain/online.ts`, `lib/server`, `routes/api`) is empty; the new `baseStats` field lives on
+the client-resolved roster row only, and the online server persists `ArmyEntry[]`, not rows.
+
+A fourth slider view in both local trackers and a fifth online (**Scoring / Stats / Army /
+Mission**; online **P1 Scoring / P2 Scoring / Stats / Army / Mission**): a read-only column of
+compact unit panels in flower-board order (`armyStatsEntries`, the same depth-first traversal
+as `battleFlowersFor`). Panels wear the seat's dark surface (new `surface` recipe: P1 blue,
+P2 orange) and read header with class chips → the eleven-stat line → always-visible ability
+chips (Skills, Traits, Combat Arts, Spellcrafts, Upgrades) → three group collapses (Items /
+Stratagems / Special Rules) where one press opens every detail in full. Upgrade deltas colour
+against the printed card (`baseStats` vs `upgradedUnit.stats`): raised green, lowered red;
+mount swaps stay neutral. Chips and prose carry live rules links through **`RulesPopupStack`**,
+extracted from UnitCard and shared with it, rendered at the screen root in all three trackers
+(the strip's transform traps fixed overlays), each layer framed in the opening seat's hue,
+Escape/outside press folding one layer through the LIFO helper. The online switcher's
+` Scoring` suffix moves from 340 px to 420 px for the fifth cell. Spec 15 carries the view;
+the duo split screen is its documented next step.
+
+### Rulings and traps worth carrying
+
+- **The two-level collapse was built and reversed the same day**: group row → per-name rows →
+  detail read as friction in playtest, so one press opens everything; the opened branch keeps
+  a 2 px seat-coloured spine so details still read as belonging to their group.
+- **The delta baseline is the applier's output, not a sum of upgrade text**: conditional stat
+  effects (Devotion Anras/Tiamat's `insteadIfTrait` / `extraIfClasses`) resolve only inside
+  `upgradedArmyUnit`, so the colour compares its stats against the printed `baseStats`.
+- **Popup titles carry the link's level**: the Dagger's _Throwing_ link is level 1, so the
+  dialog titles itself "Throwing I" — a bare-word selector misses it (same family as the
+  mounted-card roman-suffix trap).
+- **Five switcher cells leave ~56 px each at 390 px**: the suffixed "P1 Scoring" collided with
+  its neighbour until the suffix breakpoint moved to 420 px; and visible-label assertions must
+  read `innerText`, not `textContent` (hidden suffix spans still read in the latter).
+- Harness: `stats-view.mjs`, 65 assertions across solo, hot-seat, two-device online and 320 px,
+  re-run green against staging after every deploy; the UnitCard regressions (continuous-link
+  26, upgrade-card 14, mounted-card 34) re-run green after the stack extraction.
+
 ## v0.16.0 — the Hostile Book: behaviour cards at the table (2026-12-04, 3 commits)
 
 `git log v0.15.0..v0.16.0`. **No database wipe** — the diff over the persisted paths

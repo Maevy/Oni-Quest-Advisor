@@ -6,8 +6,8 @@ shapes, rendering geometry, colours and server architecture see
 rules each layer must follow, see the root [QWEN.md](../../QWEN.md) and the `CLAUDE.md` inside
 each `src/lib/` folder.
 
-> These specs describe the app **as built**, verified against the code at v0.16.0 plus the
-> unreleased Stats view. Where the app is mid-iteration or internally inconsistent, the relevant
+> These specs describe the app **as built**, verified against the code at v0.17.0. Where the
+> app is mid-iteration or internally inconsistent, the relevant
 > document says so explicitly and lists it under **Open questions** — those sections are live
 > to-do lists, not rhetorical.
 

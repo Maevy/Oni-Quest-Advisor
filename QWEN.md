@@ -495,13 +495,12 @@ After code changes, verify with `npm run check`, `npm run lint`, and `npm run te
   Releases fast-forward merge `develop` into `main`, tag **`vX.Y.Z`** (annotated),
   and push branch + tag. Commit messages here are detailed by design — they are the
   authoritative record of why a change was made.
-- Current release: **v0.16.0** (2026-12-04 — the **Hostile Book**: amber right-edge tab below
-  the Spellbook on every tracker, nine double-printed hostile-behaviour cards with a 3D
-  Active/Reactive flip, the model's icon opening its centred stats card in the book's amber,
-  live rules links in the directives, mission hostiles listed first; plus the Spellbook's
-  within-school order now element-affinity-then-level), tagged on `main` with **no database
-  wipe** — all three commits are client/domain-only. v0.15.0 (2026-12-02) was the Spellbook and
-  Schemebook; v0.14.2
+- Current release: **v0.17.0** (2026-12-08 — the **Stats view**: a read-only army summary as a
+  fourth slider view in every tracker (fifth online), seat-tinted compact unit panels with
+  class and ability chips, single-press group collapses, upgrade-delta colours and live rules
+  links through the shared `RulesPopupStack`), tagged on `main` with **no database wipe** —
+  client/domain-only. v0.16.0 (2026-12-04) was the Hostile Book; v0.15.0 (2026-12-02) was the
+  Spellbook and Schemebook; v0.14.2
   (2026-12-01) was Chiyo's waiting line (the handler answers with a random joke and the card
   edits that same message); v0.14.1 (2026-12-01) was the card hotfix (a box per model with its
   portrait, equal widths via a transparent spacer image, the Roster pool as one picture-less

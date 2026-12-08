@@ -6,12 +6,12 @@ for behaviour see `docs/`. Released history lives in [`ARCHIVE.md`](./ARCHIVE.md
 
 ## Where things stand
 
-- Live at https://oni-quest-advisor.fly.dev/ — latest release **v0.16.0** (tagged on `main`,
-  2026-12-04): the **Hostile Book** — amber right-edge tab below the Spellbook on every tracker,
-  nine double-printed hostile-behaviour cards with a 3D Active/Reactive flip, the model's icon
-  opening its centred stats card, live rules links in the directives, mission hostiles listed
-  first — plus the Spellbook's within-school order now grouping by element affinity before
-  level. **No database wipe** — all three commits are client/domain-only. v0.15.0 (2026-12-02)
+- Live at https://oni-quest-advisor.fly.dev/ — latest release **v0.17.0** (tagged on `main`,
+  2026-12-08): the **Stats view** — a read-only army summary as a fourth slider view in every
+  tracker (fifth online), seat-tinted compact unit panels with class and ability chips,
+  single-press group collapses, upgrade-delta colours and live rules links through the shared
+  `RulesPopupStack`. **No database wipe** — client/domain-only. v0.16.0 (2026-12-04) was the
+  Hostile Book; v0.15.0 (2026-12-02)
   was the Spellbook and Schemebook; v0.14.2 (2026-12-01) was Chiyo's waiting line; v0.14.1
   (2026-12-01) was the card hotfix (box per model, equal widths, pool text box); v0.14.0
   (2026-11-28) was the Share Army dialog and the first card redesign; v0.13.1 (2026-11-23) was
@@ -28,7 +28,7 @@ for behaviour see `docs/`. Released history lives in [`ARCHIVE.md`](./ARCHIVE.md
   Trail, Magic Stones, Quarter War, Snail Chase, Supply Run, Toxic Infestation, Open
   Hostilities, Awaiting Reinforcements.
 - `docs/` was caught up against the code on 2026-09-11 and has been kept current since: 20
-  spec documents plus two READMEs (21 since spec 14, the Hostile Book). Where the code and `MULTIPLAYER_PLAN.md` disagree, **`docs/`
+  spec documents plus two READMEs (22 since spec 15, the Stats view). Where the code and `MULTIPLAYER_PLAN.md` disagree, **`docs/`
   is the spec and the plan is design history** — the eight as-built divergences are listed in
   `docs/technical-spec/06-online-architecture.md`.
 
@@ -52,27 +52,10 @@ persisted online shape needs the same conversation.
 
 ## What's next
 
-**Unreleased on `develop`: the Stats view** (built 2026-12-08) — a fourth slider view in both
-local trackers and a fifth online (**Scoring / Stats / Army / Mission**): a read-only column of
-compact unit panels, one per model in flower-board order, seat-tinted (P1 dark blue, P2 dark
-orange), with the 11-stat line (upgrade-raised stats green, upgrade-lowered red, mount swaps
-neutral), class chips under the size line, always-visible ability chips
-(Skills / Traits / Combat Arts / Spellcrafts / Upgrades, plain spans with printed level
-suffixes) and collapsible items /
-stratagems / special rules (▸ triangle). Items,
-Stratagems and Special Rules hide behind **group rows**; one press opens every detail in full
-(no second collapse level — the two-level design was tried and reversed the same day), the
-opened branch indented on a seat-coloured spine. Chips and prose carry **live rules links**
-opening `RulesPopupStack` — extracted from UnitCard, shared with it — at the screen root,
-each layer framed in its seat's hue (user rulings, 2026-12-08). New
-`ArmyStatsPanel`/`ArmyStatsUnit` components,
-`armyStatsEntries()` in `domain/savedArmy.ts`, a `surface` recipe in `playerAccent.ts`; the
-online switcher's ` Scoring` suffix moved from 340 px to 420 px because five cells are narrower.
-Spec `docs/functional-spec/15-army-stats.md` (open threads: live rules links, the duo split
-screen, mission-aware highlighting). Verified: 48-assertion Edge harness (`stats-view.mjs`,
-solo + hot-seat + two-device online + 320 px), 1048 unit tests; deployed to staging
-2026-12-08 and re-verified there. The duo screen the user wants next is deliberately unbuilt —
-the seat-stacked column is its groundwork.
+**Shipped in v0.17.0: the Stats view** (2026-12-08) — see `ARCHIVE.md` for the decisions and
+traps. Its open threads live in spec 15: the **duo split screen** (the seat-stacked column is
+its groundwork, deliberately unbuilt), mission-aware highlighting, and a filter for long
+lists. Staging (`oni-quest-advisor-test`) carries `develop` between releases.
 
 v0.16.0 (2026-12-04) shipped the **Hostile Book** and the **Spellbook's element-affinity
 order** — see `ARCHIVE.md` for the decisions and traps. `develop` is level with the tag at
