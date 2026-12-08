@@ -21,6 +21,9 @@ worth knowing before touching the code.
 `git log v0.16.0..v0.17.0`. **No database wipe** — the diff over the persisted paths
 (`domain/online.ts`, `lib/server`, `routes/api`) is empty; the new `baseStats` field lives on
 the client-resolved roster row only, and the online server persists `ArmyEntry[]`, not rows.
+Deployed 2026-12-08: `/api/health` kept its pre-deploy rows (4 active / 8 closed / 25 finished /
+2 lobby games, dbBytes 356352), and the 9-assertion production smoke (`prod-smoke-0170.mjs`)
+read the v0.17.0 pill and walked the Stats view end to end.
 
 A fourth slider view in both local trackers and a fifth online (**Scoring / Stats / Army /
 Mission**; online **P1 Scoring / P2 Scoring / Stats / Army / Mission**): a read-only column of
