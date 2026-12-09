@@ -2,7 +2,7 @@
 	import { onMount } from 'svelte';
 	import background from '$lib/assets/Background2.jpg';
 	import chiohime from '$lib/assets/Chiohime.png';
-	import rasetsu from '$lib/assets/Rasetsu.png';
+	import logo from '$lib/assets/OniQuestAdvisorLogo.webp';
 	import {
 		BOOT_CAP_MS,
 		BOOT_FADE_MS,
@@ -20,11 +20,11 @@
 	let { onDone }: Props = $props();
 
 	/**
-	 * The art the entry screen paints with — the ~880 KB key art behind everything and the two
-	 * portraits in the hero block. Everything else in the app is fetched on demand, behind its
-	 * own screen, so waiting for more here would only lengthen a gate nobody is looking past.
+	 * The art the entry screen paints with — the ~880 KB key art behind everything, the menu's
+	 * logo card and the spinner portrait. Everything else in the app is fetched on demand, behind
+	 * its own screen, so waiting for more here would only lengthen a gate nobody is looking past.
 	 */
-	const FIRST_SCREEN_ART = [background, chiohime, rasetsu];
+	const FIRST_SCREEN_ART = [background, logo, chiohime];
 
 	let fading = $state(false);
 

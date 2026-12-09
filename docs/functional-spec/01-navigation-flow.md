@@ -105,12 +105,18 @@ online-create | online-join | online-game
 
 The entry screen, shown on every app start. `navigationStore.screen` initialises to
 `'main-menu'`. It is the only screen with no top bar — it is the root, so there is nothing to
-return from — and the only one carrying the hero title block (Chiohime, the app name, Rasetsu).
-The two portraits and the title scale with the viewport — `clamp(70px, 16.5vw, 106px)`,
-`clamp(64px, 15vw, 96px)`, and `clamp(1.875rem, 5.625vw, 2.25rem)` with a matching
-`clamp(2.25rem, 6.25vw, 2.5rem)` line-height so wrapped lines glide too — rather than stepping at
-the `sm` breakpoint, so a shrinking window glides between the phone and desktop sizes instead of
-snapping once at 640 px.
+return from — and the only screen whose hero is the app logo itself: `LogoCard.svelte`, the
+wordmark (two oni portraits flanking ONI QUEST ADVISOR) as drawn — coloured portraits and a
+white crackle wordmark in black ink, true transparency around the mark
+(`scripts/processLogo.mjs --as-is --webp`) — a decal floating on
+the borderless `.logo-pool` radial fade with a deepened sky-700 glow (see
+[01-visual-theme.md](../technical-spec/01-visual-theme.md#the-logo-card)). The card is
+the column's full width, so the logo glides 1:1 with the viewport below the `max-w-xl` cap and
+stays flat above it, instead of stepping at a breakpoint; the app name survives as an `sr-only`
+`h1` inside the card. The card is **main-menu only**: on `season-select`, `online-create` and
+`online-join` the legacy lockup was removed outright on 2026-12-09 (seventh ruling) and the top
+bar's title names the screen instead — **Select a Season**, **Online 2 Player Game**,
+**Join Online Game**.
 Every cold load is covered by the **boot screen** while this screen's artwork arrives — the key art
 behind the menu is ~880 KB on its own — so the menu is never watched half-painted. It fades itself
 out and unmounts; see
@@ -149,7 +155,7 @@ for whatever is new next (see
 
 Reached only through **Start a Game**, and the parent of every match flow. It opens under the
 shared top bar: a red **← Return** (→ `returnToMainMenu()`) and the title **Select Game Mode**;
-the hero block stays on the main menu. Four way-to-play buttons:
+the logo card stays on the main menu. Four way-to-play buttons:
 
 - **1 Player Match Tracker** → `selectSoloMode()`: sets `gameMode = 'solo'`, goes to
   `season-select`. Sky — Player 1's accent, and hot-seat's Player 1 seat colour.
@@ -240,7 +246,7 @@ Escape glides it back into its space (the contract lives in
 One button per season, derived from the bundled missions (`getSeasons()` — distinct `season`
 values). Old seasons stay clickable even when outdated; nothing is hidden or disabled. The screen
 opens under the shared top bar (`ScreenHeader`): a red **← Return** (→ `returnToGameMode()`) and
-nothing else — the hero title block below keeps the screen's name.
+the title **Select a Season**; the body opens with the guidance line above the season buttons.
 
 Selecting a season → `selectSeason(season)`: stores `selectedSeason`, goes to `mission-select`.
 

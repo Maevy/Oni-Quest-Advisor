@@ -194,7 +194,8 @@ the geometry and tempo rather than the hue — `.neon-boot` thickens the ring an
 ## The boot screen
 
 `BootScreen.svelte` covers the one gap code cannot close: the entry menu is server-rendered, so its
-markup is in the first HTML, but the ~880 KB key art behind it and the two hero portraits are not.
+markup is in the first HTML, but the ~880 KB key art behind it, the ~237 KB logo and the spinner
+portrait are not.
 On mobile data the player otherwise watches a bare dark backdrop and then the artwork snap in.
 
 It works because **SSR ships it**. `+layout.svelte` holds `booting = $state(true)`, so the overlay
@@ -221,6 +222,38 @@ has fired.
 Under `prefers-reduced-motion` the boot ring is the **one** animation in the app that does not
 simply stop: a loader that stops moving reads as a hung app. It swaps the sweep for a 1.8 s opacity
 breath (`.neon-boot::after`, declared after the blanket `animation: none` so it wins).
+
+## The logo card
+
+The app logo (`assets/OniQuestAdvisorLogo.webp`, swapped in 2026-12-09) is two oni portraits
+flanking the ONI QUEST ADVISOR wordmark. Seven rulings in one day: the print-look paper card was
+ruled out (the first source's compression dither read as grain at phone width); the
+white-on-alpha inversion that replaced it was ruled out in turn (the maintainer wants the mark
+**as drawn**, fills included); the monochrome clean export (`freshversion.png`) shipped as-is
+until the maintainer's **coloured** export (`logo_v3.png`, 2.0 MB) replaced it — the portraits
+in colour read better on the dark theme. The shipped asset is that export **as-is**: coloured
+portraits and a white crackle wordmark in black ink, true transparency only around the mark, a
+decal on the glass. `scripts/processLogo.mjs --as-is --webp` re-encodes it through headless
+Edge's canvas (the only image encoder on this machine): as-is RGBA carries entropy in all four
+channels and PNG barely shrinks it (1.61 MB for the monochrome), WebP q0.92 takes the coloured
+one to **237 KB** at full 1344 px, alpha included. The script's default mode still composites on white
+and inverts (`alpha = 255 - luminance`, white line art on true alpha) for a future variant, and
+its box-blur radius stays for dithered sources. The fifth ruling retired the box itself: the
+panel's visible border read as friction around the finished mark, so `LogoCard.svelte` mounts it
+on `.logo-pool` (layout.css) — a borderless `radial-gradient(ellipse closest-side, …)` dark pool
+that fades to transparent before any edge, and deliberately no backdrop-filter, whose blur
+boundary would be a hard rectangle even when the background fades. The glow is the old text
+title's sky hue deepened to sky-700 (`drop-shadow-[0_0_18px_rgba(3,105,161,0.6)]`): at sky-400 the
+halo was bright enough to compete with the key art instead of separating the mark from it. The
+card
+is the column's full width (`max-w-xl`), so the logo glides 1:1 with the viewport below the cap
+and stays flat above it; the app name rides an `sr-only` `h1` inside the card. It replaced the
+Chiohime / title / Rasetsu lockup on the main menu; on season select, online create and online
+join the legacy lockup was removed outright (seventh ruling) and the top bar's title names the
+screen. `Rasetsu.png` stays in `assets/` unreferenced and Chiohime survives as the boot spinner,
+so the
+swap is revertible. Judge the art at **device pixel ratio 2+**: at DPR 1 the ~324 px column
+undersamples the 1344 px source 4x and speckles in a way no phone shows.
 
 ## The cave frame
 
@@ -296,7 +329,7 @@ navigation button, the treatment the briefing established, and `shrink-0 whitesp
 because a wide right side used to squeeze it until "← Return" wrapped onto two lines and silently
 grew every header by 13 px. Middle: an optional `title`, rendered
 as the page's `h1` (the mission select's season name; screens that title themselves below, like
-the season select's hero block, pass none). Right: an `actions` snippet — plain outlined buttons
+the season select's logo card, pass none). Right: an `actions` snippet — plain outlined buttons
 on the selects and briefing, a tracker's spotlight view switcher, the builder's Standard/Roster
 tabs, Close Game on a live online screen — then a `trailing` slot kept apart from `actions`
 because whatever sits there must never be squeezed or wrapped, and the tournament megaphone at
@@ -490,4 +523,6 @@ honour `prefers-reduced-motion`, and mark decorative glyphs `aria-hidden`.
   convention, not enforcement. Worth revisiting if the button components happen.
 - Faction logos (261–725 kB PNGs) and upgrade artwork (43–64 kB JPGs) are still unoptimized —
   the unit portraits were resized in v0.6.2 (~1.7 MB off the first screen) but these two were
-  left as a follow-up.
+  left as a follow-up. The app logo left this list on 2026-12-09: WebP q0.92 through Edge canvas
+  took the 2.0 MB coloured export to 237 KB at full resolution (`scripts/processLogo.mjs --as-is
+--webp`); a downscale to the ~558 px render cap remains possible if the boot gate ever needs it.

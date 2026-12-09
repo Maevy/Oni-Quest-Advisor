@@ -107,6 +107,19 @@
 	filter: url(#petal-glow);
 }
 
+/* The logo's ground: a borderless radial pool that fades to nothing before any edge, so the
+   mark floats instead of sitting in a box (ruled 2026-12-09 — the panel border read as friction
+   around the finished artwork). No backdrop-filter here on purpose: its blur boundary is a hard
+   rectangle even when the background fades, which is exactly the blockiness this replaces. */
+.logo-pool {
+	background: radial-gradient(
+		ellipse closest-side,
+		rgb(15 23 42 / 0.78),
+		rgb(15 23 42 / 0.45) 60%,
+		transparent 100%
+	);
+}
+
 @media (prefers-reduced-motion: reduce) {
 	.neon-border::after {
 		animation: none;
