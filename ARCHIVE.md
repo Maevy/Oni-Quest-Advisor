@@ -20,7 +20,13 @@ worth knowing before touching the code.
 
 `git log v0.17.0..v0.17.1`. **No database wipe** — the diff over the persisted paths
 (`domain/online.ts`, `lib/server`, `routes/api`) is empty; the release is client-only
-(components, one stylesheet utility, one asset, one script).
+(components, one stylesheet utility, one asset, one script). Deployed 2026-12-09:
+`/api/health` kept its pre-deploy rows (4 active / 8 closed / 25 finished / 2 lobby games,
+dbBytes 356352), the machine serves `deployment-01M9DJSR11WHXHZKE0RAQAFVW1` with checks 1/1,
+and the 13-assertion production smoke (`prod-smoke-0171.mjs`) read the v0.17.1 pill, the
+borderless pool with the derived WebP and the sky-700 glow, and the logo-free bars on season
+select and online create. Staging carried the logo commit first and passed the 52-assertion
+`hero-scale` harness at DPR 2 against its origin.
 
 The Chiohime / title / Rasetsu hero lockup is gone. The main menu carries the maintainer's
 coloured wordmark (`LogoCard.svelte`, `assets/OniQuestAdvisorLogo.webp`, 237 KB at full
