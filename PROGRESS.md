@@ -6,31 +6,17 @@ for behaviour see `docs/`. Released history lives in [`ARCHIVE.md`](./ARCHIVE.md
 
 ## Where things stand
 
-- Live at https://oni-quest-advisor.fly.dev/ — latest release **v0.17.0** (tagged on `main`,
-  2026-12-08): the **Stats view** — a read-only army summary as a fourth slider view in every
-  tracker (fifth online), seat-tinted compact unit panels with class and ability chips,
-  single-press group collapses, upgrade-delta colours and live rules links through the shared
-  `RulesPopupStack`. **No database wipe** — client/domain-only. v0.16.0 (2026-12-04) was the
-  Hostile Book; v0.15.0 (2026-12-02)
+- Live at https://oni-quest-advisor.fly.dev/ — latest release **v0.17.1** (tagged on `main`,
+  2026-12-09): the **app logo** — the maintainer's coloured wordmark as a 237 KB WebP decal on
+  the main menu only, floating on the borderless `.logo-pool` fade with a sky-700 glow; the
+  legacy lockup is off season select / online create / online join, which name themselves in
+  the top bar. **No database wipe** — client-only. v0.17.0 (2026-12-08) was the Stats view;
+  v0.16.0 (2026-12-04) was the Hostile Book; v0.15.0 (2026-12-02)
   was the Spellbook and Schemebook; v0.14.2 (2026-12-01) was Chiyo's waiting line; v0.14.1
   (2026-12-01) was the card hotfix (box per model, equal widths, pool text box); v0.14.0
   (2026-11-28) was the Share Army dialog and the first card redesign; v0.13.1 (2026-11-23) was
   the phone-sleep hotfix train. Day-to-day work happens on **`develop`**, pushed to
   `git@github.com:Maevy/Oni-Quest-Advisor.git`.
-- Unreleased on `develop`: the **app logo swap** (2026-12-09) — the maintainer's coloured wordmark
-  (`LogoCard.svelte`) is **main-menu only**; on season select, online create and online join the
-  legacy Chiohime/title/Rasetsu lockup was removed outright and the top bar's title names the
-  screen (Select a Season / Online 2 Player Game / Join Online Game). Seven rulings in a day:
-  print-look paper card out (the first source's grain was its compression dither); white-on-alpha
-  inversion out (the mark as drawn wanted); monochrome `freshversion.png` replaced by the
-  coloured `logo_v3.png` (2.0 MB); shipped **as-is** via `scripts/processLogo.mjs --as-is --webp`
-  through Edge canvas (as-is RGBA defeats PNG at 1.61 MB; WebP q0.92 = 237 KB, full res, alpha);
-  panel border out (friction around the finished mark) for the borderless `.logo-pool` radial
-  fade; sky-400 glow deepened to sky-700 (the bright halo competed with the key art); legacy
-  lockups off the non-menu screens. BootScreen preloads the logo instead of Rasetsu and keeps
-  Chiohime as its spinner; the reworked `hero-scale.mjs` harness (52 assertions, DPR 2 — DPR 1
-  undersamples the art into speckle) pins the card's 1:1 glide and the logo-free bars. Specs 01
-  (navigation) and 01 (visual theme, "The logo card") carry it.
 - `develop` is level with the tag after a release and pulls ahead as work lands. Count
   what is past it with `git rev-list --count v0.13.1..develop` rather than trusting a number here;
   this bullet went stale inside the session that wrote it four times, most recently as "level with

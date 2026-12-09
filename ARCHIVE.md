@@ -16,6 +16,43 @@ worth knowing before touching the code.
 
 ---
 
+## v0.17.1 — the app logo: the maintainer's wordmark, main-menu only (2026-12-09, 2 commits)
+
+`git log v0.17.0..v0.17.1`. **No database wipe** — the diff over the persisted paths
+(`domain/online.ts`, `lib/server`, `routes/api`) is empty; the release is client-only
+(components, one stylesheet utility, one asset, one script).
+
+The Chiohime / title / Rasetsu hero lockup is gone. The main menu carries the maintainer's
+coloured wordmark (`LogoCard.svelte`, `assets/OniQuestAdvisorLogo.webp`, 237 KB at full
+1344x756) as drawn — black ink on opaque white fills, true transparency around the mark —
+floating on `.logo-pool`, a borderless radial fade in `layout.css` (deliberately no
+backdrop-filter: its blur boundary is a hard rectangle even when the background fades), with
+the old title's sky hue deepened to sky-700 so the halo separates the mark from the key art
+instead of competing with it. Season select, online create and online join lost the legacy
+lockup outright and name themselves in the top bar (Select a Season / Online 2 Player Game /
+Join Online Game). BootScreen preloads the logo and keeps Chiohime as its spinner;
+`Rasetsu.png` stays unreferenced for revertibility.
+
+### Rulings and traps worth carrying
+
+- **Seven rulings in one day**: print-look paper card → white-on-alpha inversion → monochrome
+  as-is → coloured as-is → borderless pool → sky-700 glow → legacy lockups off the non-menu
+  screens. The first source's "grainy maze" was its **compression dither**, not the artwork.
+  Judge logo art at **DPR 2+**: DPR 1 undersamples the 1344 px source into a ~324 px column 4x
+  and speckles in a way no phone shows.
+- **The asset is derived**: `scripts/processLogo.mjs <original> <out> [radius] [--as-is]
+[--webp[=q]]` — default composites on white and inverts (alpha = 255 − luminance, white line
+  art); `--as-is` keeps the RGBA as drawn; `--webp` re-encodes through headless Edge canvas
+  (the only image encoder on this machine, same route as `importRulebookImages.mjs`). As-is
+  RGBA defeats PNG (1.61 MB with per-row adaptive filters: entropy in all four channels);
+  WebP q0.92 = 237 KB. Re-run on every new original from the maintainer.
+- **Deleting an asset format wedges the dev server** if any importer still names it: LogoCard
+  and BootScreen both import the logo — grep every importer before removing a file.
+- The reworked `hero-scale.mjs` harness (52 assertions, DPR 2, `LOGO_ORIGIN` env for staging)
+  pins the card's 1:1 glide below the `max-w-xl` cap, the borderless pool, the glow, the boot
+  spinner, and that season select and online create carry no logo and name themselves in the
+  bar. Specs 01 (navigation + visual theme, "The logo card") carry the ruling chain.
+
 ## v0.17.0 — the Stats view: the army at a glance (2026-12-08, 2 commits)
 
 `git log v0.16.0..v0.17.0`. **No database wipe** — the diff over the persisted paths
