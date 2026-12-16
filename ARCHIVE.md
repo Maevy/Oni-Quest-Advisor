@@ -24,7 +24,13 @@ worth knowing before touching the code.
 bug report: Clan Champion was paying 2 for Kassen Buki: Yari-tsukai although its
 printed primary weapon is a Spear and the upgrade's own text says 1. Daikyuu-tsukai's
 identical Short Bow condition (Bushi Attendant, 2 instead of 3) rode along — the only
-two conditional-cost upgrades in the catalog.
+two conditional-cost upgrades in the catalog. Deployed 2026-12-16: `/api/health` kept
+its pre-deploy rows (4 active / 9 closed / 25 finished games, dbBytes 356352), the
+machine serves `deployment-01M9Z4JBEA072EM16Q0YMMGWZ8` with checks 1/1, and the
+7-assertion production smoke (`prod-smoke-0172.mjs`) read the v0.17.2 pill and walked
+Clan Champion's Yari-tsukai pick end to end (picker 1 pts, chip 1 pts, total 24/85).
+Staging carried the fix first and passed the 17-assertion `kassen-cost` harness
+against its origin.
 
 The condition is a curated spec field (`costIfPrimaryWeapon`, the importer's
 `UPGRADE_CONDITIONAL_COSTS`), not an effect kind: the Guildhall export audit derives
