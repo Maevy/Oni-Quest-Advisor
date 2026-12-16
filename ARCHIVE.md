@@ -16,6 +16,42 @@ worth knowing before touching the code.
 
 ---
 
+## v0.17.2 — the Kassen Buki conditional costs (2026-12-16, 2 commits)
+
+`git log v0.17.1..v0.17.2`. **No database wipe** — the diff over the persisted paths
+(`domain/online.ts`, `lib/server`, `routes/api`) is empty; the hotfix is client-only
+(domain cost math, two components, one store, one curated content field). A playtest
+bug report: Clan Champion was paying 2 for Kassen Buki: Yari-tsukai although its
+printed primary weapon is a Spear and the upgrade's own text says 1. Daikyuu-tsukai's
+identical Short Bow condition (Bushi Attendant, 2 instead of 3) rode along — the only
+two conditional-cost upgrades in the catalog.
+
+The condition is a curated spec field (`costIfPrimaryWeapon`, the importer's
+`UPGRADE_CONDITIONAL_COSTS`), not an effect kind: the Guildhall export audit derives
+its expectation from the `ArmyUpgradeEffect` union and Freecompany's format has no
+per-model conditional cost — the export writes their catalog costs and is untouched.
+Army codes are untouched too (`catalogFingerprint()` hashes ids and mount pairings
+only). The discount threads through picker rows, picked chips, the detail dialog, row
+points, the army total, the army sheet and the Chiyo card; the Paimon reduction stacks
+on top, still to a minimum of 1.
+
+### Rulings and traps worth carrying
+
+- **The condition reads the BASE unit's inventory, never the upgraded one.** The
+  Kassen Buki replace the primary weapon themselves — reading the upgraded inventory
+  would flip a picked upgrade's own cost back to the catalog price. `primaryWeaponItem`
+  is the first weapon-category slot, shared with the `replacePrimaryWeapon` effect.
+- **Unassigned catalog and equipment-pool rows keep the catalog price** — no target
+  model is known yet; the discount lands once a cut assigns the upgrade to a qualifying
+  copy (spec 08's Open questions).
+- The importer's raw JSON is not Prettier-formatted: re-running `importUnits.mjs`
+  expands inline arrays across every unit file. Run `npm run format` before reviewing
+  the diff and the real content change converges to the new fields alone.
+- Verified: 1055 unit tests (5 new domain cases + 2 real-content store cases), the
+  17-assertion `kassen-cost.mjs` (spear / short-bow / plain-bow primaries), and the
+  upgrade-card (14) and mounted-card (34) regressions green — the latter re-minted
+  `afwh:0s:1a`, so codes in the wild still decode.
+
 ## v0.17.1 — the app logo: the maintainer's wordmark, main-menu only (2026-12-09, 2 commits)
 
 `git log v0.17.0..v0.17.1`. **No database wipe** — the diff over the persisted paths

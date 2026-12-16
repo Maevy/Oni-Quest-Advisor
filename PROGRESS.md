@@ -6,11 +6,12 @@ for behaviour see `docs/`. Released history lives in [`ARCHIVE.md`](./ARCHIVE.md
 
 ## Where things stand
 
-- Live at https://oni-quest-advisor.fly.dev/ — latest release **v0.17.1** (tagged on `main`,
-  2026-12-09): the **app logo** — the maintainer's coloured wordmark as a 237 KB WebP decal on
-  the main menu only, floating on the borderless `.logo-pool` fade with a sky-700 glow; the
-  legacy lockup is off season select / online create / online join, which name themselves in
-  the top bar. **No database wipe** — client-only. v0.17.0 (2026-12-08) was the Stats view;
+- Live at https://oni-quest-advisor.fly.dev/ — latest release **v0.17.2** (tagged on `main`,
+  2026-12-16): the **Kassen Buki conditional costs** hotfix — a Spear-primary model pays 1 for
+  Yari-tsukai, a Short Bow-primary 2 for Daikyuu-tsukai (`costIfPrimaryWeapon`, read against the
+  base unit's printed primary weapon). **No database wipe** — client-only. v0.17.1 (2026-12-09)
+  was the app logo (main-menu-only WebP wordmark on the `.logo-pool` fade); v0.17.0 (2026-12-08)
+  was the Stats view;
   v0.16.0 (2026-12-04) was the Hostile Book; v0.15.0 (2026-12-02)
   was the Spellbook and Schemebook; v0.14.2 (2026-12-01) was Chiyo's waiting line; v0.14.1
   (2026-12-01) was the card hotfix (box per model, equal widths, pool text box); v0.14.0
@@ -52,9 +53,10 @@ persisted online shape needs the same conversation.
 
 ## What's next
 
-**Unreleased on develop: the Kassen Buki conditional costs** (2026-12-16, playtest bug report) —
-Clan Champion was paying 2 for Kassen Buki: Yari-tsukai although its printed primary weapon is a
-Spear and the upgrade's own text says 1. The fix is a curated `costIfPrimaryWeapon` spec field
+**Shipped in v0.17.2: the Kassen Buki conditional costs** (2026-12-16, playtest bug report) —
+see `ARCHIVE.md` for the rulings and traps. Clan Champion was paying 2 for Kassen Buki:
+Yari-tsukai although its printed primary weapon is a Spear and the upgrade's own text says 1.
+The fix is a curated `costIfPrimaryWeapon` spec field
 (importer table `UPGRADE_CONDITIONAL_COSTS`), evaluated by `upgradeBaseCost` against the **base**
 unit's first weapon-category inventory slot — reading the upgraded unit would flip the picked
 upgrade's own cost back, because the Kassen Buki replace that weapon. Daikyuu-tsukai's identical

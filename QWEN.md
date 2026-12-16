@@ -499,11 +499,15 @@ After code changes, verify with `npm run check`, `npm run lint`, and `npm run te
   Releases fast-forward merge `develop` into `main`, tag **`vX.Y.Z`** (annotated),
   and push branch + tag. Commit messages here are detailed by design — they are the
   authoritative record of why a change was made.
-- Current release: **v0.17.1** (2026-12-09 — the **app logo**: the maintainer's coloured
-  wordmark as a 237 KB WebP decal, **main-menu only**, floating on the borderless `.logo-pool`
+- Current release: **v0.17.2** (2026-12-16 — the **Kassen Buki conditional costs**: a
+  Spear-primary model pays 1 for Yari-tsukai, a Short Bow-primary 2 for Daikyuu-tsukai;
+  `costIfPrimaryWeapon` is a curated spec field read against the **base** unit's first
+  weapon-category inventory slot, never the upgraded one), tagged on `main` with **no
+  database wipe** — client-only. v0.17.1 (2026-12-09) was the **app logo** (the maintainer's
+  coloured wordmark as a 237 KB WebP decal, **main-menu only**, on the borderless `.logo-pool`
   radial fade with a sky-700 glow; derived by `scripts/processLogo.mjs --as-is --webp`; the
   legacy lockup is off season select / online create / online join, which name themselves in
-  the top bar), tagged on `main` with **no database wipe** — client-only. v0.17.0 (2026-12-08)
+  the top bar). v0.17.0 (2026-12-08)
   was the Stats view; v0.16.0 (2026-12-04) was the Hostile Book; v0.15.0 (2026-12-02) was the
   Spellbook and Schemebook; v0.14.2
   (2026-12-01) was Chiyo's waiting line (the handler answers with a random joke and the card
