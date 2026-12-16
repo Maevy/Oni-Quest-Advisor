@@ -294,7 +294,14 @@ Some upgrades need a further decision, which opens as an extra step:
 Every selection is stored on the entry, so it survives a code export and a reload.
 
 **Costs** flow into the army total. One upgrade (Devotion: Paimon) discounts _every other_
-upgrade army-wide by 1, to a minimum of 1; the provider itself keeps its full cost.
+upgrade army-wide by 1, to a minimum of 1; the provider itself keeps its full cost. The two
+Kassen Buki upgrades carry a **conditional cost**: Yari-tsukai costs 1 instead of 2 when the
+model's printed primary weapon is a Spear (Clan Champion), Daikyuu-tsukai 2 instead of 3 when it
+is a Short Bow (Bushi Attendant). The condition reads the model's **base** inventory — the
+upgrade replaces that weapon, and the discount must survive its own pick — and the Paimon
+reduction applies on top, still to a minimum of 1. An unassigned catalog or equipment-pool row
+shows the catalog price: no model holds it yet, and the discount lands once a cut assigns the
+upgrade to a qualifying copy.
 
 ## Roster format: the equipment pool
 
@@ -410,7 +417,9 @@ its row.
 ## Open questions
 
 - **The Roster equipment pool ignores the Paimon cost reduction.** Structurally impossible today
-  (the reduction scans per-entry upgrades). Is that the correct ruling?
+  (the reduction scans per-entry upgrades). Is that the correct ruling? The Kassen Buki
+  conditional costs keep the catalog price in the pool for the same reason — no target model is
+  known yet — but unlike Paimon they land once the cut assigns the upgrade to a qualifying copy.
 - **Nothing blocks exceeding the point cap** — only the badge turns red. Intentional in the free
   builder, and worth restating whenever someone asks for a "legal army" check. The borrowed
   builder is the exception: it still never blocks a pick, but **Accept refuses** an over-cap cut.

@@ -66,6 +66,10 @@
 
 	$effect(() => onEscapeKey(onClose));
 
+	/** The printed unit, not the upgraded one: a Kassen Buki discount reads the
+	 * primary weapon the model came with, which the upgrade itself replaces. */
+	const baseUnit = $derived(units.find((candidate) => candidate.id === entry.unitId));
+
 	const BLOCK_LABELS: Record<ArmyUpgradeBlock, string> = {
 		locked: 'This model cannot receive upgrades',
 		owned: 'Already taken by this model',
@@ -357,7 +361,7 @@
 								<div class="flex items-baseline justify-between gap-2">
 									<p class="text-sm font-medium text-slate-100">{upgrade.name}</p>
 									<p class="text-xs font-semibold whitespace-nowrap text-orange-300 tabular-nums">
-										{upgradeCostInArmy(upgrade, entries, upgradeIndex)} pts
+										{upgradeCostInArmy(upgrade, entries, upgradeIndex, baseUnit, itemIndex)} pts
 									</p>
 								</div>
 								{#if upgrade.limit}

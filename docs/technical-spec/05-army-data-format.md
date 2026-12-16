@@ -199,6 +199,17 @@ Effect kinds: `stat` (with optional `insteadIfTrait` / `extraIfClasses` conditio
 `spellcraftLevelUp`, `costReduction`, and `choice` (whose options carry `statChanges`,
 `inventorySpace`, `grantTrait`, `replaceAffinity` or `inscribeItem`).
 
+**Conditional costs are curated too, as a spec field rather than an effect kind.**
+`costIfPrimaryWeapon: { itemId, cost }` models the Kassen Buki wording "If the model's primary
+weapon is (Spear)[item.SPEAR], this Upgrade costs only 1pts" — Yari-tsukai (Spear → 1) and
+Daikyuu-tsukai (Short Bow → 2) are the only two, from the importer's `UPGRADE_CONDITIONAL_COSTS`
+table. The condition reads the **base unit's** primary weapon (its first weapon-category
+inventory slot, `primaryWeaponItem`), never the upgraded one: the Kassen Buki themselves replace
+that weapon, so reading the upgraded inventory would flip a picked upgrade's own cost back to
+the catalog price. Being a field, it is invisible to the Guildhall export (which writes
+Freecompany's own catalog costs) and to army-code fingerprints (which hash ids and mount
+pairings only).
+
 **Leveled grants (`trait`, `skill`, `combatArt`) follow the rulebook's two wordings.** A plain
 grant adds the reference when the model lacks it and otherwise treats `level` as a _floor_ — the
 model keeps the higher of the two, so "receives the Stealth I skill" leaves a model that already

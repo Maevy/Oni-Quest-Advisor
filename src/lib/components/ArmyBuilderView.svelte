@@ -162,8 +162,10 @@
 	} | null>(null);
 	/** The roster row currently choosing an upgrade, while the picker is open. */
 	let pickerRow = $state<ArmyRosterRow | null>(null);
-	/** The upgrade shown in the detail window, while it is open. */
-	let detailUpgrade = $state<ArmyUpgradeSpec | null>(null);
+	/** The upgrade shown in the detail window, while it is open. `unitId` is the
+	 * copy it rides on - absent for catalog and roster-pool rows, whose cost
+	 * stays the catalog price because no model holds them yet. */
+	let detailUpgrade = $state<{ upgrade: ArmyUpgradeSpec; unitId?: string } | null>(null);
 
 	/**
 	 * A new copy appends to the end of Your Army, and the pick happens on the
@@ -183,6 +185,12 @@
 
 	function freeUpgradeSlots(row: ArmyRosterRow): number {
 		return Math.max(0, upgradeSlotsFor(row.upgradedUnit, row.upgrades) - row.upgrades.length);
+	}
+
+	/** The printed unit behind a copy: conditional upgrade costs read its base
+	 * inventory, never the upgraded one the Kassen Buki itself rewrote. */
+	function baseUnitOf(unitId: string | undefined): ArmyUnitSpec | undefined {
+		return unitId === undefined ? undefined : units.find((candidate) => candidate.id === unitId);
 	}
 
 	/** One entry per free upgrade slot, keyed by slot index for the each block. */
@@ -464,7 +472,7 @@
 													type="button"
 													aria-label={'Show details for ' + upgrade.name}
 													class="h-14 w-14 overflow-hidden rounded-full border border-slate-950/30 transition hover:opacity-80 active:opacity-80"
-													onclick={() => (detailUpgrade = upgrade)}
+													onclick={() => (detailUpgrade = { upgrade })}
 												>
 													<img src={upgrade.icon} alt="" class="h-full w-full object-cover" />
 												</button>
@@ -487,7 +495,7 @@
 												type="button"
 												aria-label={'Show details for ' + upgrade.name}
 												class="font-medium text-slate-100 transition hover:text-sky-200 active:text-sky-200"
-												onclick={() => (detailUpgrade = upgrade)}
+												onclick={() => (detailUpgrade = { upgrade })}
 											>
 												{upgrade.name}
 											</button>
@@ -651,7 +659,7 @@
 																type="button"
 																aria-label={'Show details for ' + upgrade.name}
 																class="flex min-w-0 items-center gap-1.5 rounded-full bg-orange-400 py-0.5 pr-2.5 pl-0.5 text-[11px] font-semibold text-slate-950 transition hover:bg-orange-300 active:bg-orange-300"
-																onclick={() => (detailUpgrade = upgrade)}
+																onclick={() => (detailUpgrade = { upgrade, unitId: row.unitId })}
 															>
 																{#if upgrade.icon}
 																	<img
@@ -665,7 +673,13 @@
 															<span
 																class="shrink-0 rounded-md border border-emerald-500/50 bg-emerald-500/10 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-300 tabular-nums"
 															>
-																{upgradeCostInArmy(upgrade, entries, upgradeIndex)} pts
+																{upgradeCostInArmy(
+																	upgrade,
+																	entries,
+																	upgradeIndex,
+																	baseUnitOf(row.unitId),
+																	itemIndex
+																)} pts
 															</span>
 														</div>
 														<button
@@ -698,7 +712,7 @@
 															type="button"
 															aria-label={'Show details for ' + upgrade.name}
 															class="h-14 w-14 shrink-0 overflow-hidden rounded-full border border-slate-950/30 transition hover:opacity-80 active:opacity-80"
-															onclick={() => (detailUpgrade = upgrade)}
+															onclick={() => (detailUpgrade = { upgrade })}
 														>
 															<img src={upgrade.icon} alt="" class="h-full w-full object-cover" />
 														</button>
@@ -707,7 +721,7 @@
 														type="button"
 														aria-label={'Show details for ' + upgrade.name}
 														class="truncate font-medium text-slate-100 transition hover:text-sky-200 active:text-sky-200"
-														onclick={() => (detailUpgrade = upgrade)}
+														onclick={() => (detailUpgrade = { upgrade })}
 													>
 														{upgrade.name}
 													</button>
@@ -839,8 +853,14 @@
 
 		{#if detailUpgrade}
 			<ArmyUpgradeDetail
-				upgrade={detailUpgrade}
-				cost={upgradeCostInArmy(detailUpgrade, entries, upgradeIndex)}
+				upgrade={detailUpgrade.upgrade}
+				cost={upgradeCostInArmy(
+					detailUpgrade.upgrade,
+					entries,
+					upgradeIndex,
+					baseUnitOf(detailUpgrade.unitId),
+					itemIndex
+				)}
 				factionColor={faction.color}
 				onClose={() => (detailUpgrade = null)}
 			/>

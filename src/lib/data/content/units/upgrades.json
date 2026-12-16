@@ -834,7 +834,11 @@
 				"kind": "replacePrimaryWeapon",
 				"itemId": "war-bow"
 			}
-		]
+		],
+		"costIfPrimaryWeapon": {
+			"itemId": "short-bow",
+			"cost": 2
+		}
 	},
 	{
 		"id": "kassen-buki-kanabou-tsukai-empire-of-soga",
@@ -969,7 +973,11 @@
 				"kind": "replacePrimaryWeapon",
 				"itemId": "lance"
 			}
-		]
+		],
+		"costIfPrimaryWeapon": {
+			"itemId": "spear",
+			"cost": 1
+		}
 	},
 	{
 		"id": "king-of-the-battlefield",

@@ -1,5 +1,5 @@
 import { beforeAll, describe, expect, it } from 'vitest';
-import { ARMY_FORMAT_POINTS, type ArmyFactionId } from '$lib/domain';
+import { ARMY_FORMAT_POINTS, primaryWeaponItem, type ArmyFactionId } from '$lib/domain';
 import { armyBuilderStore } from './armyBuilder.svelte';
 import { contentStore } from './content.svelte';
 
@@ -299,5 +299,49 @@ describe('leaving a cut', () => {
 		expect(armyBuilderStore.units.length).toBeGreaterThan(0);
 		expect(armyBuilderStore.unitBudget(armyBuilderStore.units[0]!.id)).toBeNull();
 		expect(armyBuilderStore.mountBlock('missing')).toBeNull();
+	});
+});
+
+describe('Kassen Buki conditional costs', () => {
+	/** A Soga warrior whose printed primary weapon is the given item. */
+	function sogaWarriorWithPrimary(itemId: string) {
+		armyBuilderStore.selectFaction('empire-of-soga');
+		return armyBuilderStore.units.find(
+			(unit) =>
+				unit.classes.includes('warrior') &&
+				primaryWeaponItem(unit, contentStore.armyItemIndex)?.id === itemId
+		);
+	}
+
+	it('charges a spear warrior 1 point for Yari-tsukai, not the catalog 2', () => {
+		const champion = sogaWarriorWithPrimary('spear');
+		expect(champion, 'Soga must field a spear-primary warrior').toBeDefined();
+		armyBuilderStore.addUnit(champion!.id);
+		const before = armyBuilderStore.points;
+		armyBuilderStore.addUpgrade(
+			armyBuilderStore.entries[0]!.id,
+			'kassen-buki-yari-tsukai-empire-of-soga'
+		);
+		expect(armyBuilderStore.entries[0]?.upgrades).toEqual([
+			'kassen-buki-yari-tsukai-empire-of-soga'
+		]);
+		expect(armyBuilderStore.points).toBe(before + 1);
+		armyBuilderStore.leave();
+	});
+
+	it('charges a short-bow warrior 2 points for Daikyuu-tsukai, not the catalog 3', () => {
+		const attendant = sogaWarriorWithPrimary('short-bow');
+		expect(attendant, 'Soga must field a short-bow-primary warrior').toBeDefined();
+		armyBuilderStore.addUnit(attendant!.id);
+		const before = armyBuilderStore.points;
+		armyBuilderStore.addUpgrade(
+			armyBuilderStore.entries[0]!.id,
+			'kassen-buki-daikyuu-tsukai-empire-of-soga'
+		);
+		expect(armyBuilderStore.entries[0]?.upgrades).toEqual([
+			'kassen-buki-daikyuu-tsukai-empire-of-soga'
+		]);
+		expect(armyBuilderStore.points).toBe(before + 2);
+		armyBuilderStore.leave();
 	});
 });

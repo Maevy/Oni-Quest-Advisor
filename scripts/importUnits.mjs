@@ -44,8 +44,10 @@
  *   that is missing from the producer catalog, so a synthetic copy is added.
  * - upgrades <- upgradeList, written to upgrades.json: cost, per-army limit,
  *   faction (neutral when absent), rich-text description, a class requirement
- *   parsed from 'Only a ...' descriptions and curated mechanical effects
- *   (UPGRADE_EFFECTS) - choices and conditional rules stay in the text.
+ *   parsed from 'Only a ...' descriptions, curated mechanical effects
+ *   (UPGRADE_EFFECTS) and curated conditional costs (UPGRADE_CONDITIONAL_COSTS,
+ *   the Kassen Buki primary-weapon discounts) - other conditional rules stay
+ *   in the text.
  *   Ids are kebab(code), suffixed with the faction id because
  *   Seasoned Combatant exists twice (Helian and Soga).
  * Skill/trait/combat-art entries carry the catalog's rule text per level in a
@@ -306,6 +308,17 @@ const UPGRADE_EFFECTS = {
 	EXPEDITION_LEADER: [{ kind: 'stratagem', stratagemIds: ['advance', 'back-to-back'] }],
 	// Raid Leader's stratagems are not in the producer catalog - text only.
 	RAID_LEADER: []
+};
+
+/**
+ * Conditional costs, curated per upgrade code: 'If the model's primary weapon
+ * is (Spear)[item.SPEAR], this Upgrade costs only 1pts'. The discount reads the
+ * model's printed primary weapon (its first weapon-category inventory item),
+ * never the upgraded one - the Kassen Buki themselves replace that weapon.
+ */
+const UPGRADE_CONDITIONAL_COSTS = {
+	KASSEN_BUKI_YARI_TSUKAI: { itemId: 'spear', cost: 1 },
+	KASSEN_BUKI_DAIKYUU_TSUKAI: { itemId: 'short-bow', cost: 2 }
 };
 
 /**
@@ -887,6 +900,8 @@ const upgrades = pageProps.upgradeList.data
 		if (requirement) entry.requirement = requirement;
 		entry.description = richText(upgrade.description);
 		entry.effects = UPGRADE_EFFECTS[upgrade.code] ?? [];
+		const conditionalCost = UPGRADE_CONDITIONAL_COSTS[upgrade.code];
+		if (conditionalCost) entry.costIfPrimaryWeapon = conditionalCost;
 		return entry;
 	})
 	.sort((a, b) => a.name.localeCompare(b.name));

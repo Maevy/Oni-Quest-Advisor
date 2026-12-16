@@ -439,6 +439,13 @@ export type ArmyUpgradeSpec = {
 	name: string;
 	/** Points this upgrade adds to the army total. */
 	cost: number;
+	/**
+	 * Reduced cost when the model's printed primary weapon is this item
+	 * (Kassen Buki: "If the model's primary weapon is Spear, ... costs only 1pts").
+	 * Read against the base unit, never the upgraded one - the upgrade itself
+	 * replaces that weapon, which would flip its own cost back.
+	 */
+	costIfPrimaryWeapon?: { itemId: string; cost: number };
 	/** Per-army copy cap; absent means unlimited. */
 	limit?: number;
 	/** Faction-exclusive upgrades; neutral upgrades have no faction. */
@@ -648,23 +655,72 @@ export function armyUpgradeCostReduction(
 	);
 }
 
+/** Index of the first weapon-category inventory slot; -1 when there is none. */
+function primaryWeaponIndex(
+	inventory: ArmyInventorySlot[] | undefined,
+	itemIndex: Record<string, ArmyItemSpec>
+): number {
+	return (inventory ?? []).findIndex((slot) => itemIndex[slot.id]?.category === 'weapon');
+}
+
+/** The model's printed primary weapon: its first weapon-category inventory item. */
+export function primaryWeaponItem(
+	unit: ArmyUnitSpec,
+	itemIndex: Record<string, ArmyItemSpec>
+): ArmyItemSpec | undefined {
+	const index = primaryWeaponIndex(unit.inventory, itemIndex);
+	const slot = index === -1 ? undefined : unit.inventory?.[index];
+	return slot ? itemIndex[slot.id] : undefined;
+}
+
+/**
+ * One upgrade's base cost on a model: the conditional cost when the model's
+ * printed primary weapon matches (Kassen Buki), the catalog cost otherwise.
+ * `unit` is the base unit; undefined (an unassigned catalog or roster pool
+ * row) keeps the catalog cost.
+ */
+export function upgradeBaseCost(
+	upgrade: ArmyUpgradeSpec,
+	unit: ArmyUnitSpec | undefined,
+	itemIndex: Record<string, ArmyItemSpec>
+): number {
+	const condition = upgrade.costIfPrimaryWeapon;
+	if (condition && unit && primaryWeaponItem(unit, itemIndex)?.id === condition.itemId) {
+		return condition.cost;
+	}
+	return upgrade.cost;
+}
+
 /** One upgrade's cost after the army-wide reduction; providers keep their cost. */
-function discountedUpgradeCost(upgrade: ArmyUpgradeSpec, reduction: number): number {
+function discountedUpgradeCost(
+	upgrade: ArmyUpgradeSpec,
+	reduction: number,
+	unit: ArmyUnitSpec | undefined,
+	itemIndex: Record<string, ArmyItemSpec>
+): number {
 	if (upgrade.effects.some((effect) => effect.kind === 'costReduction')) return upgrade.cost;
-	return Math.max(1, upgrade.cost - reduction);
+	return Math.max(1, upgradeBaseCost(upgrade, unit, itemIndex) - reduction);
 }
 
 /**
  * The effective cost of one upgrade inside the army: reduced by every
  * costReduction upgrade picked (minimum 1). An upgrade providing the
- * reduction itself keeps its normal cost.
+ * reduction itself keeps its normal cost. `unit` is the base unit the
+ * upgrade sits on (or would sit on); undefined keeps the catalog cost.
  */
 export function upgradeCostInArmy(
 	upgrade: ArmyUpgradeSpec,
 	entries: ArmyEntry[],
-	upgradeIndex: Record<string, ArmyUpgradeSpec>
+	upgradeIndex: Record<string, ArmyUpgradeSpec>,
+	unit: ArmyUnitSpec | undefined,
+	itemIndex: Record<string, ArmyItemSpec>
 ): number {
-	return discountedUpgradeCost(upgrade, armyUpgradeCostReduction(entries, upgradeIndex));
+	return discountedUpgradeCost(
+		upgrade,
+		armyUpgradeCostReduction(entries, upgradeIndex),
+		unit,
+		itemIndex
+	);
 }
 
 /** Whether an item can be inscribed: a weapon or shield with weight to lose. */
@@ -777,7 +833,10 @@ export function resolveArmyEntries(
 		const points =
 			unit.points +
 			(mounted && mountSpec ? mountSpec.points : 0) +
-			upgrades.reduce((sum, upgrade) => sum + discountedUpgradeCost(upgrade, costReduction), 0);
+			upgrades.reduce(
+				(sum, upgrade) => sum + discountedUpgradeCost(upgrade, costReduction, unit, itemIndex),
+				0
+			);
 		const effectiveStats =
 			mounted && mount ? effectiveMountedStats(upgradedUnit, mount) : upgradedUnit.stats;
 		const effectiveSize = effectiveUnitSize(upgradedUnit, mounted);
@@ -806,7 +865,8 @@ export function resolveArmyEntries(
 export function armyPoints(
 	entries: ArmyEntry[],
 	units: ArmyUnitSpec[],
-	upgradeIndex: Record<string, ArmyUpgradeSpec> = {}
+	upgradeIndex: Record<string, ArmyUpgradeSpec> = {},
+	itemIndex: Record<string, ArmyItemSpec> = {}
 ): number {
 	const costReduction = armyUpgradeCostReduction(entries, upgradeIndex);
 	return entries.reduce((total, entry) => {
@@ -814,7 +874,7 @@ export function armyPoints(
 		if (!unit) return total;
 		const upgradeCosts = (entry.upgrades ?? []).reduce((sum, id) => {
 			const upgrade = upgradeIndex[id];
-			return sum + (upgrade ? discountedUpgradeCost(upgrade, costReduction) : 0);
+			return sum + (upgrade ? discountedUpgradeCost(upgrade, costReduction, unit, itemIndex) : 0);
 		}, 0);
 		return (
 			total + unit.points + (entry.mounted && unit.mount ? unit.mount.points : 0) + upgradeCosts
@@ -1094,7 +1154,7 @@ export function upgradedArmyUnit(
 					break;
 				case 'replacePrimaryWeapon': {
 					const slots = inventory ?? [];
-					const primaryIndex = slots.findIndex((slot) => itemIndex[slot.id]?.category === 'weapon');
+					const primaryIndex = primaryWeaponIndex(slots, itemIndex);
 					const replacement = { id: effect.itemId, qty: 1 };
 					inventory =
 						primaryIndex === -1

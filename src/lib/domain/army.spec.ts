@@ -27,6 +27,7 @@ import {
 	isOverArmyLimit,
 	itemTypeDisplay,
 	mountToggleConflicts,
+	primaryWeaponItem,
 	rangeBracketDisplay,
 	reachBoxLines,
 	removeArmyCopy,
@@ -52,6 +53,7 @@ import {
 	toggleUnitStatus,
 	traitPopupFor,
 	upgradedArmyUnit,
+	upgradeBaseCost,
 	upgradeCostInArmy,
 	upgradeItemOverrides,
 	upgradeOptionUsable,
@@ -1422,6 +1424,7 @@ const UPGRADES: ArmyUpgradeSpec[] = [
 		factionId: 'empire-of-soga',
 		description: [],
 		requirement: { classes: ['warrior'] },
+		costIfPrimaryWeapon: { itemId: 'spear', cost: 1 },
 		effects: [{ kind: 'replacePrimaryWeapon', itemId: 'lance' }]
 	},
 	{
@@ -1446,6 +1449,7 @@ const UPGRADE_INDEX = indexArmyRules(UPGRADES);
 const UPGRADE_ITEMS: Record<string, ArmyItemSpec> = {
 	sword: { id: 'sword', name: 'Sword', category: 'weapon', effect: [], weight: 1 },
 	lance: { id: 'lance', name: 'Lance', category: 'weapon', effect: [], weight: 2 },
+	spear: { id: 'spear', name: 'Spear', category: 'weapon', effect: [], weight: 2 },
 	crossbow: { id: 'crossbow', name: 'Crossbow', category: 'weapon', effect: [], weight: 2 },
 	amulet: { id: 'amulet', name: 'Amulet', category: 'accessory', effect: [] }
 };
@@ -2898,13 +2902,13 @@ describe('upgrade cost reduction', () => {
 
 	it('reduces other upgrades by the amount, to a minimum of 1', () => {
 		const entries: ArmyEntry[] = [{ id: 'w1', unitId: 'warrior', upgrades: [PAIMON.id] }];
-		expect(upgradeCostInArmy(UPGRADES[4], entries, COST_INDEX)).toBe(4);
-		expect(upgradeCostInArmy(CHEAP, entries, COST_INDEX)).toBe(1);
+		expect(upgradeCostInArmy(UPGRADES[4], entries, COST_INDEX, undefined, {})).toBe(4);
+		expect(upgradeCostInArmy(CHEAP, entries, COST_INDEX, undefined, {})).toBe(1);
 	});
 
 	it('never discounts the provider itself', () => {
 		const entries: ArmyEntry[] = [{ id: 'w1', unitId: 'warrior', upgrades: [PAIMON.id] }];
-		expect(upgradeCostInArmy(PAIMON, entries, COST_INDEX)).toBe(3);
+		expect(upgradeCostInArmy(PAIMON, entries, COST_INDEX, undefined, {})).toBe(3);
 	});
 
 	it('flows into armyPoints and roster row points', () => {
@@ -2915,6 +2919,74 @@ describe('upgrade cost reduction', () => {
 		expect(armyPoints(entries, UNITS, COST_INDEX)).toBe(25 + 25 + 3 + 4);
 		const rows = resolveArmyEntries(entries, UNITS, MOUNTS, COST_INDEX, UPGRADE_ITEMS);
 		expect(rows[1].points).toBe(25 + 4);
+	});
+});
+
+const YARI = UPGRADES[5];
+const SPEARMAN: ArmyUnitSpec = {
+	...UNITS[0],
+	id: 'spearman',
+	name: 'Spearman',
+	inventory: [
+		{ id: 'spear', qty: 1 },
+		{ id: 'sword', qty: 1 }
+	]
+};
+const SWORDSMAN: ArmyUnitSpec = {
+	...UNITS[0],
+	id: 'swordsman',
+	name: 'Swordsman',
+	inventory: [{ id: 'sword', qty: 1 }]
+};
+
+describe('conditional upgrade cost (Kassen Buki)', () => {
+	it('reads the first weapon-category slot as the primary weapon', () => {
+		const adorned: ArmyUnitSpec = {
+			...SPEARMAN,
+			inventory: [
+				{ id: 'amulet', qty: 1 },
+				{ id: 'spear', qty: 1 }
+			]
+		};
+		expect(primaryWeaponItem(adorned, UPGRADE_ITEMS)?.id).toBe('spear');
+		expect(primaryWeaponItem(UNITS[0], UPGRADE_ITEMS)).toBeUndefined();
+	});
+
+	it('charges the conditional cost only when the base primary weapon matches', () => {
+		expect(upgradeBaseCost(YARI, SPEARMAN, UPGRADE_ITEMS)).toBe(1);
+		expect(upgradeBaseCost(YARI, SWORDSMAN, UPGRADE_ITEMS)).toBe(2);
+		expect(upgradeBaseCost(YARI, UNITS[0], UPGRADE_ITEMS)).toBe(2);
+		expect(upgradeBaseCost(YARI, undefined, UPGRADE_ITEMS)).toBe(2);
+		expect(upgradeCostInArmy(YARI, [], UPGRADE_INDEX, SPEARMAN, UPGRADE_ITEMS)).toBe(1);
+		expect(upgradeCostInArmy(YARI, [], UPGRADE_INDEX, undefined, UPGRADE_ITEMS)).toBe(2);
+	});
+
+	it('keeps the discount after the upgrade replaced the weapon itself', () => {
+		const entries: ArmyEntry[] = [{ id: 's1', unitId: 'spearman', upgrades: [YARI.id] }];
+		const rows = resolveArmyEntries(entries, [SPEARMAN], MOUNTS, UPGRADE_INDEX, UPGRADE_ITEMS);
+		expect(rows[0].upgradedUnit.inventory?.[0].id).toBe('lance');
+		expect(rows[0].points).toBe(25 + 1);
+		expect(upgradeCostInArmy(YARI, entries, UPGRADE_INDEX, SPEARMAN, UPGRADE_ITEMS)).toBe(1);
+	});
+
+	it('flows into armyPoints per copy', () => {
+		const entries: ArmyEntry[] = [
+			{ id: 's1', unitId: 'spearman', upgrades: [YARI.id] },
+			{ id: 's2', unitId: 'swordsman', upgrades: [YARI.id] }
+		];
+		expect(armyPoints(entries, [SPEARMAN, SWORDSMAN], UPGRADE_INDEX, UPGRADE_ITEMS)).toBe(
+			25 + 1 + 25 + 2
+		);
+	});
+
+	it('stacks with the army-wide reduction, to a minimum of 1', () => {
+		const index = indexArmyRules([PAIMON, YARI]);
+		const entries: ArmyEntry[] = [
+			{ id: 'w1', unitId: 'warrior', upgrades: [PAIMON.id] },
+			{ id: 's1', unitId: 'spearman', upgrades: [YARI.id] }
+		];
+		expect(upgradeCostInArmy(YARI, entries, index, SPEARMAN, UPGRADE_ITEMS)).toBe(1);
+		expect(armyPoints(entries, [UNITS[0], SPEARMAN], index, UPGRADE_ITEMS)).toBe(25 + 3 + 25 + 1);
 	});
 });
 

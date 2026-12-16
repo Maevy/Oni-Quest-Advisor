@@ -73,7 +73,11 @@ section.
     faction access (four main factions own + neutral; oni/goblin/guild neutral-only). Effects
     include `costReduction` (Devotion: Paimon discounts every other upgrade army-wide by 1,
     min 1), spellcraft level-ups and `choice` upgrades; selections persist on the entry
-    (`spellcraftChoices`, `upgradeChoices`).
+    (`spellcraftChoices`, `upgradeChoices`). The two Kassen Buki carry a **conditional cost**
+    (`costIfPrimaryWeapon`, curated in the importer): Yari-tsukai 1 instead of 2 on a
+    Spear-primary model, Daikyuu-tsukai 2 instead of 3 on a Short Bow — read against the
+    **base** unit's first weapon-category inventory slot, never the upgraded one (the upgrade
+    replaces that weapon itself). Unassigned pool rows keep the catalog price.
   - **Roster format** (internal id `'roster'`, renamed from `'tournament'` — `decodeArmy`
     still reads the legacy `t` character and `savedArmyFormat()` folds an old save's string):
     units keep mounts but carry **no** upgrades; the faction's upgrade catalog becomes a

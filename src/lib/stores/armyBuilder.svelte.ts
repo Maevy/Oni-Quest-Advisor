@@ -54,7 +54,7 @@ class ArmyBuilderStore {
 	constraint = $state<ArmyConstraint | null>(null);
 
 	points = $derived(
-		armyPoints(this.entries, this.units, this.upgradeIndex) +
+		armyPoints(this.entries, this.units, this.upgradeIndex, this.itemIndex) +
 			rosterPickPoints(this.rosterPicks, this.upgradeIndex)
 	);
 	limit = $derived(ARMY_FORMAT_POINTS[this.format]);

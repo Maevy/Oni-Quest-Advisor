@@ -131,6 +131,7 @@ export function armySheet(code: string, catalog: ArmyCodeCatalog): ArmySheetResu
 	if (!faction) return { ok: false, error: 'invalid' };
 	const units = unitsForFaction(factionId, catalog.units);
 	const upgradeIndex = indexArmyRules(catalog.upgrades);
+	const itemIndex = indexArmyRules(catalog.items);
 	const picks = decoded.list.picks ?? [];
 	return {
 		ok: true,
@@ -140,16 +141,11 @@ export function armySheet(code: string, catalog: ArmyCodeCatalog): ArmySheetResu
 			factionColor: faction.color,
 			factionLogo: faction.logo,
 			format,
-			points: armyPoints(entries, units, upgradeIndex) + rosterPickPoints(picks, upgradeIndex),
+			points:
+				armyPoints(entries, units, upgradeIndex, itemIndex) + rosterPickPoints(picks, upgradeIndex),
 			pointCap: ARMY_FORMAT_POINTS[format],
 			lines: collapse(
-				resolveArmyEntries(
-					entries,
-					units,
-					catalog.units.mounts,
-					upgradeIndex,
-					indexArmyRules(catalog.items)
-				),
+				resolveArmyEntries(entries, units, catalog.units.mounts, upgradeIndex, itemIndex),
 				entries
 			),
 			picks: picks.map((pick) => ({

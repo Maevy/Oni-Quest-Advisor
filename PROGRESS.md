@@ -52,6 +52,21 @@ persisted online shape needs the same conversation.
 
 ## What's next
 
+**Unreleased on develop: the Kassen Buki conditional costs** (2026-12-16, playtest bug report) —
+Clan Champion was paying 2 for Kassen Buki: Yari-tsukai although its printed primary weapon is a
+Spear and the upgrade's own text says 1. The fix is a curated `costIfPrimaryWeapon` spec field
+(importer table `UPGRADE_CONDITIONAL_COSTS`), evaluated by `upgradeBaseCost` against the **base**
+unit's first weapon-category inventory slot — reading the upgraded unit would flip the picked
+upgrade's own cost back, because the Kassen Buki replace that weapon. Daikyuu-tsukai's identical
+Short Bow condition (Bushi Attendant, 2 instead of 3) rode along. The discount threads through
+picker, chips, detail dialog, row points, army total, army sheet and the Chiyo card; the Paimon
+reduction stacks on top (min 1); unassigned catalog/pool rows keep the catalog price. Army codes
+and the Guildhall export are untouched (the field is invisible to the fingerprint and the export
+writes Freecompany's own costs). Verified: 1055 unit tests (5 new domain cases + 2 real-content
+store cases), a 17-assertion Edge harness (`kassen-cost.mjs`), and the upgrade-card (14) and
+mounted-card (34) regressions re-run green — the latter minted the same `afwh:0s:1a` code, so
+codes in the wild still decode. Specs 05/08 and QWEN.md carry the rule.
+
 **Shipped in v0.17.0: the Stats view** (2026-12-08) — see `ARCHIVE.md` for the decisions and
 traps. Its open threads live in spec 15: the **duo split screen** (the seat-stacked column is
 its groundwork, deliberately unbuilt), mission-aware highlighting, and a filter for long
