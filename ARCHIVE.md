@@ -16,6 +16,56 @@ worth knowing before touching the code.
 
 ---
 
+## v0.18.0 — roster sublists (2026-12-18, 2 commits)
+
+`git log v0.17.2..v0.18.0`. **No database wipe** — the diff over the persisted paths
+(`domain/online.ts`, `lib/server`, `routes/api`) is empty; the feature is client-only
+(an additive save field, the cut builder's reuse, four dialogs and the page wiring).
+A roster is "everything I bring" (125 points); a match is only 85. The cut-down
+builder already existed but was reachable only from online prep and handed its result
+straight to the match, never saved. Roster sublists add the missing persistence: cut
+several tailored Standard lists from one roster in advance — "List against Goblins",
+"List against Onis" — and field whichever suits the opponent.
+
+A sublist is an ordinary Standard save plus one additive field, `SavedArmy.rosterId`,
+pointing at its roster save. The code carries the whole list as always; `rosterId` is
+local metadata that never travels in a code, so a shared or imported sublist is a
+plain Standard army with no parent. Roster saves are immutable snapshots (editing a
+roster means load and save-as-new), so a sublist can never drift out of sync with the
+roster it was cut from. **Create** from Load Army's Roster tab (✂ → constrained cut →
+Accept → Save Sublist dialog); **edit** by loading the sublist (Standard tab,
+"↳ sublist from {roster}" badge) which reopens the cut pre-filled inside the parent's
+budgets and updates the same save in place; the Roster tab also nests each roster's
+sublists beneath its row. **Pick** nested under the roster in the mission Pick Army
+dialog (every row carries its faction logo on the right) and under "Or field a saved
+sublist" in online prep. **Share** via a Share button beside Accept on a sublist cut,
+sharing the cut as a plain Standard list. **Delete a roster** and its sublists survive
+as standalone Standard saves, the pointer dropped.
+
+### Rulings and traps worth carrying
+
+- **The sublist shares as a plain list, never as a sublist.** `rosterId` is metadata,
+  not in the code, so a recipient imports an ordinary Standard army. The Share button
+  is gated to sublist cuts (`sublistCut !== null`) — an online match cut shows no
+  Share, keeping its list private. The user moved Share off the Load-dialog rows onto
+  the cut builder beside Accept ("we dont need it in the load army screen").
+- **A picked sublist keeps its own name; a fresh cut keeps the registered army's.**
+  Online prep matches the roster save by **code**, because the registration is a
+  snapshot with no save id.
+- **The pre-fill replays under the constraint, rejected whole.** `importArmy`'s replay
+  was extracted into a constraint-aware `replayEntries` shared by import, pre-fill and
+  sublist edit; `beginRosterCut(code, existingCut?)` pre-fills (also used by the online
+  "Edit match list", which now reopens the current combat army rather than empty). A
+  pre-fill exceeding the roster is refused, not trimmed.
+- **A roster with no sublist stays out of the mission picker** — it is not fieldable
+  in a mission; only rosters that have sublists appear as groups.
+- **The cut's Add button disables at the roster budget** and a sublist edit opens on
+  the Your-Army panel (`startOnArmyPanel=true`), so the Available panel is off-screen —
+  both cost a harness run before the assertions were corrected.
+- Verified: 1070 unit tests (15 new), a 35-assertion local Edge harness (`sublists.mjs`)
+  and a 9-assertion online one (`online-sublist.mjs`), 0 type/lint errors. Specs 07/08
+  and QWEN.md carry the behaviour.
+
 ## v0.17.2 — the Kassen Buki conditional costs (2026-12-16, 2 commits)
 
 `git log v0.17.1..v0.17.2`. **No database wipe** — the diff over the persisted paths

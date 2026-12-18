@@ -6,10 +6,13 @@ for behaviour see `docs/`. Released history lives in [`ARCHIVE.md`](./ARCHIVE.md
 
 ## Where things stand
 
-- Live at https://oni-quest-advisor.fly.dev/ — latest release **v0.17.2** (tagged on `main`,
-  2026-12-16): the **Kassen Buki conditional costs** hotfix — a Spear-primary model pays 1 for
-  Yari-tsukai, a Short Bow-primary 2 for Daikyuu-tsukai (`costIfPrimaryWeapon`, read against the
-  base unit's printed primary weapon). **No database wipe** — client-only. v0.17.1 (2026-12-09)
+- Live at https://oni-quest-advisor.fly.dev/ — latest release **v0.18.0** (tagged on `main`,
+  2026-12-18): **roster sublists** — named Standard match lists saved attached to a Roster
+  ("List against Goblins"), cut from the Load Army dialog's Roster tab, edited in place inside the
+  parent's budgets, nested under their roster in the mission picker (faction logo on the right) and
+  offered in online prep, shared as a plain Standard list via a Share button beside Accept.
+  **No database wipe** — client-only (an additive `rosterId` save field). v0.17.2 (2026-12-16)
+  was the Kassen Buki conditional costs hotfix; v0.17.1 (2026-12-09)
   was the app logo (main-menu-only WebP wordmark on the `.logo-pool` fade); v0.17.0 (2026-12-08)
   was the Stats view;
   v0.16.0 (2026-12-04) was the Hostile Book; v0.15.0 (2026-12-02)
@@ -53,7 +56,8 @@ persisted online shape needs the same conversation.
 
 ## What's next
 
-**Unreleased on `develop`: roster sublists** (2026-12-18) — a Standard match list saved attached
+**Shipped in v0.18.0: roster sublists** (2026-12-18) — see `ARCHIVE.md` for the rulings and
+traps. A Standard match list saved attached
 to a Roster ("List against Goblins", "List against Onis"), so a tournament roster carries several
 tailored 85-point lists cut from it in advance. A sublist is an ordinary Standard save plus an
 additive `rosterId` pointer (no migration). **Create:** Load Army → Roster tab → per-row ✂ opens

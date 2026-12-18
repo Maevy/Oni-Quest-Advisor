@@ -503,11 +503,14 @@ After code changes, verify with `npm run check`, `npm run lint`, and `npm run te
   Releases fast-forward merge `develop` into `main`, tag **`vX.Y.Z`** (annotated),
   and push branch + tag. Commit messages here are detailed by design — they are the
   authoritative record of why a change was made.
-- Current release: **v0.17.2** (2026-12-16 — the **Kassen Buki conditional costs**: a
-  Spear-primary model pays 1 for Yari-tsukai, a Short Bow-primary 2 for Daikyuu-tsukai;
-  `costIfPrimaryWeapon` is a curated spec field read against the **base** unit's first
-  weapon-category inventory slot, never the upgraded one), tagged on `main` with **no
-  database wipe** — client-only. v0.17.1 (2026-12-09) was the **app logo** (the maintainer's
+- Current release: **v0.18.0** (2026-12-18 — **roster sublists**: a Standard match list saved
+  attached to a Roster via an additive `SavedArmy.rosterId`, cut from the Load Army dialog's Roster
+  tab, edited in place inside the parent's budgets, nested under their roster in the mission picker
+  and offered in online prep, shared as a plain Standard list via a Share button beside Accept),
+  tagged on `main` with **no database wipe** — client-only. v0.17.2 (2026-12-16) was the
+  **Kassen Buki conditional costs** (a Spear-primary model pays 1 for Yari-tsukai, a Short
+  Bow-primary 2 for Daikyuu-tsukai; `costIfPrimaryWeapon` is a curated spec field read against the
+  **base** unit's first weapon-category inventory slot, never the upgraded one). v0.17.1 (2026-12-09) was the **app logo** (the maintainer's
   coloured wordmark as a 237 KB WebP decal, **main-menu only**, on the borderless `.logo-pool`
   radial fade with a sky-700 glow; derived by `scripts/processLogo.mjs --as-is --webp`; the
   legacy lockup is off season select / online create / online join, which name themselves in
