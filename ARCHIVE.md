@@ -66,6 +66,16 @@ as standalone Standard saves, the pointer dropped.
   and a 9-assertion online one (`online-sublist.mjs`), 0 type/lint errors. Specs 07/08
   and QWEN.md carry the behaviour.
 
+Deployed 2026-12-18: staging carried the feature first (image
+`deployment-01MA57RXRCDGGJAQTPF60A3XCY`, the 35-assertion `sublists` harness green against
+its origin), then production from `main` (image `deployment-01MA585V2FJZYS16ZKRM2P3C1H`,
+machine `287e646c41d668`, checks good). `/api/health` kept its pre-deploy `dbBytes` 356352
+byte-for-byte with 11 closed / 25 finished games preserved — the no-wipe evidence; the
+active count drifted 4→3 with live traffic between reads, not a wipe. The 10-assertion
+production smoke (`prod-smoke-0180.mjs`) read the v0.18.0 pill and cut a sublist from a
+seeded roster end to end (✂ → constrained builder with Accept + Share → Save Sublist →
+nested under its roster on the Roster tab).
+
 ## v0.17.2 — the Kassen Buki conditional costs (2026-12-16, 2 commits)
 
 `git log v0.17.1..v0.17.2`. **No database wipe** — the diff over the persisted paths
