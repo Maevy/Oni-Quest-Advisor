@@ -19,6 +19,7 @@ import {
 	removeEntryUpgrade,
 	removeRosterPick,
 	rosterPickPoints,
+	savedArmyFormat,
 	toggleArmyMount,
 	unitsForFaction,
 	upgradesForFaction,
@@ -37,7 +38,13 @@ import {
 	type ArmyUpgradeSpec,
 	type SavedArmy
 } from '$lib/domain';
-import { addSavedArmy, loadSavedArmies, removeSavedArmy } from '$lib/data/savedArmies';
+import {
+	addSavedArmy,
+	detachSublists,
+	loadSavedArmies,
+	removeSavedArmy,
+	updateSavedArmy
+} from '$lib/data/savedArmies';
 import { contentStore } from './content.svelte';
 
 /** In-session army builder state plus the device's saved army lists. */
@@ -52,6 +59,12 @@ class ArmyBuilderStore {
 	rosterPicks = $state<ArmyRosterPick[]>([]);
 	/** Budgets while a roster is being cut down to a match list; null in the free builder. */
 	constraint = $state<ArmyConstraint | null>(null);
+	/**
+	 * The roster a cut will be **saved** against, when it is a sublist build rather than an online
+	 * match cut. `sublistId` is the save being edited, or null for a new sublist. An online cut
+	 * leaves this null — its Accept hands the code to the match instead of saving.
+	 */
+	sublistCut = $state<{ rosterId: string; sublistId: string | null } | null>(null);
 
 	points = $derived(
 		armyPoints(this.entries, this.units, this.upgradeIndex, this.itemIndex) +
@@ -110,6 +123,7 @@ class ArmyBuilderStore {
 		this.entries = [];
 		this.rosterPicks = [];
 		this.constraint = null;
+		this.sublistCut = null;
 		this.startOnArmyPanel = false;
 	}
 
@@ -227,17 +241,99 @@ class ArmyBuilderStore {
 	/**
 	 * Opens a constrained build: the roster code becomes the budget and the list starts empty in
 	 * Standard format. Returns the decode error, or null on success.
+	 *
+	 * `existingCut` pre-fills the build from a prior Standard cut of the same roster — an online
+	 * "Edit match list" or a saved sublist being reopened — replayed under the same budgets so it
+	 * can never exceed what the roster held.
 	 */
-	beginRosterCut(code: string): ArmyCodeDecodeError | null {
+	beginRosterCut(code: string, existingCut?: string): ArmyCodeDecodeError | null {
 		const decoded = decodeArmy(code, this.codeCatalog);
 		if (!decoded.ok) return decoded.error;
 		if (decoded.list.format !== 'roster') return 'invalid';
+		const constraint = constraintFromRoster(decoded.list.entries, decoded.list.picks);
+		let entries: ArmyEntry[] = [];
+		let startOnArmyPanel = false;
+		if (existingCut !== undefined) {
+			const cut = decodeArmy(existingCut, this.codeCatalog);
+			if (!cut.ok) return cut.error;
+			if (cut.list.format !== 'standard' || cut.list.factionId !== decoded.list.factionId) {
+				return 'invalid';
+			}
+			const replayed = this.replayEntries(cut.list.entries, decoded.list.factionId, constraint);
+			if (replayed === null) return 'invalid';
+			entries = replayed;
+			startOnArmyPanel = true;
+		}
 		this.factionId = decoded.list.factionId;
 		this.format = 'standard';
-		this.entries = [];
+		this.entries = entries;
 		this.rosterPicks = [];
-		this.constraint = constraintFromRoster(decoded.list.entries, decoded.list.picks);
-		this.startOnArmyPanel = false;
+		this.constraint = constraint;
+		this.sublistCut = null;
+		this.startOnArmyPanel = startOnArmyPanel;
+		return null;
+	}
+
+	/**
+	 * Opens a new sublist cut from a saved roster: the constrained builder plus the session that
+	 * makes Accept save the result attached to this roster rather than hand it to a match.
+	 */
+	beginSublistCut(roster: SavedArmy): ArmyCodeDecodeError | null {
+		const error = this.beginRosterCut(roster.code);
+		if (error !== null) return error;
+		this.sublistCut = { rosterId: roster.id, sublistId: null };
+		return null;
+	}
+
+	/**
+	 * Reopens a saved sublist for editing: the parent roster's budgets, pre-filled with the
+	 * sublist's picks. A sublist whose roster save is gone loads as an ordinary free Standard list
+	 * instead — the pointer is dropped on delete, so this is only a guard against a stale store.
+	 */
+	beginSublistEdit(sublist: SavedArmy): ArmyCodeDecodeError | null {
+		const roster = this.savedArmies.find((army) => army.id === sublist.rosterId);
+		if (!roster) return this.importArmy(sublist.code);
+		const error = this.beginRosterCut(roster.code, sublist.code);
+		if (error !== null) return error;
+		this.sublistCut = { rosterId: roster.id, sublistId: sublist.id };
+		return null;
+	}
+
+	/**
+	 * Persists the open sublist cut under a name — a new save attached to the roster, or an update
+	 * of the sublist being edited. Null on success, an error message otherwise. Accept's guards
+	 * apply: an empty or over-cap cut refuses.
+	 */
+	saveSublist(name: string): string | null {
+		const session = this.sublistCut;
+		if (session === null || this.factionId === null) return 'No roster cut is open.';
+		const trimmed = name.trim();
+		if (trimmed === '') return 'Give the sublist a name first.';
+		const code = this.acceptCut();
+		if (code === null) {
+			return this.entries.length === 0
+				? 'Add at least one model from your roster.'
+				: 'Over the 85-point cap — remove models to save.';
+		}
+		const existing =
+			session.sublistId !== null
+				? this.savedArmies.find((army) => army.id === session.sublistId)
+				: undefined;
+		if (existing) {
+			updateSavedArmy({ ...existing, name: trimmed, code });
+		} else {
+			addSavedArmy({
+				id: crypto.randomUUID(),
+				name: trimmed,
+				factionId: this.factionId,
+				code,
+				createdAt: new Date().toISOString(),
+				format: 'standard',
+				rosterId: session.rosterId
+			});
+		}
+		this.sublistCut = null;
+		this.refreshSavedArmies();
 		return null;
 	}
 
@@ -303,6 +399,9 @@ class ArmyBuilderStore {
 
 	/** Deletes a saved army from the device. */
 	deleteSavedArmy(armyId: string): void {
+		const army = this.savedArmies.find((candidate) => candidate.id === armyId);
+		// A deleted roster leaves its sublists behind as standalone Standard saves.
+		if (army && savedArmyFormat(army) === 'roster') detachSublists(armyId);
 		removeSavedArmy(armyId);
 		this.refreshSavedArmies();
 	}
@@ -316,29 +415,69 @@ class ArmyBuilderStore {
 		const decoded = decodeArmy(code, this.codeCatalog);
 		if (!decoded.ok) return decoded.error;
 		const { factionId, format, entries } = decoded.list;
+		const next = this.replayEntries(entries, factionId, null);
+		if (next === null) return 'invalid';
+		const availableUpgrades = upgradesForFaction(factionId, contentStore.armyUpgrades);
+		let nextPicks: ArmyRosterPick[] = [];
+		for (const pick of decoded.list.picks ?? []) {
+			for (let copy = 0; copy < pick.qty; copy++) {
+				const grown = addRosterPick(nextPicks, pick.id, availableUpgrades);
+				if (grown === nextPicks) return 'invalid';
+				nextPicks = grown;
+			}
+		}
+		this.factionId = factionId;
+		this.format = format;
+		this.entries = next;
+		this.rosterPicks = nextPicks;
+		// An import replaces the whole list, so any budget left over from a cut would be wrong.
+		this.constraint = null;
+		this.sublistCut = null;
+		this.startOnArmyPanel = true;
+		return null;
+	}
+
+	/**
+	 * Replays a decoded list's copies, mounts and upgrades through the same guards the interactive
+	 * builder uses, so a replay can never yield an illegal army. With a constraint the roster's
+	 * budgets gate each pick too — a cut pre-fill that exceeds them is rejected whole. Returns the
+	 * rebuilt entries, or null when any pick is blocked.
+	 */
+	private replayEntries(
+		listEntries: ArmyEntry[],
+		factionId: ArmyFactionId,
+		constraint: ArmyConstraint | null
+	): ArmyEntry[] | null {
 		const units = unitsForFaction(factionId, contentStore.armyUnits);
 		const unitIds = new Set(units.map((unit) => unit.id));
 		const upgradeIds = new Set(
 			upgradesForFaction(factionId, contentStore.armyUpgrades).map((upgrade) => upgrade.id)
 		);
-		for (const entry of entries) {
-			if (!unitIds.has(entry.unitId)) return 'invalid';
+		for (const entry of listEntries) {
+			if (!unitIds.has(entry.unitId)) return null;
 			for (const upgradeId of entry.upgrades ?? []) {
-				if (!upgradeIds.has(upgradeId)) return 'invalid';
+				if (!upgradeIds.has(upgradeId)) return null;
 			}
 		}
 		let next: ArmyEntry[] = [];
-		for (const entry of entries) {
+		for (const entry of listEntries) {
+			if (constraint !== null && constraintUnitRoom(constraint, next, entry.unitId) < 1)
+				return null;
 			const before = next.length;
 			next = addArmyUnit(next, entry.unitId, units, entry.id);
-			if (next.length === before) return 'invalid';
-			if (entry.mounted) next = toggleArmyMount(next, entry.id, units);
+			if (next.length === before) return null;
+			if (entry.mounted) {
+				if (constraint !== null && constraintMountRoom(constraint, next, entry.unitId) < 1) {
+					return null;
+				}
+				next = toggleArmyMount(next, entry.id, units);
+			}
 		}
 		const upgradeIndex = indexArmyRules(contentStore.armyUpgrades);
-		for (const entry of entries) {
+		for (const entry of listEntries) {
 			for (const upgradeId of entry.upgrades ?? []) {
 				const upgrade = upgradeIndex[upgradeId];
-				if (!upgrade) return 'invalid';
+				if (!upgrade) return null;
 				const choice = entry.upgradeChoices?.[upgradeId];
 				const before = next;
 				next = addEntryUpgrade(
@@ -355,28 +494,13 @@ class ArmyBuilderStore {
 						optionId: choice?.option,
 						itemId: choice?.itemId,
 						removedElement: choice?.removedElement
-					}
+					},
+					constraint
 				);
-				if (next === before) return 'invalid';
+				if (next === before) return null;
 			}
 		}
-		const availableUpgrades = upgradesForFaction(factionId, contentStore.armyUpgrades);
-		let nextPicks: ArmyRosterPick[] = [];
-		for (const pick of decoded.list.picks ?? []) {
-			for (let copy = 0; copy < pick.qty; copy++) {
-				const grown = addRosterPick(nextPicks, pick.id, availableUpgrades);
-				if (grown === nextPicks) return 'invalid';
-				nextPicks = grown;
-			}
-		}
-		this.factionId = factionId;
-		this.format = format;
-		this.entries = next;
-		this.rosterPicks = nextPicks;
-		// An import replaces the whole list, so any budget left over from a cut would be wrong.
-		this.constraint = null;
-		this.startOnArmyPanel = true;
-		return null;
+		return next;
 	}
 
 	/** Resets the builder when returning to the main menu. */
@@ -386,6 +510,7 @@ class ArmyBuilderStore {
 		this.entries = [];
 		this.rosterPicks = [];
 		this.constraint = null;
+		this.sublistCut = null;
 		this.startOnArmyPanel = false;
 	}
 }

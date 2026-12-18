@@ -23,6 +23,7 @@
 		resolveArmyEntries,
 		savedArmyFormat,
 		seatPublishedRoster,
+		sublistsForRoster,
 		summonableUnits,
 		tournamentReportMatches,
 		tournamentReportStats,
@@ -440,6 +441,40 @@
 			: null
 	);
 
+	// The prep screen offers this device's saved sublists of the registered roster. A resume lands
+	// straight on it, so the saves are re-read here rather than relying on a picker having opened.
+	$effect(() => {
+		if (navigationStore.screen === 'online-game' && onlineGameStore.view?.phase === 'prep') {
+			armyBuilderStore.refreshSavedArmies();
+		}
+	});
+
+	/**
+	 * The own seat's saved sublists, when it registered a Roster this device still holds. The
+	 * registration is a snapshot with no save id, so the roster save is matched by its code.
+	 */
+	let onlinePrepSublists = $derived.by(() => {
+		const view = onlineGameStore.view;
+		if (!view || view.phase !== 'prep') return [];
+		const registered = view.self.army;
+		if (pickedArmyFormat(registered) !== 'roster') return [];
+		const rosterSave = armyBuilderStore.savedArmies.find(
+			(army) => savedArmyFormat(army) === 'roster' && army.code === registered.code
+		);
+		return rosterSave ? sublistsForRoster(armyBuilderStore.savedArmies, rosterSave.id) : [];
+	});
+
+	/** Fields a saved sublist as this seat's match list, skipping the fresh cut. */
+	function pickOnlineSublist(sublist: SavedArmy): void {
+		onlineCutError = null;
+		void onlineGameStore.setCombatArmy({
+			name: sublist.name,
+			factionId: sublist.factionId,
+			code: sublist.code,
+			format: 'standard'
+		});
+	}
+
 	/** Assigns the Leader, declaring the two statistics the initiative roll will need. */
 	function assignLeader(row: ArmyRosterRow): void {
 		void onlineGameStore.setLeader({
@@ -680,6 +715,10 @@
 	// --- cutting a registered Roster army down to a match list ---
 	let onlineCutError = $state<string | null>(null);
 
+	// --- saving a sublist cut from a saved roster ---
+	let showSaveSublist = $state(false);
+	let sublistEditName = $state('');
+
 	/**
 	 * Borrows the army builder for the online prep step. The catalogs are loaded first because a
 	 * reload lands straight on this screen without ever passing the picker that loads them, and
@@ -690,7 +729,9 @@
 		const registered = onlineGameStore.view?.self.army ?? null;
 		if (registered === null) return;
 		await contentStore.loadArmy();
-		const error = armyBuilderStore.beginRosterCut(registered.code);
+		// Editing an existing match list reopens it pre-filled; a first cut starts empty.
+		const existing = onlineGameStore.view?.self.combatArmy?.code;
+		const error = armyBuilderStore.beginRosterCut(registered.code, existing);
 		if (error === 'roster-mismatch') {
 			onlineCutError = 'Your roster was built with a different army roster version.';
 			return;
@@ -727,6 +768,17 @@
 
 	/** Hands the finished cut to the match. The code is read before leaving wipes the builder. */
 	function acceptRosterCut(): void {
+		// A sublist cut saves instead of handing to a match: Accept opens the name dialog, and the
+		// builder stays open behind it so Cancel returns to the cut.
+		if (armyBuilderStore.sublistCut !== null) {
+			const session = armyBuilderStore.sublistCut;
+			sublistEditName =
+				session.sublistId !== null
+					? (armyBuilderStore.savedArmies.find((army) => army.id === session.sublistId)?.name ?? '')
+					: '';
+			showSaveSublist = true;
+			return;
+		}
 		const code = armyBuilderStore.acceptCut();
 		const registered = onlineGameStore.view?.self.army ?? null;
 		navigationStore.leaveArmyBuilder();
@@ -999,6 +1051,8 @@
 	let showPickArmy = $state(false);
 	let showCreateArmyPrompt = $state(false);
 	let pickArmies = $state<SavedArmy[]>([]);
+	/** Rosters with their sublists, for the mission slots; empty for every other format. */
+	let pickRosterGroups = $state<{ roster: SavedArmy; sublists: SavedArmy[] }[]>([]);
 	/** Which slot the picker is choosing for: a briefing seat, or the tournament organizer. */
 	let pickTarget = $state<string | null>(null);
 
@@ -1044,7 +1098,21 @@
 			return;
 		}
 		pickTarget = slotId;
-		pickArmies = listed;
+		if (format === 'standard') {
+			// Mission runs field Standard lists: standalone saves flat, plus each roster that has
+			// sublists as a group. A roster with no sublist is not fieldable, so it stays out.
+			pickArmies = listed.filter((army) => !army.rosterId);
+			pickRosterGroups = armyBuilderStore.savedArmies
+				.filter((army) => savedArmyFormat(army) === 'roster')
+				.map((roster) => ({
+					roster,
+					sublists: sublistsForRoster(armyBuilderStore.savedArmies, roster.id)
+				}))
+				.filter((group) => group.sublists.length > 0);
+		} else {
+			pickArmies = listed;
+			pickRosterGroups = [];
+		}
 		showPickArmy = true;
 	}
 
@@ -1102,13 +1170,31 @@
 
 	// Save/Load Army dialogs
 	let showSaveArmy = $state(false);
-	let showShareArmy = $state(false);
+	/** The code the Share Army dialog offers: the builder's current list, or a saved sublist's. */
+	let shareCode = $state<string | null>(null);
 	let showLoadArmy = $state(false);
 	let loadFilter = $state<ArmyFormat>('standard');
 	let savedArmyGroups = $derived(
 		groupSavedArmies(
 			armyBuilderStore.savedArmies.filter((army) => savedArmyFormat(army) === loadFilter),
 			contentStore.armyFactions.map((faction) => faction.id)
+		)
+	);
+	/** Roster save id → name, for the "sublist from …" badge on sublist rows in the Load dialog. */
+	let rosterNameById = $derived(
+		Object.fromEntries(
+			armyBuilderStore.savedArmies
+				.filter((army) => savedArmyFormat(army) === 'roster')
+				.map((army) => [army.id, army.name])
+		)
+	);
+	/** Roster save id → its sublists, nested under the roster row on the Load dialog's Roster tab. */
+	let sublistsByRoster = $derived(
+		Object.fromEntries(
+			armyBuilderStore.savedArmies
+				.filter((army) => savedArmyFormat(army) === 'roster')
+				.map((roster) => [roster.id, sublistsForRoster(armyBuilderStore.savedArmies, roster.id)])
+				.filter(([, sublists]) => sublists.length > 0)
 		)
 	);
 
@@ -1256,9 +1342,12 @@
 		mountBlock={(entryId) => armyBuilderStore.mountBlock(entryId)}
 		poolRemaining={armyBuilderStore.poolRemaining}
 		onAccept={acceptRosterCut}
+		onShareCut={armyBuilderStore.sublistCut !== null
+			? () => (shareCode = armyBuilderStore.exportArmyCode())
+			: undefined}
 		onReturn={() => navigationStore.leaveArmyBuilder()}
 		onSetFormat={requestFormat}
-		onShareArmy={() => (showShareArmy = true)}
+		onShareArmy={() => (shareCode = armyBuilderStore.exportArmyCode())}
 		onSaveArmy={() => (showSaveArmy = true)}
 		rosterPicks={armyBuilderStore.rosterPicks}
 		onAddPick={(upgradeId) => armyBuilderStore.addRosterPick(upgradeId)}
@@ -1331,6 +1420,8 @@
 			rosterViews={onlineRosterViews}
 			combatView={onlineCombatView}
 			onCutArmy={() => void openRosterCut()}
+			sublists={onlinePrepSublists}
+			onPickSublist={pickOnlineSublist}
 			onSetLeader={assignLeader}
 			onAdvance={() => onlineGameStore.advancePhase()}
 			onCloseGame={() => onlineGameStore.closeGame()}
@@ -1855,27 +1946,51 @@
 	/>
 {/if}
 
-{#if showShareArmy}
-	<ShareArmyDialog
-		code={armyBuilderStore.exportArmyCode() ?? ''}
-		origin={window.location.origin}
-		onClose={() => (showShareArmy = false)}
-	/>
-{/if}
-
 {#if showLoadArmy}
 	<LoadArmyDialog
 		groups={savedArmyGroups}
 		factions={contentStore.armyFactions}
 		filter={loadFilter}
 		onSetFilter={(format) => (loadFilter = format)}
-		onLoad={(army) => armyBuilderStore.importArmy(army.code)}
+		onLoad={(army) =>
+			army.rosterId
+				? armyBuilderStore.beginSublistEdit(army)
+				: armyBuilderStore.importArmy(army.code)}
 		onLoaded={() => {
 			showLoadArmy = false;
 			navigationStore.openImportedArmy();
 		}}
 		onDelete={(army) => armyBuilderStore.deleteSavedArmy(army.id)}
+		onCutSublist={(roster) => armyBuilderStore.beginSublistCut(roster)}
+		rosterNames={rosterNameById}
+		{sublistsByRoster}
 		onCancel={() => (showLoadArmy = false)}
+	/>
+{/if}
+
+<!-- The Share Army dialog offers the builder's current list or a sublist cut beside Accept. The
+     code is the list alone — a sublist shares as a plain Standard army, no roster attachment. -->
+{#if shareCode !== null}
+	<ShareArmyDialog
+		code={shareCode}
+		origin={window.location.origin}
+		onClose={() => (shareCode = null)}
+	/>
+{/if}
+
+{#if showSaveSublist}
+	<SaveArmyDialog
+		title={armyBuilderStore.sublistCut?.sublistId ? 'Update Sublist' : 'Save Sublist'}
+		initialName={sublistEditName}
+		onSave={(name) => {
+			const error = armyBuilderStore.saveSublist(name);
+			if (error === null) {
+				showSaveSublist = false;
+				navigationStore.leaveArmyBuilder();
+			}
+			return error;
+		}}
+		onCancel={() => (showSaveSublist = false)}
 	/>
 {/if}
 
@@ -1915,6 +2030,7 @@
 	<PickArmyDialog
 		armies={pickArmies}
 		factions={contentStore.armyFactions}
+		rosterGroups={pickRosterGroups}
 		note={pickTarget === 'tournament' || pickTarget === 'tournament-join'
 			? 'Roster-format armies (125 points). The list is attached as it is now.'
 			: pickTarget === 'online-create' || pickTarget === 'online-join'
@@ -1922,7 +2038,9 @@
 				: undefined}
 		onPick={selectPickedArmy}
 		onImportCode={allowsCodeImport(pickTarget) ? importPickedArmyCode : undefined}
-		onCreate={allowsCodeImport(pickTarget) && pickArmies.length === 0
+		onCreate={allowsCodeImport(pickTarget) &&
+		pickArmies.length === 0 &&
+		pickRosterGroups.length === 0
 			? () => {
 					showPickArmy = false;
 					navigationStore.selectArmyBuilder();

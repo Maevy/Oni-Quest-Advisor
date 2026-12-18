@@ -53,6 +53,23 @@ persisted online shape needs the same conversation.
 
 ## What's next
 
+**Unreleased on `develop`: roster sublists** (2026-12-18) — a Standard match list saved attached
+to a Roster ("List against Goblins", "List against Onis"), so a tournament roster carries several
+tailored 85-point lists cut from it in advance. A sublist is an ordinary Standard save plus an
+additive `rosterId` pointer (no migration). **Create:** Load Army → Roster tab → per-row ✂ opens
+the constrained cut builder; Accept opens a Save Sublist dialog and saves attached. **Edit:**
+loading a sublist (Standard tab, "↳ from {roster}" badge) reopens the cut pre-filled inside the
+parent's budgets; Accept updates the same save in place. **Pick:** the mission Pick Army dialog
+nests each roster's sublists under a roster header; online prep offers them under "Or field a
+saved sublist" beside the fresh cut (a picked sublist keeps its own name; a fresh cut keeps the
+registered army's). **Delete roster:** sublists survive as standalone Standard saves, pointer
+dropped. The online "Edit match list" also now reopens pre-filled from the current combat army.
+Reuses `domain/armyConstraint.ts` and the borrowed-builder UI unchanged; `importArmy`'s replay was
+extracted into a constraint-aware `replayEntries` shared by import, pre-fill and sublist edit.
+**No database wipe** — client-only (the online shape is untouched; `setCombatArmy` is the existing
+path). Verified: 1070 unit tests (15 new), a 25-assertion local Edge harness (`sublists.mjs`) and a
+9-assertion online one (`online-sublist.mjs`), 0 type/lint errors. Specs 07/08 and QWEN.md carry it.
+
 **Shipped in v0.17.2: the Kassen Buki conditional costs** (2026-12-16, playtest bug report) —
 see `ARCHIVE.md` for the rulings and traps. Clan Champion was paying 2 for Kassen Buki:
 Yari-tsukai although its printed primary weapon is a Spear and the upgrade's own text says 1.

@@ -5,11 +5,18 @@
 		/** Persists the army under the given name; null on success, the error otherwise. */
 		onSave: (name: string) => string | null;
 		onCancel: () => void;
+		/** Heading; defaults to the free builder's "Save Army". */
+		title?: string;
+		/** Pre-filled name, for editing an existing save. */
+		initialName?: string;
 	};
 
-	let { onSave, onCancel }: Props = $props();
+	let { onSave, onCancel, title = 'Save Army', initialName = '' }: Props = $props();
 
-	let name = $state('');
+	// Initial value only — the dialog remounts per open, and later prop changes shouldn't
+	// override what the player is typing.
+	// svelte-ignore state_referenced_locally
+	let name = $state(initialName);
 	let error = $state<string | null>(null);
 
 	$effect(() => onEscapeKey(onCancel));
@@ -29,7 +36,7 @@
 	<div
 		class="w-full max-w-sm rounded-2xl border border-slate-700/50 bg-slate-800/80 p-5 backdrop-blur"
 	>
-		<h2 class="text-center text-lg font-semibold text-slate-100">Save Army</h2>
+		<h2 class="text-center text-lg font-semibold text-slate-100">{title}</h2>
 		<input
 			type="text"
 			bind:value={name}

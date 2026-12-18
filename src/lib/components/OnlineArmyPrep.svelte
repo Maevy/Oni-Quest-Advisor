@@ -7,7 +7,8 @@
 		OnlineGameView,
 		PickedArmy,
 		PlayerKey,
-		PublicArmy
+		PublicArmy,
+		SavedArmy
 	} from '$lib/domain';
 	import ArmyBadge from './ArmyBadge.svelte';
 	import ConfirmDialog from './ConfirmDialog.svelte';
@@ -28,6 +29,10 @@
 		combatView: ArmyView | null;
 		/** Opens the borrowed army builder on this seat's registered Roster army. */
 		onCutArmy: () => void;
+		/** This device's saved sublists of the own registered roster; empty when it has none. */
+		sublists?: SavedArmy[];
+		/** Fields a saved sublist as this seat's match list, skipping the fresh cut. */
+		onPickSublist?: (sublist: SavedArmy) => void;
 		onSetLeader: (row: ArmyRosterRow) => void;
 		onAdvance: () => Promise<void>;
 		onCloseGame: () => Promise<void>;
@@ -45,6 +50,8 @@
 		rosterViews,
 		combatView,
 		onCutArmy,
+		sublists = [],
+		onPickSublist,
 		onSetLeader,
 		onAdvance,
 		onCloseGame,
@@ -201,6 +208,24 @@
 						<p class="text-xs text-slate-200">
 							Your registered army is already a legal match list.
 						</p>
+					{/if}
+					{#if panel.isRoster && sublists.length > 0 && onPickSublist}
+						<h3 class="pt-1 text-xs font-semibold tracking-wide text-sky-300 uppercase">
+							Or field a saved sublist
+						</h3>
+						<div class="flex flex-col gap-1.5">
+							{#each sublists as sublist (sublist.id)}
+								<button
+									type="button"
+									disabled={acting}
+									class="flex items-center justify-between gap-2 rounded-xl border-2 border-slate-600/60 bg-slate-900/60 px-3 py-2 text-left text-sm text-slate-100 transition enabled:hover:bg-slate-800/60 disabled:cursor-not-allowed disabled:opacity-50"
+									onclick={() => onPickSublist(sublist)}
+								>
+									<span class="min-w-0 truncate font-semibold">{sublist.name}</span>
+									<span class="shrink-0 text-xs text-slate-400">Standard</span>
+								</button>
+							{/each}
+						</div>
 					{/if}
 					{#if panel.ready && combatView}
 						<h3 class="pt-1 text-xs font-semibold tracking-wide text-sky-300 uppercase">

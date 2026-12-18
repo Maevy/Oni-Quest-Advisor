@@ -20,11 +20,28 @@
 		/** Fires once the exit fade has run and the import succeeded. */
 		onLoaded: (army: SavedArmy) => void;
 		onDelete: (army: SavedArmy) => void;
+		/** Opens a sublist cut from a saved roster; null on success, the decode error otherwise. */
+		onCutSublist?: (roster: SavedArmy) => ArmyCodeDecodeError | null;
+		/** Roster save id → name, for the "sublist from …" badge on sublist rows. */
+		rosterNames?: Record<string, string>;
+		/** Roster save id → its sublists, nested under the roster row on the Roster tab. */
+		sublistsByRoster?: Record<string, SavedArmy[]>;
 		onCancel: () => void;
 	};
 
-	let { groups, factions, filter, onSetFilter, onLoad, onLoaded, onDelete, onCancel }: Props =
-		$props();
+	let {
+		groups,
+		factions,
+		filter,
+		onSetFilter,
+		onLoad,
+		onLoaded,
+		onDelete,
+		onCutSublist,
+		rosterNames = {},
+		sublistsByRoster = {},
+		onCancel
+	}: Props = $props();
 
 	function filterTabClasses(target: ArmyFormat): string {
 		return filter === target ? 'bg-sky-500/20 text-sky-100' : 'text-slate-400';
@@ -77,6 +94,17 @@
 		}
 		error = null;
 		closeThen(() => onLoaded(army));
+	}
+
+	function requestCut(roster: SavedArmy): void {
+		if (closing || !onCutSublist) return;
+		const result = onCutSublist(roster);
+		if (result) {
+			error = { armyId: roster.id, message: ERROR_MESSAGES[result] };
+			return;
+		}
+		error = null;
+		closeThen(() => onLoaded(roster));
 	}
 
 	function requestCancel(): void {
@@ -182,9 +210,25 @@
 											>
 												{factionOf(group.factionId)?.name ?? group.factionId}
 											</span>
+											{#if filter === 'standard' && army.rosterId && rosterNames[army.rosterId]}
+												<span class="block truncate text-xs text-slate-400">
+													↳ sublist from {rosterNames[army.rosterId]}
+												</span>
+											{/if}
 										</span>
 									</span>
 								</button>
+								{#if filter === 'roster' && onCutSublist}
+									<button
+										type="button"
+										aria-label={'Cut a sublist from ' + army.name}
+										title="Cut a sublist"
+										class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-emerald-500/50 bg-slate-900/60 text-sm font-bold text-emerald-300 transition hover:bg-emerald-500/10 active:bg-emerald-500/20"
+										onclick={() => requestCut(army)}
+									>
+										✂
+									</button>
+								{/if}
 								<button
 									type="button"
 									aria-label={'Delete ' + army.name}
@@ -196,6 +240,37 @@
 							</div>
 							{#if error?.armyId === army.id}
 								<p class="mt-1 text-xs text-red-400" role="alert">{error.message}</p>
+							{/if}
+							{#if filter === 'roster' && sublistsByRoster[army.id]?.length}
+								<ul class="mt-1 flex flex-col gap-1 pl-6">
+									{#each sublistsByRoster[army.id] as sublist (sublist.id)}
+										<li>
+											<div class="flex items-center gap-1.5">
+												<button
+													type="button"
+													class="min-w-0 flex-1 rounded-lg border border-slate-700/40 bg-slate-900/40 px-3 py-2 text-left transition hover:bg-slate-800/60 active:bg-slate-800/80"
+													onclick={() => requestLoad(sublist)}
+												>
+													<span class="block truncate text-sm font-medium text-slate-100">
+														{sublist.name}
+													</span>
+													<span class="block truncate text-xs text-slate-400">Sublist</span>
+												</button>
+												<button
+													type="button"
+													aria-label={'Delete ' + sublist.name}
+													class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-red-500/50 bg-slate-900/60 text-sm font-bold text-red-300 transition hover:bg-red-500/10 active:bg-red-500/20"
+													onclick={() => (deleteCandidate = sublist)}
+												>
+													✕
+												</button>
+											</div>
+											{#if error?.armyId === sublist.id}
+												<p class="mt-1 text-xs text-red-400" role="alert">{error.message}</p>
+											{/if}
+										</li>
+									{/each}
+								</ul>
 							{/if}
 						</div>
 					{/each}

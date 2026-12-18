@@ -121,7 +121,15 @@ amber.
   [08-army-builder.md](./08-army-builder.md#cutting-a-roster-down-to-a-match-list).
 - Accepting returns to this screen, now reading **Combat ready**, with the match list badged below
   the registered one and an **Edit match list** button. **The cut stays editable until the table
-  moves on** — leaving preparation is what makes it final.
+  moves on** — leaving preparation is what makes it final. Edit match list reopens the cut
+  **pre-filled** with the current combat army, not empty.
+- A Roster seat whose roster this device still holds as a save also sees its **saved sublists**
+  under _"Or field a saved sublist"_ (see
+  [08-army-builder.md](./08-army-builder.md#roster-sublists)): picking one fields it as the match
+  list directly, skipping the fresh cut. The sublist keeps **its own name**, where a fresh cut
+  keeps the registered army's. The registration is a snapshot with no save id, so the roster save
+  is matched by its code; a device that does not hold the roster save simply sees no sublists and
+  cuts fresh.
 
 Once combat-ready, a seat assigns its **Leader** from the same screen: a **Your Leader** list of
 every copy in the match list, each row showing its name and its **M** and **INT**, chosen with a
@@ -421,10 +429,11 @@ seat in `localStorage` and scores nothing server-side.
   more places than it used to be: a leader who vanishes during **Army Preparation** or **Scheme
   selection** blocks the table just as surely as one who vanishes mid-round, and neither step has a
   timeout.
-- **The cut match list keeps the registered army's name.** Both badges on the preparation screen
-  then read identically apart from their format tag, which is thin evidence that the cut worked.
-  Whether a cut should be named separately (or show its point total, which needs the catalogs the
-  server does not have) is open.
+- **A fresh cut keeps the registered army's name; a picked sublist keeps its own.** Both badges on
+  the preparation screen then read identically apart from their format tag for a fresh cut, which
+  is thin evidence that the cut worked — a sublist's distinct name is clearer. Whether a fresh cut
+  should be named separately (or show its point total, which needs the catalogs the server does
+  not have) is open.
 - **A combat army's legality is the client's word.** `/combat-army` checks that the payload is a
   Standard `PickedArmy` and that the seat had something to cut, but the server has no army
   catalogs, so "≤ 85 points" and "only what the roster held" are enforced by the borrowed builder

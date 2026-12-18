@@ -3,6 +3,7 @@ import {
 	armyStatsEntries,
 	groupSavedArmies,
 	savedArmyFormat,
+	sublistsForRoster,
 	type ArmyView,
 	type SavedArmy
 } from './savedArmy';
@@ -66,6 +67,27 @@ describe('groupSavedArmies', () => {
 	it('ignores armies of factions not in the order list', () => {
 		const armies = [saved('s1', 'sand-kingdoms', '2026-09-01T10:00:00.000Z')];
 		expect(groupSavedArmies(armies, ['helian-league'])).toEqual([]);
+	});
+});
+
+describe('sublistsForRoster', () => {
+	function sublist(id: string, rosterId: string, createdAt: string): SavedArmy {
+		return { ...saved(id, 'helian-league', createdAt), format: 'standard', rosterId };
+	}
+
+	it('returns nothing when no save points at the roster', () => {
+		const armies = [saved('s1', 'helian-league', '2026-09-01T10:00:00.000Z')];
+		expect(sublistsForRoster(armies, 'r1')).toEqual([]);
+	});
+
+	it('returns only the sublists of the given roster, newest first', () => {
+		const armies = [
+			sublist('old', 'r1', '2026-08-01T10:00:00.000Z'),
+			sublist('other', 'r2', '2026-09-01T10:00:00.000Z'),
+			sublist('new', 'r1', '2026-09-01T10:00:00.000Z'),
+			saved('plain', 'helian-league', '2026-09-02T10:00:00.000Z')
+		];
+		expect(sublistsForRoster(armies, 'r1').map((army) => army.id)).toEqual(['new', 'old']);
 	});
 });
 

@@ -6,6 +6,11 @@
 		/** Saved armies of whichever format the caller lists, newest first. */
 		armies: SavedArmy[];
 		factions: ArmyFactionConfig[];
+		/**
+		 * Rosters with their saved sublists, for the mission slots: a roster is not fieldable itself,
+		 * but each of its Standard sublists is. Only rosters that have sublists are passed.
+		 */
+		rosterGroups?: { roster: SavedArmy; sublists: SavedArmy[] }[];
 		/** One line under the heading — what attaching the list means here. */
 		note?: string;
 		/**
@@ -22,6 +27,7 @@
 	let {
 		armies,
 		factions,
+		rosterGroups = [],
 		note = 'The army is attached to this run as it is now.',
 		onImportCode,
 		onCreate,
@@ -58,6 +64,10 @@
 	function factionColor(factionId: string): string {
 		return factions.find((faction) => faction.id === factionId)?.color ?? 'text-slate-200';
 	}
+
+	function factionLogo(factionId: string): string | undefined {
+		return factions.find((faction) => faction.id === factionId)?.logo;
+	}
 </script>
 
 <div
@@ -72,24 +82,83 @@
 	>
 		<h2 class="text-sm font-semibold tracking-wide text-sky-300 uppercase">Pick Army</h2>
 		<p class="mt-1 text-xs text-slate-200">{note}</p>
+		{#if rosterGroups.length > 0}
+			<div class="mt-3 flex flex-col gap-2">
+				{#each rosterGroups as group (group.roster.id)}
+					<div class="rounded-xl border border-slate-700/40 bg-slate-900/40 p-2">
+						<div class="flex items-center gap-2 px-1 pb-1.5">
+							<span class="min-w-0 flex-1">
+								<span class="block truncate text-sm font-semibold text-slate-100">
+									{group.roster.name}
+								</span>
+								<span class="block truncate text-xs {factionColor(group.roster.factionId)}">
+									{factionName(group.roster.factionId)} · Roster
+								</span>
+							</span>
+							{#if factionLogo(group.roster.factionId)}
+								<img
+									src={factionLogo(group.roster.factionId)}
+									alt=""
+									class="h-8 w-8 shrink-0 object-contain"
+								/>
+							{/if}
+						</div>
+						<ul class="flex flex-col gap-1.5">
+							{#each group.sublists as sublist (sublist.id)}
+								<li>
+									<button
+										type="button"
+										class="flex w-full items-center gap-3 rounded-lg border border-slate-600/40 bg-slate-800/60 px-3 py-2 text-left transition hover:bg-slate-700/40 active:bg-slate-700/60"
+										onclick={() => onPick(sublist)}
+									>
+										<span class="min-w-0 flex-1">
+											<span class="block truncate text-sm font-medium text-slate-100">
+												{sublist.name}
+											</span>
+											<span class="mt-0.5 block text-xs text-slate-400">Standard match list</span>
+										</span>
+										{#if factionLogo(sublist.factionId)}
+											<img
+												src={factionLogo(sublist.factionId)}
+												alt=""
+												class="h-8 w-8 shrink-0 object-contain"
+											/>
+										{/if}
+									</button>
+								</li>
+							{/each}
+						</ul>
+					</div>
+				{/each}
+			</div>
+		{/if}
 		{#if armies.length > 0}
 			<ul class="mt-3 flex flex-col gap-2">
 				{#each armies as army (army.id)}
 					<li>
 						<button
 							type="button"
-							class="w-full rounded-xl border border-slate-600/40 bg-slate-900/60 px-3 py-2.5 text-left transition hover:bg-slate-700/40 active:bg-slate-700/60"
+							class="flex w-full items-center gap-3 rounded-xl border border-slate-600/40 bg-slate-900/60 px-3 py-2.5 text-left transition hover:bg-slate-700/40 active:bg-slate-700/60"
 							onclick={() => onPick(army)}
 						>
-							<span class="block text-sm font-semibold text-slate-100">{army.name}</span>
-							<span class="mt-0.5 block text-xs {factionColor(army.factionId)}">
-								{factionName(army.factionId)}
+							<span class="min-w-0 flex-1">
+								<span class="block truncate text-sm font-semibold text-slate-100">{army.name}</span>
+								<span class="mt-0.5 block truncate text-xs {factionColor(army.factionId)}">
+									{factionName(army.factionId)}
+								</span>
 							</span>
+							{#if factionLogo(army.factionId)}
+								<img
+									src={factionLogo(army.factionId)}
+									alt=""
+									class="h-9 w-9 shrink-0 object-contain"
+								/>
+							{/if}
 						</button>
 					</li>
 				{/each}
 			</ul>
-		{:else}
+		{:else if rosterGroups.length === 0}
 			<p class="mt-3 text-xs text-slate-400">No saved armies yet.</p>
 		{/if}
 

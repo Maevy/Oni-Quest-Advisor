@@ -1,10 +1,35 @@
-import { beforeAll, describe, expect, it } from 'vitest';
-import { ARMY_FORMAT_POINTS, primaryWeaponItem, type ArmyFactionId } from '$lib/domain';
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import {
+	ARMY_FORMAT_POINTS,
+	primaryWeaponItem,
+	type ArmyFactionId,
+	type SavedArmy
+} from '$lib/domain';
 import { armyBuilderStore } from './armyBuilder.svelte';
 import { contentStore } from './content.svelte';
+import { addSavedArmy } from '$lib/data/savedArmies';
+
+// Vitest runs in node, where the persistence layer's localStorage does not exist.
+const storage = new Map<string, string>();
+vi.stubGlobal('localStorage', {
+	getItem: (key: string) => storage.get(key) ?? null,
+	setItem: (key: string, value: string) => {
+		storage.set(key, value);
+	},
+	removeItem: (key: string) => {
+		storage.delete(key);
+	}
+});
+
+afterAll(() => vi.unstubAllGlobals());
 
 beforeAll(async () => {
 	await contentStore.loadArmy();
+});
+
+beforeEach(() => {
+	storage.clear();
+	armyBuilderStore.leave();
 });
 
 type Roster = {
@@ -343,5 +368,209 @@ describe('Kassen Buki conditional costs', () => {
 		]);
 		expect(armyBuilderStore.points).toBe(before + 2);
 		armyBuilderStore.leave();
+	});
+});
+
+// --- Roster sublists: a Standard match list saved attached to a Roster. ---
+
+/** A saved roster record for the fixture roster, seeded into the device's saves. */
+function seedRoster(roster: Roster): SavedArmy {
+	const army: SavedArmy = {
+		id: 'roster-1',
+		name: 'My Roster',
+		factionId: roster.factionId,
+		code: roster.code,
+		createdAt: '2026-12-01T10:00:00.000Z',
+		format: 'roster'
+	};
+	addSavedArmy(army);
+	armyBuilderStore.refreshSavedArmies();
+	return army;
+}
+
+describe('beginSublistCut', () => {
+	it('opens a constrained cut bound to the roster save', () => {
+		const roster = buildRoster();
+		const saved = seedRoster(roster);
+		expect(armyBuilderStore.beginSublistCut(saved)).toBeNull();
+		expect(armyBuilderStore.constraint).not.toBeNull();
+		expect(armyBuilderStore.entries).toEqual([]);
+		expect(armyBuilderStore.sublistCut).toEqual({ rosterId: 'roster-1', sublistId: null });
+	});
+
+	it('refuses a roster code from a different roster version', () => {
+		const roster = buildRoster();
+		const saved = { ...seedRoster(roster), code: 'a000:0s:0' };
+		expect(armyBuilderStore.beginSublistCut(saved)).toBe('roster-mismatch');
+		expect(armyBuilderStore.sublistCut).toBeNull();
+	});
+});
+
+describe('saveSublist', () => {
+	it('saves a new Standard sublist attached to the roster', () => {
+		const roster = buildRoster();
+		seedRoster(roster);
+		armyBuilderStore.beginSublistCut(armyBuilderStore.savedArmies[0]!);
+		armyBuilderStore.addUnit(roster.plainUnitId);
+		expect(armyBuilderStore.saveSublist('List against Goblins')).toBeNull();
+		const sublist = armyBuilderStore.savedArmies.find(
+			(army) => army.name === 'List against Goblins'
+		);
+		expect(sublist).toBeDefined();
+		expect(sublist?.rosterId).toBe('roster-1');
+		expect(sublist?.format).toBe('standard');
+		expect(armyBuilderStore.sublistCut, 'the session closes on save').toBeNull();
+	});
+
+	it('refuses a blank name', () => {
+		const roster = buildRoster();
+		seedRoster(roster);
+		armyBuilderStore.beginSublistCut(armyBuilderStore.savedArmies[0]!);
+		armyBuilderStore.addUnit(roster.plainUnitId);
+		expect(armyBuilderStore.saveSublist('   ')).toBe('Give the sublist a name first.');
+	});
+
+	it('refuses an empty cut', () => {
+		const roster = buildRoster();
+		seedRoster(roster);
+		armyBuilderStore.beginSublistCut(armyBuilderStore.savedArmies[0]!);
+		expect(armyBuilderStore.saveSublist('Empty')).toBe('Add at least one model from your roster.');
+	});
+
+	it('refuses a cut over the Standard cap', () => {
+		const overCap = buildOverCapRoster();
+		const army: SavedArmy = {
+			id: 'roster-over',
+			name: 'Big Roster',
+			factionId: armyBuilderStore.factionId ?? 'helian-league',
+			code: overCap,
+			createdAt: '2026-12-01T10:00:00.000Z',
+			format: 'roster'
+		};
+		// beginRosterCut sets the faction from the code; read it back for the record.
+		expect(armyBuilderStore.beginRosterCut(overCap)).toBeNull();
+		army.factionId = armyBuilderStore.factionId!;
+		addSavedArmy(army);
+		armyBuilderStore.refreshSavedArmies();
+		armyBuilderStore.beginSublistCut(army);
+		for (const unit of armyBuilderStore.units) {
+			for (let copy = 0; copy < unit.limit; copy++) armyBuilderStore.addUnit(unit.id);
+		}
+		expect(armyBuilderStore.isOverLimit).toBe(true);
+		expect(armyBuilderStore.saveSublist('Too big')).toBe(
+			'Over the 85-point cap — remove models to save.'
+		);
+	});
+});
+
+describe('beginSublistEdit', () => {
+	it('reopens a saved sublist pre-filled inside the roster budgets', () => {
+		const roster = buildRoster();
+		seedRoster(roster);
+		armyBuilderStore.beginSublistCut(armyBuilderStore.savedArmies[0]!);
+		armyBuilderStore.addUnit(roster.plainUnitId);
+		armyBuilderStore.addUnit(roster.plainUnitId);
+		armyBuilderStore.saveSublist('Two copies');
+		const sublist = armyBuilderStore.savedArmies.find((army) => army.name === 'Two copies')!;
+
+		expect(armyBuilderStore.beginSublistEdit(sublist)).toBeNull();
+		expect(armyBuilderStore.entries).toHaveLength(2);
+		expect(armyBuilderStore.constraint).not.toBeNull();
+		expect(armyBuilderStore.sublistCut).toEqual({ rosterId: 'roster-1', sublistId: sublist.id });
+		expect(armyBuilderStore.startOnArmyPanel, 'an edit opens on the built list').toBe(true);
+	});
+
+	it('updates the sublist in place on save, keeping its id', () => {
+		const roster = buildRoster();
+		seedRoster(roster);
+		armyBuilderStore.beginSublistCut(armyBuilderStore.savedArmies[0]!);
+		armyBuilderStore.addUnit(roster.plainUnitId);
+		armyBuilderStore.saveSublist('Original');
+		const sublist = armyBuilderStore.savedArmies.find((army) => army.name === 'Original')!;
+
+		armyBuilderStore.beginSublistEdit(sublist);
+		armyBuilderStore.addUnit(roster.plainUnitId);
+		expect(armyBuilderStore.saveSublist('Renamed')).toBeNull();
+		const updated = armyBuilderStore.savedArmies.find((army) => army.id === sublist.id)!;
+		expect(updated.name).toBe('Renamed');
+		expect(updated.rosterId).toBe('roster-1');
+		expect(
+			armyBuilderStore.savedArmies.filter((army) => army.rosterId === 'roster-1')
+		).toHaveLength(1);
+	});
+
+	it('loads a sublist whose roster is gone as a free Standard list', () => {
+		const roster = buildRoster();
+		seedRoster(roster);
+		armyBuilderStore.beginSublistCut(armyBuilderStore.savedArmies[0]!);
+		armyBuilderStore.addUnit(roster.plainUnitId);
+		armyBuilderStore.saveSublist('Orphan');
+		const sublist = armyBuilderStore.savedArmies.find((army) => army.name === 'Orphan')!;
+		armyBuilderStore.deleteSavedArmy('roster-1');
+
+		expect(armyBuilderStore.beginSublistEdit(sublist)).toBeNull();
+		expect(armyBuilderStore.constraint, 'no roster, no budget').toBeNull();
+		expect(armyBuilderStore.sublistCut).toBeNull();
+		expect(armyBuilderStore.entries).toHaveLength(1);
+	});
+});
+
+describe('deleting a roster', () => {
+	it('keeps its sublists as standalone Standard saves', () => {
+		const roster = buildRoster();
+		seedRoster(roster);
+		armyBuilderStore.beginSublistCut(armyBuilderStore.savedArmies[0]!);
+		armyBuilderStore.addUnit(roster.plainUnitId);
+		armyBuilderStore.saveSublist('Survivor');
+		const sublist = armyBuilderStore.savedArmies.find((army) => army.name === 'Survivor')!;
+
+		armyBuilderStore.deleteSavedArmy('roster-1');
+		const orphan = armyBuilderStore.savedArmies.find((army) => army.id === sublist.id);
+		expect(orphan).toBeDefined();
+		expect(orphan?.rosterId, 'the parent pointer is dropped').toBeUndefined();
+		expect(orphan?.format).toBe('standard');
+	});
+});
+
+describe('beginRosterCut with an existing cut', () => {
+	it('pre-fills the build from a prior cut of the same roster', () => {
+		const roster = buildRoster();
+		openCut(roster);
+		armyBuilderStore.addUnit(roster.plainUnitId);
+		const cut = armyBuilderStore.acceptCut()!;
+		expect(armyBuilderStore.beginRosterCut(roster.code, cut)).toBeNull();
+		expect(armyBuilderStore.entries).toHaveLength(1);
+		expect(armyBuilderStore.constraint).not.toBeNull();
+		expect(armyBuilderStore.startOnArmyPanel).toBe(true);
+	});
+
+	it('refuses a prefill that exceeds the roster budgets', () => {
+		const roster = buildRoster();
+		// A roster holding only one copy of the plain unit.
+		armyBuilderStore.selectFaction(roster.factionId);
+		armyBuilderStore.setFormat('roster');
+		armyBuilderStore.addUnit(roster.plainUnitId);
+		const smallRoster = armyBuilderStore.exportArmyCode()!;
+		// A free Standard list with three copies of it.
+		armyBuilderStore.selectFaction(roster.factionId);
+		armyBuilderStore.addUnit(roster.plainUnitId);
+		armyBuilderStore.addUnit(roster.plainUnitId);
+		armyBuilderStore.addUnit(roster.plainUnitId);
+		const bigCut = armyBuilderStore.exportArmyCode()!;
+		expect(armyBuilderStore.beginRosterCut(smallRoster, bigCut)).toBe('invalid');
+	});
+
+	it('refuses a prefill from a different faction', () => {
+		const roster = buildRoster();
+		openCut(roster);
+		armyBuilderStore.addUnit(roster.plainUnitId);
+		const cut = armyBuilderStore.acceptCut()!;
+		const otherFaction = contentStore.armyFactions.find((f) => f.id !== roster.factionId)!;
+		armyBuilderStore.selectFaction(otherFaction.id);
+		const otherUnits = armyBuilderStore.units;
+		armyBuilderStore.addUnit(otherUnits[0]!.id);
+		const otherCut = armyBuilderStore.exportArmyCode()!;
+		expect(armyBuilderStore.beginRosterCut(roster.code, otherCut)).toBe('invalid');
+		expect(cut).not.toBeNull();
 	});
 });

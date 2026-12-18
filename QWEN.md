@@ -104,11 +104,15 @@ section.
     behind a version char + **FNV-1a roster fingerprint**, so codes from a different roster
     are rejected loudly instead of decoding wrong units. `importArmy` replays every pick
     through the domain guards, so **an import can never be invalid**.
-  - **Saved armies**: `{ id, name, factionId, code, createdAt }` under
+  - **Saved armies**: `{ id, name, factionId, code, createdAt, format?, rosterId? }` under
     `oni-quest-advisor:saved-armies` — the code carries the whole list, so a save is metadata
-    plus code, and it shares the fingerprint check. Saved **standard** armies also feed the
-    mission flow as a `pickedArmy` snapshot; hot-seat has one pick and one Army view **per
-    seat**, and two seats may attach the same save — their vitality maps stay separate.
+    plus code, and it shares the fingerprint check. A **roster sublist** is a Standard save with
+    `rosterId` pointing at its roster ("List against Goblins"): cut from the Load Army dialog's
+    Roster tab (✂), edited in place inside the parent's budgets, nested under their roster in the
+    mission picker and offered in online prep. Deleting a roster **keeps** its sublists as
+    standalone Standard saves (pointer dropped). Saved **standard** armies also feed the mission
+    flow as a `pickedArmy` snapshot; hot-seat has one pick and one Army view **per seat**, and two
+    seats may attach the same save — their vitality maps stay separate.
   - **The Guildhall export** (`domain/guildhallExport.ts`) serializes a code into Freecompany's
     builder format. It consumes `resolveArmyEntries` rows — an exported army and our Army view
     must be the same army — and **must write every `ArmyUpgradeEffect` kind**: `unsupported-effect`

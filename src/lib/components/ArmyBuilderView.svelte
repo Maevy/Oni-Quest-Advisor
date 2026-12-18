@@ -68,6 +68,11 @@
 		 * and a cut with no listener shows no Accept, rather than one that silently does nothing.
 		 */
 		onAccept?: () => void;
+		/**
+		 * Shares the current cut as a plain Standard list, beside Accept. Present only on a sublist
+		 * cut (create or edit) — an online match cut keeps its list private and shows no Share.
+		 */
+		onShareCut?: () => void;
 		onReturn: () => void;
 		onSetFormat: (format: ArmyFormat) => void;
 		onShareArmy: () => void;
@@ -111,6 +116,7 @@
 		mountBlock,
 		poolRemaining,
 		onAccept,
+		onShareCut,
 		onReturn,
 		onSetFormat,
 		onShareArmy,
@@ -324,6 +330,17 @@
 					>
 						Accept
 					</button>
+					{#if onShareCut}
+						<button
+							type="button"
+							aria-label="Share Army"
+							disabled={entries.length === 0}
+							class="rounded-xl border-2 border-sky-500/50 bg-slate-900/40 px-3 py-2 text-xs font-semibold whitespace-nowrap text-sky-100 transition enabled:hover:bg-sky-500/10 enabled:active:bg-sky-500/20 disabled:cursor-not-allowed disabled:opacity-50"
+							onclick={onShareCut}
+						>
+							Share
+						</button>
+					{/if}
 				{:else if !constrained}
 					<button
 						type="button"

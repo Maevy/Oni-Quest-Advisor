@@ -360,6 +360,12 @@ one model from your roster."_ or _"Over the 85-point cap — remove {n} more."_
 Leaving through **← Return** abandons the cut and resets the builder; both exits return to whichever
 screen borrowed it rather than the faction select the un-borrowed builder returns to.
 
+A cut can also open **pre-filled** from a prior Standard cut of the same roster (`beginRosterCut`
+takes an optional existing-cut code): the online **Edit match list** reopens the seat's current
+combat army this way, and editing a saved sublist reopens it inside its roster's budgets. The
+pre-fill replays through the same constraint gates as a fresh cut, so one that exceeds the roster
+is rejected whole rather than trimmed.
+
 ## Army codes
 
 An entire list — faction, format, every copy, mounts, upgrades with all their selections, and the
@@ -414,6 +420,52 @@ A stale save is **never auto-deleted** — it simply refuses to load, with **"Th
 valid anymore."** or **"This saved army was created with a different roster version."** inline on
 its row.
 
+## Roster sublists
+
+A **sublist** is a Standard match list saved attached to a Roster — "List against Goblins",
+"List against Onis" — so a tournament roster can carry several tailored 85-point lists cut from it
+in advance. It is an ordinary Standard save with one extra field, `rosterId`, pointing at its
+roster save; the code carries the whole list as always, and the field is additive (older saves
+read as standalone).
+
+**Creating.** On the Load Army dialog's **Roster** tab each roster row carries a **✂** action
+(_"Cut a sublist from {name}"_) beside load and delete. It opens the constrained cut builder on
+that roster; **Accept** opens a **Save Sublist** dialog (the Save Army dialog with a sublist title)
+rather than handing the code to a match. Saving writes a Standard save with `rosterId` set and
+returns to the faction select. A roster save is an immutable snapshot — editing a roster means
+load and save-as-new — so a sublist can never drift out of sync with the roster it was cut from.
+
+**Editing.** On the **Standard** tab a sublist row shows a _"↳ sublist from {roster name}"_
+badge. Loading it reopens the constrained builder **pre-filled** with its picks inside the parent's
+budgets; **Accept** opens an **Update Sublist** dialog with the name pre-filled, and saving
+updates the same save in place (same id). A sublist whose roster save is gone loads as an ordinary
+free Standard list instead. On the **Roster** tab each roster's sublists nest beneath its row
+(indented, labelled _Sublist_), so the roster and the lists cut from it read together; clicking one
+there opens the same pre-filled edit, and each carries its own delete **✕**.
+
+**Picking for a mission.** The solo/hot-seat Pick Army dialog lists standalone Standard saves
+flat as before, plus each roster **that has sublists** as a group: a roster header (name, faction,
+_Roster_) with its sublists nested beneath, each pickable. Every row carries its **faction logo on
+the right** for quick identification. The roster itself is not fieldable in a mission, and a
+roster with no sublist stays out of the picker. Picking a sublist attaches it as a Standard
+snapshot exactly like any other save — the trackers, flowers and vitality need no change.
+
+**Online prep.** A seat that registered a Roster this device still holds sees its sublists under
+_"Or field a saved sublist"_ beside the fresh-cut button; picking one fields it as the match list
+(`setCombatArmy`) with the **sublist's own name**, where a fresh cut keeps the registered army's
+name. The registration is a snapshot with no save id, so the roster save is matched by its code.
+
+**Deleting a roster** keeps its sublists: they survive as standalone Standard saves with the
+parent pointer dropped, because the code carries everything and they remain legal lists.
+
+**Sharing.** A sublist cut (create or edit) shows a **Share** button **beside Accept** in the
+borrowed builder, opening the same **Share Army** dialog as the free builder — code, Chiyo link,
+QR. It shares the cut **as a plain Standard list**: the code carries the list alone, never the
+roster attachment (`rosterId` is local metadata), so a recipient imports an ordinary Standard army
+with no parent. The button is gated to sublist cuts (`sublistCut !== null`) — an **online match cut
+shows no Share**, keeping its list private. There is no share action on the Load Army dialog rows;
+the cut builder is the sublist's share path.
+
 ## Open questions
 
 - **The Roster equipment pool ignores the Paimon cost reduction.** Structurally impossible today
@@ -434,7 +486,9 @@ its row.
 - **A picked army is a snapshot, not a link.** Saving an army and then picking it for a run copies
   name, faction and code into the run; editing or deleting the save afterwards does not touch the
   run. Whether a run should instead track its save live is undecided.
-- **Roster saves cannot be picked for a mission run.** The mission briefing's picker lists
-  standard-format saves only, so a Roster list has no path into a solo or hot-seat run. Online
-  create/join is the exception — it lists **both** formats, because a Roster list there is cut
-  down to 85 afterwards. Whether a local run should get the same cut is undecided.
+- **Roster saves cannot be picked for a mission run directly.** The mission briefing's picker
+  lists standard-format saves only, so a Roster list has no path into a solo or hot-seat run as
+  itself — but its **sublists** do (see _Roster sublists_), which is the intended way to field a
+  roster's contents locally. Online create/join lists **both** formats, because a Roster list
+  there is cut down to 85 afterwards. Whether a local run should also offer a fresh cut from a
+  roster (rather than a pre-made sublist) is undecided.

@@ -34,6 +34,12 @@ export type SavedArmy = {
 	 * Always read through `savedArmyFormat()`.
 	 */
 	format?: ArmyFormat;
+	/**
+	 * The roster save this list was cut from, when it is a **sublist**: a Standard match list
+	 * attached to a Roster ("List against Goblins"). Absent on ordinary saves and on sublists
+	 * whose roster was deleted — those survive as standalone Standard lists.
+	 */
+	rosterId?: string;
 };
 
 /** The roster format's id before it was renamed; still sitting in older saves. */
@@ -281,6 +287,13 @@ export function armyStatsEntries(view: ArmyView): ArmyStatsEntry[] {
 		entries.push({ kind: 'summon', summon });
 	}
 	return entries;
+}
+
+/** The sublists cut from a roster save, newest first. Empty when the roster has none. */
+export function sublistsForRoster(armies: SavedArmy[], rosterId: string): SavedArmy[] {
+	return armies
+		.filter((army) => army.rosterId === rosterId)
+		.sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt));
 }
 
 /** Groups saved armies by faction (in `factionOrder`), newest first within each group. */
